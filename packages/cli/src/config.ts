@@ -16,6 +16,8 @@ export interface CliFlagOverrides {
   localesDir?: string;
   srcDir?: string | string[];
   baseLocale?: string;
+  typeAware?: boolean;
+  tsconfigPath?: string;
 }
 
 const STANDARD_LOCALE_DIRS = [
@@ -99,12 +101,25 @@ export async function resolveConfig(
       fileConfig.namespaceSeparator ?? DEFAULT_LINT_CONFIG.namespaceSeparator,
     keySeparator: fileConfig.keySeparator ?? DEFAULT_LINT_CONFIG.keySeparator,
     ignoreKeys: fileConfig.ignoreKeys ?? DEFAULT_LINT_CONFIG.ignoreKeys,
+    typeAware: overrides?.typeAware ?? fileConfig.typeAware ?? DEFAULT_LINT_CONFIG.typeAware,
+    tsconfigPath: overrides?.tsconfigPath ?? fileConfig.tsconfigPath,
+    maxUnionExpansion:
+      fileConfig.maxUnionExpansion ?? DEFAULT_LINT_CONFIG.maxUnionExpansion,
+    customHooks: fileConfig.customHooks ?? DEFAULT_LINT_CONFIG.customHooks,
+    customFunctions: fileConfig.customFunctions ?? DEFAULT_LINT_CONFIG.customFunctions,
     failOn: {
       unused: fileConfig.failOn?.unused ?? DEFAULT_LINT_CONFIG.failOn.unused,
       missing: fileConfig.failOn?.missing ?? DEFAULT_LINT_CONFIG.failOn.missing,
       interpolationMismatch:
         fileConfig.failOn?.interpolationMismatch ??
         DEFAULT_LINT_CONFIG.failOn.interpolationMismatch,
+      emptyValue:
+        fileConfig.failOn?.emptyValue ?? DEFAULT_LINT_CONFIG.failOn.emptyValue,
+      duplicateKey:
+        fileConfig.failOn?.duplicateKey ?? DEFAULT_LINT_CONFIG.failOn.duplicateKey,
+      callsiteInterpolation:
+        fileConfig.failOn?.callsiteInterpolation ??
+        DEFAULT_LINT_CONFIG.failOn.callsiteInterpolation,
     },
   };
 }
@@ -235,5 +250,32 @@ function validateConfigObject(
     (!Array.isArray(obj.srcDir) || !obj.srcDir.every((s) => typeof s === "string"))
   ) {
     throw new ConfigError(`Invalid "srcDir" in ${filePath}: expected string[].`);
+  }
+  if (obj.typeAware !== undefined && typeof obj.typeAware !== "boolean") {
+    throw new ConfigError(`Invalid "typeAware" in ${filePath}: expected boolean.`);
+  }
+  if (obj.tsconfigPath !== undefined && typeof obj.tsconfigPath !== "string") {
+    throw new ConfigError(`Invalid "tsconfigPath" in ${filePath}: expected string.`);
+  }
+  if (
+    obj.maxUnionExpansion !== undefined &&
+    (typeof obj.maxUnionExpansion !== "number" || obj.maxUnionExpansion < 1)
+  ) {
+    throw new ConfigError(
+      `Invalid "maxUnionExpansion" in ${filePath}: expected positive number.`
+    );
+  }
+  if (
+    obj.customHooks !== undefined &&
+    (!Array.isArray(obj.customHooks) || !obj.customHooks.every((s) => typeof s === "string"))
+  ) {
+    throw new ConfigError(`Invalid "customHooks" in ${filePath}: expected string[].`);
+  }
+  if (
+    obj.customFunctions !== undefined &&
+    (!Array.isArray(obj.customFunctions) ||
+      !obj.customFunctions.every((s) => typeof s === "string"))
+  ) {
+    throw new ConfigError(`Invalid "customFunctions" in ${filePath}: expected string[].`);
   }
 }

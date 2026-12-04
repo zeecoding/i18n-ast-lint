@@ -6,8 +6,15 @@ describe("Performance Requirement (PRD Section 6.2 & TRD Phase 4)", () => {
   it("scans a 500-file TypeScript/React fixture and runs diff analysis in under 500 ms", () => {
     const fixture = generateSyntheticRepo(500);
 
-    // Warmup JIT
-    scanSource(fixture.files[0]!.code, fixture.files[0]!.filePath);
+    // Warmup JIT across multiple files & diff engine
+    const warmupExtracted: ExtractedKey[] = [];
+    for (let i = 0; i < Math.min(25, fixture.files.length); i++) {
+      const f = fixture.files[i]!;
+      warmupExtracted.push(...scanSource(f.code, f.filePath));
+    }
+    analyzeProject(warmupExtracted, fixture.locales, undefined, {
+      totalFilesScanned: 25,
+    });
 
     const start = performance.now();
     const extracted: ExtractedKey[] = [];

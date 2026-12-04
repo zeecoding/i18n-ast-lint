@@ -16,14 +16,16 @@ export const PLAYGROUND_PRESETS: Record<PresetId, PlaygroundPreset> = {
   "react-i18next": {
     id: "react-i18next",
     name: "react-i18next",
-    badge: "Scoped Hooks + <Trans> + Dynamic",
+    badge: "Type Unions + Scoped Hooks + <Trans>",
     description:
-      "Demonstrates lexical useTranslation('auth') scoping, aliased hooks, <Trans i18nKey>, dynamic template prefixes, plural linking, comment/URL safety, dead keys, and {{var}} interpolation mismatches.",
+      "Demonstrates TypeScript union expansion (t(`common:status.${orderStatus}`)), lexical useTranslation('auth') scoping, <Trans i18nKey>, dynamic template prefixes, plural linking, and {{var}} interpolation checks.",
     sourceFilePath: "src/components/CheckoutPanel.tsx",
     baseLocale: "en",
     targetLocale: "fr",
     sourceCode: `import React from "react";
 import { useTranslation, Trans } from "react-i18next";
+
+type OrderStatus = "pending" | "shipped" | "cancelled";
 
 // t('auth.commented_out_key')
 /* t('common.block_comment_ignored') */
@@ -31,10 +33,12 @@ export function CheckoutPanel({
   user,
   count,
   errCode,
+  orderStatus,
 }: {
   user: string;
   count: number;
   errCode: string;
+  orderStatus: OrderStatus;
 }) {
   const { t } = useTranslation("auth");
   const { t: tCommon } = useTranslation(["common", "fallback"]);
@@ -45,11 +49,14 @@ export function CheckoutPanel({
       <h2>{t("welcome_back", { user })}</h2>
       <p>{t("cart:items", { count })}</p>
 
+      {/* TypeScript union expands exact keys: pending, shipped, cancelled */}
+      <span className="badge">{t(\`common:status.\${orderStatus}\`)}</span>
+
       <Trans i18nKey="auth.terms_notice">
         By continuing, you agree to our <a href={docsUrl}>Terms</a>.
       </Trans>
 
-      {/* Dynamic template prefix protects errors.* in locale JSON */}
+      {/* Wide string falls back to prefix protection for errors.* */}
       <div className="text-red-500">{t(\`common:errors.\${errCode}\`)}</div>
 
       <div className="flex gap-2">
@@ -74,6 +81,11 @@ export function CheckoutPanel({
   "common": {
     "save": "Save changes",
     "unused_tooltip": "Orphaned tooltip from old UI",
+    "status": {
+      "pending": "Pending",
+      "shipped": "Shipped",
+      "legacy_archived": "Unused union member caught by AST"
+    },
     "errors": {
       "network": "Network connection lost",
       "timeout": "Request timed out"
@@ -93,6 +105,11 @@ export function CheckoutPanel({
   "common": {
     "save": "Enregistrer les modifications",
     "unused_tooltip": "Info-bulle orpheline",
+    "status": {
+      "pending": "En attente",
+      "shipped": "Expédiée",
+      "legacy_archived": "Clé obsolète"
+    },
     "errors": {
       "network": "Connexion réseau perdue",
       "timeout": "Délai d'attente dépassé"

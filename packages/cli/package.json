@@ -1,6 +1,6 @@
 {
   "name": "i18n-ast-lint",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Fast, AST-powered, zero-config i18n linter and dead-key pruner for TypeScript, React, and Next.js",
   "type": "module",
   "main": "./dist/index.cjs",

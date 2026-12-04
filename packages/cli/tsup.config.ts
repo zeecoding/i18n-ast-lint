@@ -1,4 +1,13 @@
+import { readFileSync } from "node:fs";
 import { defineConfig } from "tsup";
+
+const pkg = JSON.parse(
+  readFileSync(new URL("./package.json", import.meta.url), "utf8")
+) as { version: string };
+
+const define = {
+  __CLI_VERSION__: JSON.stringify(pkg.version),
+};
 
 export default defineConfig([
   {
@@ -11,6 +20,7 @@ export default defineConfig([
     treeshake: true,
     sourcemap: true,
     target: "node18",
+    define,
     noExternal: ["@locale-lint/core"],
     external: ["typescript", "jsonc-parser", "cac", "tinyglobby"],
     outExtension({ format }) {
@@ -27,6 +37,7 @@ export default defineConfig([
     treeshake: true,
     sourcemap: true,
     target: "node18",
+    define,
     noExternal: ["@locale-lint/core"],
     external: ["typescript", "jsonc-parser", "cac", "tinyglobby"],
     banner: {

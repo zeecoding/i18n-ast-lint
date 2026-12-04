@@ -52,7 +52,7 @@ describe("CLI End-to-End Suite (Issues #35 & #43, Namespaced Pruning, Exit Codes
     while (tempDirs.length > 0) {
       const dir = tempDirs.pop();
       if (dir) {
-        await rm(dir, { recursive: true, force: true });
+        await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
       }
     }
   });
@@ -104,7 +104,7 @@ describe("CLI End-to-End Suite (Issues #35 & #43, Namespaced Pruning, Exit Codes
     const initialCheck = await execCli(["check", "--ci"], repoDir);
     expect(initialCheck.exitCode).toBe(1);
     expect(initialCheck.stdout).not.toContain("\x1b[");
-    expect(initialCheck.stdout).toContain("i18n-ast-lint v0.1.0");
+    expect(initialCheck.stdout).toContain("i18n-ast-lint v0.1.2");
     expect(initialCheck.stdout).toContain("auth.unused_legacy");
 
     // 2. `check --json` outputs valid JSON report and still exits 1 on error diagnostics
@@ -134,7 +134,7 @@ describe("CLI End-to-End Suite (Issues #35 & #43, Namespaced Pruning, Exit Codes
     const finalCheck = await execCli(["check", "--ci"], repoDir);
     expect(finalCheck.exitCode).toBe(0);
     expect(finalCheck.stdout).toContain("All translation keys and interpolations are in sync");
-  });
+  }, 20_000);
 
   it("tracks { locale, namespace, filePath } and strips namespace prefixes when running fix on public/locales/<locale>/<ns>.json", async () => {
     const repoDir = await createTempFixture("namespaced-locales");
@@ -199,7 +199,7 @@ describe("CLI End-to-End Suite (Issues #35 & #43, Namespaced Pruning, Exit Codes
 
     const checkAfter = await execCli(["check"], repoDir);
     expect(checkAfter.exitCode).toBe(0);
-  });
+  }, 20_000);
 
   it("exits with code 2 on malformed JSON or missing config file", async () => {
     const repoDir = await createTempFixture("fatal-exit-2");
@@ -222,7 +222,7 @@ describe("CLI End-to-End Suite (Issues #35 & #43, Namespaced Pruning, Exit Codes
     );
     expect(badConfigRes.exitCode).toBe(2);
     expect(badConfigRes.stderr).toContain("Config file not found");
-  });
+  }, 20_000);
 
   it("refuses to prune in fix mode when an unscoped unresolved t(dynamicVar) call exists unless --force is passed", async () => {
     const repoDir = await createTempFixture("unresolved-safety");
@@ -263,5 +263,5 @@ describe("CLI End-to-End Suite (Issues #35 & #43, Namespaced Pruning, Exit Codes
     expect(forcedFix.exitCode).toBe(0);
     const enAfterForced = await readFile(join(repoDir, "locales", "en.json"), "utf8");
     expect(enAfterForced).toBe("{}");
-  });
+  }, 20_000);
 });

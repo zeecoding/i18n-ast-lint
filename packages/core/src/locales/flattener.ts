@@ -1,5 +1,5 @@
 import { parseTree, printParseErrorCode, type Node as JsonNode, type ParseError } from "jsonc-parser";
-import type { FlattenedLocale, FlattenedLocaleEntry } from "../types.js";
+import type { DuplicateLocaleKey, FlattenedLocale, FlattenedLocaleEntry } from "../types.js";
 
 export interface FlattenOptions {
   keySeparator?: string;
@@ -70,9 +70,11 @@ export function flattenLocale(
   const lineStarts = computeLineStarts(rawJson);
   const values: Record<string, string> = {};
   const entries: Record<string, FlattenedLocaleEntry> = {};
+  const duplicates: DuplicateLocaleKey[] = [];
 
-  function walkObject(node: JsonNode, currentPath: string[]): void {
+  function walkObject(node: JsonNode, currentPath: Array<string | number>): void {
     if (!node.children) return;
+    const seenSiblingKeys = new Set<string>();
 
     for (const propNode of node.children) {
       if (propNode.type !== "property" || !propNode.children || propNode.children.length < 2) {
@@ -86,30 +88,62 @@ export function flattenLocale(
       const segment = String(keyNode.value ?? "");
       const nextPath = [...currentPath, segment];
 
-      if (valNode.type === "object") {
-        walkObject(valNode, nextPath);
-      } else if (
-        valNode.type === "string" ||
-        valNode.type === "number" ||
-        valNode.type === "boolean"
-      ) {
-        const flatKey = nextPath.join(keySeparator);
-        const strValue = String(valNode.value ?? "");
+      if (seenSiblingKeys.has(segment)) {
         const { line, column } = offsetToLineColumn(keyNode.offset, lineStarts);
-        const entry: FlattenedLocaleEntry = {
-          value: strValue,
-          jsonPath: nextPath,
+        duplicates.push({
+          key: nextPath.map(String).join(keySeparator),
           line,
           column,
-        };
-        values[flatKey] = strValue;
-        entries[flatKey] = entry;
+        });
+      } else {
+        seenSiblingKeys.add(segment);
       }
+
+      walkValueNode(valNode, keyNode, nextPath);
+    }
+  }
+
+  function walkArray(node: JsonNode, currentPath: Array<string | number>): void {
+    if (!node.children) return;
+
+    for (let idx = 0; idx < node.children.length; idx++) {
+      const elemNode = node.children[idx];
+      if (!elemNode) continue;
+      const nextPath = [...currentPath, idx];
+      walkValueNode(elemNode, elemNode, nextPath);
+    }
+  }
+
+  function walkValueNode(
+    valNode: JsonNode,
+    locNode: JsonNode,
+    nextPath: Array<string | number>
+  ): void {
+    if (valNode.type === "object") {
+      walkObject(valNode, nextPath);
+    } else if (valNode.type === "array") {
+      walkArray(valNode, nextPath);
+    } else if (
+      valNode.type === "string" ||
+      valNode.type === "number" ||
+      valNode.type === "boolean"
+    ) {
+      const flatKey = nextPath.map(String).join(keySeparator);
+      const strValue = String(valNode.value ?? "");
+      const { line, column } = offsetToLineColumn(locNode.offset, lineStarts);
+      const entry: FlattenedLocaleEntry = {
+        value: strValue,
+        jsonPath: nextPath,
+        line,
+        column,
+      };
+      values[flatKey] = strValue;
+      entries[flatKey] = entry;
     }
   }
 
   walkObject(root, []);
-  return { values, entries };
+  return { values, entries, duplicates };
 }
 
 /**

@@ -47,19 +47,30 @@ npx i18n-ast-lint check --locales public/locales --src src,app --base en
 # 5. Custom configuration file path (.json, .mjs, or .js)
 npx i18n-ast-lint check --config ./i18n-ast-lint.config.json
 
-# 6. Dry-run fix — preview exact unused keys and files that would be pruned without modifying disk
+# 6. Format-preserving sync — scaffold missing keys from base locale across target locales
+npx i18n-ast-lint sync --dry-run
+npx i18n-ast-lint sync --placeholder "[TODO] {{value}}"
+
+# 7. Type-aware union expansion — resolve cross-file TS unions, enums & path aliases
+npx i18n-ast-lint check --type-aware
+
+# 8. CI-native annotation & SARIF 2.1.0 output
+npx i18n-ast-lint check --format github
+npx i18n-ast-lint check --format sarif
+
+# 9. Dry-run fix — preview exact unused keys and files that would be pruned without modifying disk
 npx i18n-ast-lint fix --dry-run
 
-# 7. Format-preserving fix — surgically remove unused keys and empty parent objects from locale JSON files
+# 10. Format-preserving fix — surgically remove unused keys and empty parent objects from locale JSON files
 npx i18n-ast-lint fix
 
-# 8. Force fix — prune unused keys even when unscoped dynamic t(variable) calls exist
+# 11. Force fix — prune unused keys even when unscoped dynamic t(variable) calls exist
 npx i18n-ast-lint fix --force
 
-# 9. JSON summary of pruned files
+# 12. JSON summary of pruned files
 npx i18n-ast-lint fix --json
 
-# 10. Display help and version
+# 13. Display help and version
 npx i18n-ast-lint --help
 npx i18n-ast-lint --version
 ```
@@ -78,7 +89,8 @@ Most teams either rely on regular-expression scanners that break on modern React
 | **`react-intl` Descriptors** | Extracts `<FormattedMessage id>`, `intl.formatMessage({ id })`, and `defineMessages({...})` | Partial regex support |
 | **JSX `<Trans>` Components** | Extracts multi-line `<Trans i18nKey="..." ns="...">` and JSX expressions | Line-based regex misses multi-line JSX attributes |
 | **Constants, Ternaries & Arrays** | Resolves `const k = 'a'; t(k)`, `t(cond ? 'a' : 'b')`, and `t(['a', 'b'])` | Flags active keys as unused |
-| **Dynamic Prefix Protection** | ``t(`errors.${code}`)`` automatically protects all `errors.*` keys from pruning | Deletes live dynamic keys |
+| **Dynamic Prefix & Union Expansion** | ``t(`status.${order.status}`)`` expands TS unions/enums (`--type-aware` for cross-file) and falls back to `status.*` prefix protection on wide `string`s | Deletes live dynamic keys |
+| **Locale Quality & Sync** | Catches duplicate JSON keys, empty values, and call-site `{var}` typos; `sync` scaffolds missing keys while preserving formatting | Not supported |
 | **Plurals & Context Suffixes** | Links `_zero`, `_one`, `_other` and `t('friend', { context: 'male' })` (`friend_male`) | Flags plural and context variants as unused |
 | **Comments & URLs (`https://...`)** | Compiler tokenizer ignores `//` and `/* */`; URLs in strings never corrupt scanning | Comment-stripping regex corrupts strings containing `https://` |
 | **Unresolved Call Safety Guard** | Emits `UNRESOLVED_KEY` on opaque `t(fn())` calls and blocks `fix` unless `--force` is passed | Silently deletes keys |
@@ -201,9 +213,14 @@ If your codebase passes an opaque runtime expression to `t(getDynamicKey())` whe
 | Flag | Description |
 | :--- | :--- |
 | `--ci` | Disables ANSI colors and exits `1` on any `error` or `warning` diagnostic (including `UNRESOLVED_KEY`). |
-| `--json` | Outputs raw JSON report to `stdout` with no banners or ANSI color codes. |
-| `--dry-run` | Used with `fix` to preview which keys and files would be pruned without modifying disk. |
+| `--format <type>` | Output format for `check`: `terminal` (default), `json`, `github` (PR annotations), or `sarif` (SARIF 2.1.0). |
+| `--json` | Alias for `--format json` (also supported on `fix` and `sync`). |
+| `--type-aware` | Enables full TypeScript `TypeChecker` (`ts.createProgram`) to resolve cross-file unions, `paths` aliases, generics, and imported `as const` maps. |
+| `--tsconfig <path>` | Explicit `tsconfig.json` path used with `--type-aware`. |
+| `--dry-run` | Preview changes for `fix` or `sync` without modifying disk. |
 | `--force` | Used with `fix` to proceed with pruning even if unscoped `UNRESOLVED_KEY` warnings exist. |
+| `--placeholder <tpl>` | Used with `sync` to insert custom placeholder text (supports `{{value}}` base string token). |
+| `--copy-base` | Used with `sync` to copy the base locale string verbatim into missing target keys. |
 | `--config <path>` | Explicit path to `i18n-ast-lint.config.json`, `.mjs`, or `.js`. |
 | `--locales <dir>` | Override auto-detected locales directory (`locales`, `public/locales`, `messages`, `src/locales`, `src/i18n`). |
 | `--src <dirs>` | Comma-separated source directories to scan (`src`, `app`, `pages`, `components`). |
@@ -230,6 +247,10 @@ If your codebase passes an opaque runtime expression to `t(getDynamicKey())` whe
   "srcDir": ["src", "app"],
   "namespaceSeparator": ":",
   "keySeparator": ".",
+  "typeAware": false,
+  "maxUnionExpansion": 64,
+  "customHooks": ["useAppTranslation"],
+  "customFunctions": ["translate"],
   "ignoreKeys": [
     "legacy.keep_*",
     "meta.version"
@@ -237,7 +258,10 @@ If your codebase passes an opaque runtime expression to `t(getDynamicKey())` whe
   "failOn": {
     "unused": true,
     "missing": true,
-    "interpolationMismatch": true
+    "interpolationMismatch": true,
+    "duplicateKey": true,
+    "emptyValue": false,
+    "callsiteInterpolation": false
   }
 }
 ```

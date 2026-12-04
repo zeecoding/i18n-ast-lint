@@ -39,6 +39,7 @@ export function analyzeProject(
 
   // 1. Separate static keys, dynamic prefixes, and unresolved dynamic calls
   const usedKeys = new Set<string>();
+  const subtreeRefKeys = new Set<string>();
   const protectedContextKeys = new Set<string>();
   const firstKeyLocation = new Map<
     string,
@@ -74,11 +75,15 @@ export function analyzeProject(
         seenDynamicPrefixes.add(item.key);
         dynamicPrefixes.push(item.key);
       }
+      const hint =
+        item.fallbackExternalType && !mergedConfig.typeAware
+          ? " (tip: pass --type-aware to resolve imported TypeScript unions)"
+          : "";
       diagnostics.push({
         type: "DYNAMIC_KEY_DETECTED",
         severity: "info",
         key: item.key,
-        message: `Dynamic key prefix "${item.key}*" detected; matching keys in locale files are protected from pruning.`,
+        message: `Dynamic key prefix "${item.key}*" detected; matching keys in locale files are protected from pruning.${hint}`,
         location: {
           filePath: item.filePath,
           line: item.line,
@@ -87,6 +92,14 @@ export function analyzeProject(
       });
     } else {
       usedKeys.add(item.key);
+      if (item.isSubtreeRef) {
+        subtreeRefKeys.add(item.key);
+        const subtreePrefix = `${item.key}${mergedConfig.keySeparator}`;
+        if (!seenDynamicPrefixes.has(subtreePrefix)) {
+          seenDynamicPrefixes.add(subtreePrefix);
+          dynamicPrefixes.push(subtreePrefix);
+        }
+      }
       if (item.context === "*") {
         const ctxPrefix = `${item.key}_`;
         if (!seenDynamicPrefixes.has(ctxPrefix)) {
@@ -129,8 +142,15 @@ export function analyzeProject(
   const mismatchSeverity: DiagnosticSeverity = mergedConfig.failOn.interpolationMismatch
     ? "error"
     : "warning";
+  const emptyValueSeverity: DiagnosticSeverity = mergedConfig.failOn.emptyValue
+    ? "error"
+    : "warning";
+  const duplicateKeySeverity: DiagnosticSeverity =
+    mergedConfig.failOn.duplicateKey !== false ? "error" : "warning";
+  const callsiteSeverity: DiagnosticSeverity =
+    mergedConfig.failOn.callsiteInterpolation ? "error" : "warning";
 
-  // 3. Unused Check across baseLocale and target locales
+  // 3. Unused, Duplicate Key, and Empty Value Checks across baseLocale and target locales
   const orderedLocales = baseLocale
     ? [baseLocale, ...localeCodes.filter((c) => c !== baseLocale)]
     : localeCodes;
@@ -142,7 +162,45 @@ export function analyzeProject(
       meta?.localeFilePaths?.[localeCode] ??
       `${mergedConfig.localesDir}/${localeCode}.json`;
 
+    if (loc.duplicates) {
+      for (const dup of loc.duplicates) {
+        if (matchesIgnorePatterns(dup.key, mergedConfig.ignoreKeys)) {
+          continue;
+        }
+        diagnostics.push({
+          type: "DUPLICATE_KEY",
+          severity: duplicateKeySeverity,
+          key: dup.key,
+          locale: localeCode,
+          message: `Duplicate key "${dup.key}" in locale "${localeCode}" overwrites an earlier entry.`,
+          location: {
+            filePath: localeFilePath,
+            line: dup.line,
+            column: dup.column,
+          },
+        });
+      }
+    }
+
     for (const [key, entry] of Object.entries(loc.entries)) {
+      if (
+        !matchesIgnorePatterns(key, mergedConfig.ignoreKeys) &&
+        entry.value.trim().length === 0
+      ) {
+        diagnostics.push({
+          type: "EMPTY_VALUE",
+          severity: emptyValueSeverity,
+          key,
+          locale: localeCode,
+          message: `Key "${key}" in locale "${localeCode}" has an empty translation value.`,
+          location: {
+            filePath: localeFilePath,
+            line: entry.line,
+            column: entry.column,
+          },
+        });
+      }
+
       if (
         isKeyUsedOrProtected(
           key,
@@ -179,7 +237,10 @@ export function analyzeProject(
       }
       const existsDirectly = Object.prototype.hasOwnProperty.call(baseValues, usedKey);
       const existsAsPlural = hasPluralVariantsInLocale(usedKey, baseValues);
-      if (!existsDirectly && !existsAsPlural) {
+      const existsAsSubtree =
+        subtreeRefKeys.has(usedKey) &&
+        hasSubtreeInLocale(usedKey, baseValues, mergedConfig.keySeparator);
+      if (!existsDirectly && !existsAsPlural && !existsAsSubtree) {
         const loc = firstKeyLocation.get(usedKey);
         diagnostics.push({
           type: "MISSING_KEY",
@@ -239,6 +300,17 @@ export function analyzeProject(
     }
 
     // 5. Interpolation Check between baseLocale and target locales
+    const baseExpectedVarsCache = new Map<string, string[]>();
+    const getBaseExpectedVars = (k: string): string[] => {
+      const cached = baseExpectedVarsCache.get(k);
+      if (cached !== undefined) return cached;
+      const val = baseValues[k];
+      if (val === undefined) return [];
+      const vars = extractInterpolationVars(val);
+      baseExpectedVarsCache.set(k, vars);
+      return vars;
+    };
+
     for (const targetCode of targetLocales) {
       const targetFlattened = flattened[targetCode];
       if (!targetFlattened) continue;
@@ -246,14 +318,14 @@ export function analyzeProject(
         meta?.localeFilePaths?.[targetCode] ??
         `${mergedConfig.localesDir}/${targetCode}.json`;
 
-      for (const [key, baseValue] of Object.entries(baseValues)) {
+      for (const [key] of Object.entries(baseValues)) {
         if (matchesIgnorePatterns(key, mergedConfig.ignoreKeys)) {
           continue;
         }
         const targetEntry = targetFlattened.entries[key];
         if (!targetEntry) continue;
 
-        const expectedVars = extractInterpolationVars(baseValue);
+        const expectedVars = getBaseExpectedVars(key);
         const actualVars = extractInterpolationVars(targetEntry.value);
 
         if (!arraysEqual(expectedVars, actualVars)) {
@@ -274,6 +346,79 @@ export function analyzeProject(
         }
       }
     }
+
+    // 6. Call-site Interpolation Check against baseLocale placeholders
+    let pluralBaseIndex: Map<string, string[]> | undefined;
+    const getExpectedVarsCached = (lookupKey: string): string[] => {
+      if (Object.prototype.hasOwnProperty.call(baseValues, lookupKey)) {
+        return getBaseExpectedVars(lookupKey);
+      }
+      if (!pluralBaseIndex) {
+        pluralBaseIndex = new Map<string, string[]>();
+        for (const baseKey of Object.keys(baseValues)) {
+          const base = stripPluralSuffix(baseKey);
+          if (base) {
+            const list = pluralBaseIndex.get(base) ?? [];
+            list.push(baseKey);
+            pluralBaseIndex.set(base, list);
+          }
+        }
+      }
+      const variants = pluralBaseIndex.get(lookupKey);
+      if (!variants || variants.length === 0) return [];
+      const unionVars = new Set<string>();
+      for (const vk of variants) {
+        for (const v of getBaseExpectedVars(vk)) {
+          unionVars.add(v);
+        }
+      }
+      return Array.from(unionVars).sort();
+    };
+
+    for (const item of extractedKeys) {
+      if (
+        item.isUnresolved ||
+        item.isDynamicPrefix ||
+        item.isSubtreeRef ||
+        !Array.isArray(item.providedVars) ||
+        matchesIgnorePatterns(item.key, mergedConfig.ignoreKeys)
+      ) {
+        continue;
+      }
+
+      const lookupKey =
+        item.context &&
+        item.context !== "*" &&
+        Object.prototype.hasOwnProperty.call(baseValues, `${item.key}_${item.context}`)
+          ? `${item.key}_${item.context}`
+          : item.key;
+
+      const expectedVars = getExpectedVarsCached(lookupKey);
+      if (expectedVars.length === 0) continue;
+
+      const providedSet = new Set(item.providedVars);
+      const missingVars = expectedVars.filter((v) => {
+        const root = v.split(".")[0] ?? v;
+        return !providedSet.has(v) && !providedSet.has(root);
+      });
+
+      if (missingVars.length > 0) {
+        diagnostics.push({
+          type: "CALLSITE_INTERPOLATION_MISMATCH",
+          severity: callsiteSeverity,
+          key: item.key,
+          locale: baseLocale,
+          message: `Call site for "${item.key}" is missing placeholder(s) [${missingVars.join(", ")}] required by "${baseLocale}".`,
+          expectedVars,
+          actualVars: item.providedVars,
+          location: {
+            filePath: item.filePath,
+            line: item.line,
+            column: item.column,
+          },
+        });
+      }
+    }
   }
 
   let unusedCount = 0;
@@ -281,6 +426,9 @@ export function analyzeProject(
   let mismatchCount = 0;
   let dynamicCount = 0;
   let unresolvedCount = 0;
+  let emptyValueCount = 0;
+  let duplicateKeyCount = 0;
+  let callsiteMismatchCount = 0;
 
   for (const d of diagnostics) {
     switch (d.type) {
@@ -299,6 +447,15 @@ export function analyzeProject(
       case "UNRESOLVED_KEY":
         unresolvedCount++;
         break;
+      case "EMPTY_VALUE":
+        emptyValueCount++;
+        break;
+      case "DUPLICATE_KEY":
+        duplicateKeyCount++;
+        break;
+      case "CALLSITE_INTERPOLATION_MISMATCH":
+        callsiteMismatchCount++;
+        break;
     }
   }
 
@@ -313,6 +470,9 @@ export function analyzeProject(
       mismatchCount,
       dynamicCount,
       unresolvedCount,
+      emptyValueCount,
+      duplicateKeyCount,
+      callsiteMismatchCount,
       durationMs,
     },
     diagnostics,
@@ -374,12 +534,25 @@ function mergeConfig(partial?: Partial<LintConfig>): LintConfig {
       partial?.namespaceSeparator ?? DEFAULT_LINT_CONFIG.namespaceSeparator,
     keySeparator: partial?.keySeparator ?? DEFAULT_LINT_CONFIG.keySeparator,
     ignoreKeys: partial?.ignoreKeys ?? DEFAULT_LINT_CONFIG.ignoreKeys,
+    typeAware: partial?.typeAware ?? DEFAULT_LINT_CONFIG.typeAware,
+    tsconfigPath: partial?.tsconfigPath,
+    maxUnionExpansion:
+      partial?.maxUnionExpansion ?? DEFAULT_LINT_CONFIG.maxUnionExpansion,
+    customHooks: partial?.customHooks ?? DEFAULT_LINT_CONFIG.customHooks,
+    customFunctions: partial?.customFunctions ?? DEFAULT_LINT_CONFIG.customFunctions,
     failOn: {
       unused: partial?.failOn?.unused ?? DEFAULT_LINT_CONFIG.failOn.unused,
       missing: partial?.failOn?.missing ?? DEFAULT_LINT_CONFIG.failOn.missing,
       interpolationMismatch:
         partial?.failOn?.interpolationMismatch ??
         DEFAULT_LINT_CONFIG.failOn.interpolationMismatch,
+      emptyValue:
+        partial?.failOn?.emptyValue ?? DEFAULT_LINT_CONFIG.failOn.emptyValue,
+      duplicateKey:
+        partial?.failOn?.duplicateKey ?? DEFAULT_LINT_CONFIG.failOn.duplicateKey,
+      callsiteInterpolation:
+        partial?.failOn?.callsiteInterpolation ??
+        DEFAULT_LINT_CONFIG.failOn.callsiteInterpolation,
     },
   };
 }
@@ -408,4 +581,18 @@ function countUniqueFiles(keys: readonly ExtractedKey[]): number {
     files.add(k.filePath);
   }
   return files.size;
+}
+
+function hasSubtreeInLocale(
+  prefixKey: string,
+  localeValues: Readonly<Record<string, string>>,
+  keySeparator: string
+): boolean {
+  const prefix = `${prefixKey}${keySeparator}`;
+  for (const key of Object.keys(localeValues)) {
+    if (key.startsWith(prefix)) {
+      return true;
+    }
+  }
+  return false;
 }

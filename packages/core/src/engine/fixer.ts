@@ -17,7 +17,7 @@ import { flattenLocale } from "../locales/flattener.js";
  */
 export function pruneUnusedKeys(
   rawJson: string,
-  unusedKeys: ReadonlyArray<string | readonly string[]>,
+  unusedKeys: ReadonlyArray<string | readonly (string | number)[]>,
   keySeparator = "."
 ): string {
   if (unusedKeys.length === 0) {
@@ -27,8 +27,8 @@ export function pruneUnusedKeys(
   const formattingOptions = detectJsonFormatting(rawJson);
   const flattened = flattenLocale(rawJson, { keySeparator });
 
-  // Resolve each unused item to its exact jsonPath: string[]
-  const targetPaths: string[][] = [];
+  // Resolve each unused item to its exact jsonPath: Array<string | number>
+  const targetPaths: Array<Array<string | number>> = [];
   for (const item of unusedKeys) {
     if (typeof item === "string") {
       const entry = flattened.entries[item];
@@ -41,6 +41,16 @@ export function pruneUnusedKeys(
       targetPaths.push([...item]);
     }
   }
+
+  // Sort paths containing numeric array indices descending by index so removing earlier elements doesn't shift later indices
+  targetPaths.sort((a, b) => {
+    const aLast = a[a.length - 1];
+    const bLast = b[b.length - 1];
+    if (typeof aLast === "number" && typeof bLast === "number") {
+      return bLast - aLast;
+    }
+    return 0;
+  });
 
   let currentText = rawJson;
 

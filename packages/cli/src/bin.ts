@@ -1,16 +1,26 @@
 import { cac } from "cac";
 import { LocaleParseError } from "@locale-lint/core";
 import { ConfigError } from "./config.js";
-import { formatJsonReport, formatTerminalReport } from "./reporter.js";
-import { runCheck, runFix } from "./index.js";
+import {
+  formatGithubReport,
+  formatJsonReport,
+  formatSarifReport,
+  formatTerminalReport,
+  type ReportFormat,
+} from "./reporter.js";
+import { runCheck, runFix, runSync } from "./index.js";
+import { CLI_VERSION } from "./version.js";
 
 interface CheckCliOptions {
   ci?: boolean;
   json?: boolean;
+  format?: string;
   config?: string;
   locales?: string;
   src?: string | string[];
   base?: string;
+  typeAware?: boolean;
+  tsconfig?: string;
 }
 
 interface FixCliOptions {
@@ -21,7 +31,24 @@ interface FixCliOptions {
   locales?: string;
   src?: string | string[];
   base?: string;
+  typeAware?: boolean;
+  tsconfig?: string;
 }
+
+interface SyncCliOptions {
+  dryRun?: boolean;
+  placeholder?: string;
+  copyBase?: boolean;
+  json?: boolean;
+  config?: string;
+  locales?: string;
+  src?: string | string[];
+  base?: string;
+  typeAware?: boolean;
+  tsconfig?: string;
+}
+
+const VALID_FORMATS = new Set<ReportFormat>(["terminal", "json", "github", "sarif"]);
 
 export async function runCli(argv = process.argv): Promise<number> {
   const cli = cac("i18n-ast-lint");
@@ -33,22 +60,43 @@ export async function runCli(argv = process.argv): Promise<number> {
     .command("check", "Analyze source files and locale JSON files for i18n issues")
     .option("--ci", "Disable ANSI colors and fail on warning-level diagnostics")
     .option("--json", "Output raw JSON report to stdout without ANSI colors or banners")
+    .option("--format <type>", "Output format: terminal, json, github, or sarif")
     .option("--config <path>", "Path to i18n-ast-lint config file (.json, .mjs, .js)")
     .option("--locales <dir>", "Path to locales directory")
     .option("--src <dir>", "Path(s) to source directory (comma-separated)")
     .option("--base <locale>", "Base locale code (default: en)")
+    .option("--type-aware", "Use full TypeScript TypeChecker to resolve imported unions & enums")
+    .option("--tsconfig <path>", "Path to tsconfig.json (used with --type-aware)")
     .action((options: CheckCliOptions) => {
       actionPromise = (async () => {
+        const requestedFormat = options.json
+          ? "json"
+          : (options.format ?? "terminal").toLowerCase();
+
+        if (!VALID_FORMATS.has(requestedFormat as ReportFormat)) {
+          throw new ConfigError(
+            `Invalid --format "${options.format}". Expected one of: terminal, json, github, sarif.`
+          );
+        }
+
         const result = await runCheck(process.cwd(), {
           configPath: options.config,
           localesDir: options.locales,
           srcDir: options.src,
           baseLocale: options.base,
+          typeAware: options.typeAware,
+          tsconfigPath: options.tsconfig,
           ci: options.ci,
         });
 
-        if (options.json) {
+        const fmt = requestedFormat as ReportFormat;
+        if (fmt === "json") {
           process.stdout.write(`${formatJsonReport(result.report)}\n`);
+        } else if (fmt === "github") {
+          const out = formatGithubReport(result.report);
+          if (out) process.stdout.write(`${out}\n`);
+        } else if (fmt === "sarif") {
+          process.stdout.write(`${formatSarifReport(result.report)}\n`);
         } else {
           process.stdout.write(
             `${formatTerminalReport(result.report, { ci: options.ci })}\n`
@@ -68,6 +116,8 @@ export async function runCli(argv = process.argv): Promise<number> {
     .option("--locales <dir>", "Path to locales directory")
     .option("--src <dir>", "Path(s) to source directory (comma-separated)")
     .option("--base <locale>", "Base locale code (default: en)")
+    .option("--type-aware", "Use full TypeScript TypeChecker to resolve imported unions & enums")
+    .option("--tsconfig <path>", "Path to tsconfig.json (used with --type-aware)")
     .action((options: FixCliOptions) => {
       actionPromise = (async () => {
         const result = await runFix(process.cwd(), {
@@ -75,6 +125,8 @@ export async function runCli(argv = process.argv): Promise<number> {
           localesDir: options.locales,
           srcDir: options.src,
           baseLocale: options.base,
+          typeAware: options.typeAware,
+          tsconfigPath: options.tsconfig,
           dryRun: options.dryRun,
           force: options.force,
         });
@@ -150,8 +202,72 @@ export async function runCli(argv = process.argv): Promise<number> {
       })();
     });
 
+  cli
+    .command("sync", "Format-preserving scaffolding of missing keys across target locale files")
+    .option("--dry-run", "Preview missing keys that would be added without writing files")
+    .option("--placeholder <template>", "Placeholder text for added keys (supports {{value}})")
+    .option("--copy-base", "Copy the base locale string verbatim instead of inserting an empty string")
+    .option("--json", "Output JSON summary of synced keys and files")
+    .option("--config <path>", "Path to i18n-ast-lint config file (.json, .mjs, .js)")
+    .option("--locales <dir>", "Path to locales directory")
+    .option("--src <dir>", "Path(s) to source directory (comma-separated)")
+    .option("--base <locale>", "Base locale code (default: en)")
+    .option("--type-aware", "Use full TypeScript TypeChecker to resolve imported unions & enums")
+    .option("--tsconfig <path>", "Path to tsconfig.json (used with --type-aware)")
+    .action((options: SyncCliOptions) => {
+      actionPromise = (async () => {
+        const result = await runSync(process.cwd(), {
+          configPath: options.config,
+          localesDir: options.locales,
+          srcDir: options.src,
+          baseLocale: options.base,
+          typeAware: options.typeAware,
+          tsconfigPath: options.tsconfig,
+          dryRun: options.dryRun,
+          placeholder: options.placeholder,
+          copyBase: options.copyBase,
+        });
+
+        if (options.json) {
+          process.stdout.write(
+            `${JSON.stringify(
+              {
+                dryRun: Boolean(options.dryRun),
+                baseLocale: result.baseLocale,
+                totalAddedKeys: result.totalAddedKeys,
+                modifiedFiles: result.modifiedFiles.map((f) => ({
+                  filePath: f.filePath,
+                  locale: f.locale,
+                  namespace: f.namespace,
+                  created: f.created,
+                  addedKeys: f.addedKeys,
+                })),
+              },
+              null,
+              2
+            )}\n`
+          );
+        } else if (result.modifiedFiles.length === 0) {
+          process.stdout.write("✓ All target locales already contain every base key.\n");
+        } else {
+          const modeLabel = options.dryRun ? "[DRY RUN] Would sync" : "✓ Synced";
+          process.stdout.write(
+            `${modeLabel} ${result.totalAddedKeys} missing key(s) across ${result.modifiedFiles.length} locale file(s):\n`
+          );
+          for (const file of result.modifiedFiles) {
+            const tag = file.created ? " [created]" : "";
+            process.stdout.write(
+              `  - ${file.filePath}${tag} (${file.addedKeys.length} key(s): ${file.addedKeys.join(", ")})\n`
+            );
+          }
+        }
+
+        exitCode = 0;
+      })();
+    });
+
   cli.help();
-  cli.version("0.1.0");
+  cli.version(CLI_VERSION);
 
   try {
     cli.parse(argv, { run: false });

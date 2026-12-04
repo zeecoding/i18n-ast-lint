@@ -1,12 +1,18 @@
 import ts from "typescript";
-import type { ExtractedKey, ScanOptions } from "../types.js";
+import type { ExtractedKey, ScanOptions, TypeResolver } from "../types.js";
 import { combineNsAndKeyPrefix, type ScopeTracker } from "./scope.js";
 
 export interface ResolvedScannerOptions {
   namespaceSeparator: ":" | ".";
   keySeparator: string;
   defaultNamespace?: string;
+  typeResolver?: TypeResolver;
+  maxUnionExpansion: number;
+  customHooks: string[];
+  customFunctions: string[];
 }
+
+const DEFAULT_MAX_UNION_EXPANSION = 64;
 
 const NEXT_INTL_MEMBER_METHODS = new Set(["rich", "markup", "raw", "has"]);
 const KNOWN_TRANSLATION_RECEIVERS = new Set([
@@ -22,6 +28,10 @@ export function normalizeScannerOptions(options?: ScanOptions): ResolvedScannerO
     namespaceSeparator: options?.namespaceSeparator ?? ":",
     keySeparator: options?.keySeparator ?? ".",
     defaultNamespace: options?.defaultNamespace,
+    typeResolver: options?.typeResolver,
+    maxUnionExpansion: options?.maxUnionExpansion ?? DEFAULT_MAX_UNION_EXPANSION,
+    customHooks: options?.customHooks ?? [],
+    customFunctions: options?.customFunctions ?? [],
   };
 }
 
@@ -96,7 +106,11 @@ export function extractFromCallExpression(
   scope: ScopeTracker,
   options: ResolvedScannerOptions
 ): ExtractedKey[] {
-  const calleeMatch = matchTranslationCall(node.expression, scope);
+  const calleeMatch = matchTranslationCall(
+    node.expression,
+    scope,
+    options.customFunctions
+  );
   if (!calleeMatch) return [];
 
   if (calleeMatch.kind === "defineMessages") {
@@ -119,7 +133,12 @@ export function extractFromCallExpression(
       )
     : undefined;
 
-  const resolvedCandidates = resolveKeyArgumentCandidates(firstArg, scope);
+  const resolvedCandidates = resolveKeyArgumentCandidates(
+    firstArg,
+    scope,
+    sourceFile,
+    options
+  );
 
   if (resolvedCandidates.length === 0) {
     // Unresolved dynamic argument like `t(unknownDynamicArg)`
@@ -168,10 +187,29 @@ export function extractFromCallExpression(
           : secondArgInfo.context.value
         : undefined;
 
+    const isSubtreeRef =
+      !candidate.isDynamicPrefix &&
+      Boolean(calleeMatch.isRaw || secondArgInfo.returnObjects);
+
+    const skipCallsite = Boolean(
+      candidate.isDynamicPrefix ||
+        calleeMatch.isHas ||
+        calleeMatch.isRaw ||
+        secondArgInfo.returnObjects
+    );
+    const providedVars = skipCallsite
+      ? null
+      : extractCallsiteProvidedVars(node.arguments[1], node.arguments[2]);
+
     results.push({
       key: resolvedKey,
       rawKey: candidate.rawKey,
       isDynamicPrefix: candidate.isDynamicPrefix,
+      ...(candidate.resolvedFromUnion ? { resolvedFromUnion: true } : {}),
+      ...(candidate.fallbackReason ? { fallbackReason: candidate.fallbackReason } : {}),
+      ...(candidate.fallbackExternalType ? { fallbackExternalType: true } : {}),
+      ...(isSubtreeRef ? { isSubtreeRef: true } : {}),
+      ...(providedVars !== null ? { providedVars } : { providedVars: null }),
       ...(contextValue ? { context: contextValue } : {}),
       filePath,
       line,
@@ -185,12 +223,17 @@ export function extractFromCallExpression(
 interface CandidateKeyNode {
   rawKey: string;
   isDynamicPrefix: boolean;
+  resolvedFromUnion?: boolean;
+  fallbackReason?: string;
+  fallbackExternalType?: boolean;
   node: ts.Node;
 }
 
 function resolveKeyArgumentCandidates(
   expr: ts.Expression,
-  scope: ScopeTracker
+  scope: ScopeTracker,
+  sourceFile: ts.SourceFile,
+  options: ResolvedScannerOptions
 ): CandidateKeyNode[] {
   const unwrapped = unwrapExpression(expr);
 
@@ -203,25 +246,36 @@ function resolveKeyArgumentCandidates(
   }
 
   if (ts.isTemplateExpression(unwrapped)) {
-    return [
-      {
-        rawKey: unwrapped.head.text,
-        isDynamicPrefix: true,
-        node: unwrapped,
-      },
-    ];
+    return resolveTemplateCandidates(unwrapped, sourceFile, options);
   }
 
-  // Identifier lookup in lexical constants (`const k = 'menu.home'; t(k)`)
+  // Identifier lookup in lexical constants (`const k = 'menu.home'; t(k)`) or typed finite unions
   if (ts.isIdentifier(unwrapped)) {
     const constVal = scope.lookupConstant(unwrapped.text);
     if (constVal !== undefined) {
       return [{ rawKey: constVal, isDynamicPrefix: false, node: unwrapped }];
     }
+    const typeRes = options.typeResolver?.resolveExpressionValues(unwrapped, sourceFile);
+    if (
+      typeRes?.kind === "finite" &&
+      typeRes.values &&
+      typeRes.values.length > 0 &&
+      typeRes.values.length <= options.maxUnionExpansion
+    ) {
+      return typeRes.values
+        .filter((v) => v.length > 0)
+        .map((rawKey) => ({
+          rawKey,
+          isDynamicPrefix: false,
+          resolvedFromUnion: true,
+          node: unwrapped,
+        }));
+    }
     return [];
   }
 
   // Property access lookup in lexical object constants (`const KEYS = { HOME: 'menu.home' }; t(KEYS.HOME)`)
+  // or typed finite unions / cross-file constants
   if (ts.isPropertyAccessExpression(unwrapped)) {
     const flatPath = flattenPropertyAccessPath(unwrapped);
     if (flatPath) {
@@ -230,13 +284,39 @@ function resolveKeyArgumentCandidates(
         return [{ rawKey: constVal, isDynamicPrefix: false, node: unwrapped }];
       }
     }
+    const typeRes = options.typeResolver?.resolveExpressionValues(unwrapped, sourceFile);
+    if (
+      typeRes?.kind === "finite" &&
+      typeRes.values &&
+      typeRes.values.length > 0 &&
+      typeRes.values.length <= options.maxUnionExpansion
+    ) {
+      return typeRes.values
+        .filter((v) => v.length > 0)
+        .map((rawKey) => ({
+          rawKey,
+          isDynamicPrefix: false,
+          resolvedFromUnion: true,
+          node: unwrapped,
+        }));
+    }
     return [];
   }
 
   // Ternary expression (`t(isAdmin ? 'role.admin' : 'role.user')`)
   if (ts.isConditionalExpression(unwrapped)) {
-    const left = resolveKeyArgumentCandidates(unwrapped.whenTrue, scope);
-    const right = resolveKeyArgumentCandidates(unwrapped.whenFalse, scope);
+    const left = resolveKeyArgumentCandidates(
+      unwrapped.whenTrue,
+      scope,
+      sourceFile,
+      options
+    );
+    const right = resolveKeyArgumentCandidates(
+      unwrapped.whenFalse,
+      scope,
+      sourceFile,
+      options
+    );
     return [...left, ...right];
   }
 
@@ -246,9 +326,17 @@ function resolveKeyArgumentCandidates(
     (unwrapped.operatorToken.kind === ts.SyntaxKind.BarBarToken ||
       unwrapped.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken)
   ) {
-    const left = resolveKeyArgumentCandidates(unwrapped.left, scope);
-    const right = resolveKeyArgumentCandidates(unwrapped.right, scope);
+    const left = resolveKeyArgumentCandidates(unwrapped.left, scope, sourceFile, options);
+    const right = resolveKeyArgumentCandidates(unwrapped.right, scope, sourceFile, options);
     return [...left, ...right];
+  }
+
+  // Binary '+' string concatenation (`t('auth.' + 'login')`, `t('status.' + order.status)`)
+  if (
+    ts.isBinaryExpression(unwrapped) &&
+    unwrapped.operatorToken.kind === ts.SyntaxKind.PlusToken
+  ) {
+    return resolvePlusConcatCandidates(unwrapped, scope, sourceFile, options);
   }
 
   // Fallback array (`t(['err.specific', 'err.generic'])`)
@@ -256,12 +344,190 @@ function resolveKeyArgumentCandidates(
     const items: CandidateKeyNode[] = [];
     for (const el of unwrapped.elements) {
       if (ts.isSpreadElement(el)) continue;
-      items.push(...resolveKeyArgumentCandidates(el, scope));
+      items.push(...resolveKeyArgumentCandidates(el, scope, sourceFile, options));
     }
     return items;
   }
 
   return [];
+}
+
+function resolvePlusConcatCandidates(
+  expr: ts.BinaryExpression,
+  scope: ScopeTracker,
+  sourceFile: ts.SourceFile,
+  options: ResolvedScannerOptions
+): CandidateKeyNode[] {
+  const parts: ts.Expression[] = [];
+  const collect = (node: ts.Expression): void => {
+    const u = unwrapExpression(node);
+    if (
+      ts.isBinaryExpression(u) &&
+      u.operatorToken.kind === ts.SyntaxKind.PlusToken
+    ) {
+      collect(u.left);
+      collect(u.right);
+    } else {
+      parts.push(u);
+    }
+  };
+  collect(expr);
+
+  let leadingStatic = "";
+  let sawDynamic = false;
+  let usedTypeExpansion = false;
+  let combinations: string[] = [""];
+
+  for (const part of parts) {
+    if (
+      ts.isStringLiteral(part) ||
+      ts.isNoSubstitutionTemplateLiteral(part) ||
+      ts.isNumericLiteral(part)
+    ) {
+      if (!sawDynamic) {
+        leadingStatic += part.text;
+      }
+      combinations = combinations.map((c) => `${c}${part.text}`);
+      continue;
+    }
+
+    // Check constant scope first
+    if (ts.isIdentifier(part)) {
+      const constVal = scope.lookupConstant(part.text);
+      if (constVal !== undefined) {
+        if (!sawDynamic) {
+          leadingStatic += constVal;
+        }
+        combinations = combinations.map((c) => `${c}${constVal}`);
+        continue;
+      }
+    } else if (ts.isPropertyAccessExpression(part)) {
+      const flatPath = flattenPropertyAccessPath(part);
+      if (flatPath) {
+        const constVal = scope.lookupConstant(flatPath);
+        if (constVal !== undefined) {
+          if (!sawDynamic) {
+            leadingStatic += constVal;
+          }
+          combinations = combinations.map((c) => `${c}${constVal}`);
+          continue;
+        }
+      }
+    }
+
+    sawDynamic = true;
+    const resolved = options.typeResolver?.resolveExpressionValues(part, sourceFile);
+    if (
+      !resolved ||
+      resolved.kind === "wide" ||
+      !resolved.values ||
+      resolved.values.length === 0
+    ) {
+      if (leadingStatic.length > 0) {
+        return [
+          {
+            rawKey: leadingStatic,
+            isDynamicPrefix: true,
+            fallbackReason: resolved?.reason,
+            fallbackExternalType: resolved?.isExternalType,
+            node: expr,
+          },
+        ];
+      }
+      return [];
+    }
+
+    usedTypeExpansion = true;
+    const next: string[] = [];
+    for (const prefix of combinations) {
+      for (const val of resolved.values) {
+        next.push(`${prefix}${val}`);
+        if (next.length > options.maxUnionExpansion) {
+          if (leadingStatic.length > 0) {
+            return [
+              {
+                rawKey: leadingStatic,
+                isDynamicPrefix: true,
+                fallbackReason: `union expansion exceeds maxUnionExpansion (${options.maxUnionExpansion})`,
+                node: expr,
+              },
+            ];
+          }
+          return [];
+        }
+      }
+    }
+    combinations = next;
+  }
+
+  return combinations
+    .filter((k) => k.length > 0)
+    .map((rawKey) => ({
+      rawKey,
+      isDynamicPrefix: false,
+      ...(usedTypeExpansion ? { resolvedFromUnion: true } : {}),
+      node: expr,
+    }));
+}
+
+function resolveTemplateCandidates(
+  template: ts.TemplateExpression,
+  sourceFile: ts.SourceFile,
+  options: ResolvedScannerOptions
+): CandidateKeyNode[] {
+  const headText = template.head.text;
+  const resolver = options.typeResolver;
+  if (!resolver) {
+    return [{ rawKey: headText, isDynamicPrefix: true, node: template }];
+  }
+
+  let combinations: string[] = [headText];
+  for (const span of template.templateSpans) {
+    const resolved = resolver.resolveExpressionValues(span.expression, sourceFile);
+    if (
+      resolved.kind === "wide" ||
+      !resolved.values ||
+      resolved.values.length === 0
+    ) {
+      return [
+        {
+          rawKey: headText,
+          isDynamicPrefix: true,
+          fallbackReason: resolved.reason,
+          fallbackExternalType: resolved.isExternalType,
+          node: template,
+        },
+      ];
+    }
+
+    const next: string[] = [];
+    const literalTail = span.literal.text;
+    for (const prefix of combinations) {
+      for (const val of resolved.values) {
+        next.push(`${prefix}${val}${literalTail}`);
+        if (next.length > options.maxUnionExpansion) {
+          return [
+            {
+              rawKey: headText,
+              isDynamicPrefix: true,
+              fallbackReason: `union expansion exceeds maxUnionExpansion (${options.maxUnionExpansion})`,
+              node: template,
+            },
+          ];
+        }
+      }
+    }
+    combinations = next;
+  }
+
+  return combinations
+    .filter((k) => k.length > 0)
+    .map((rawKey) => ({
+      rawKey,
+      isDynamicPrefix: false,
+      resolvedFromUnion: true,
+      node: template,
+    }));
 }
 
 function unwrapExpression(expr: ts.Expression): ts.Expression {
@@ -293,11 +559,14 @@ interface CalleeMatch {
   kind: "t" | "formatMessage" | "defineMessages";
   namespace?: string;
   keyPrefix?: string;
+  isRaw?: boolean;
+  isHas?: boolean;
 }
 
 function matchTranslationCall(
   expr: ts.Expression,
-  scope: ScopeTracker
+  scope: ScopeTracker,
+  customFunctions: readonly string[] = []
 ): CalleeMatch | undefined {
   if (ts.isIdentifier(expr)) {
     if (expr.text === "defineMessages" || expr.text === "defineMessage") {
@@ -316,7 +585,7 @@ function matchTranslationCall(
         return { kind: "formatMessage" };
       }
     }
-    if (expr.text === "t") {
+    if (expr.text === "t" || customFunctions.includes(expr.text)) {
       return { kind: "t" };
     }
     if (expr.text === "formatMessage") {
@@ -344,10 +613,16 @@ function matchTranslationCall(
           kind: "t",
           namespace: bound.namespace,
           keyPrefix: bound.keyPrefix,
+          isRaw: methodName === "raw",
+          isHas: methodName === "has",
         };
       }
-      if (objName === "t") {
-        return { kind: "t" };
+      if (objName === "t" || customFunctions.includes(objName)) {
+        return {
+          kind: "t",
+          isRaw: methodName === "raw",
+          isHas: methodName === "has",
+        };
       }
       return undefined;
     }
@@ -393,6 +668,7 @@ function matchTranslationCall(
 
 interface SecondArgOptions {
   ns?: string;
+  returnObjects?: boolean;
   context?: {
     value?: string;
     isDynamic: boolean;
@@ -417,7 +693,9 @@ function inspectSecondArgOptions(
     const name = prop.name.text;
     const init = unwrapExpression(prop.initializer);
 
-    if (name === "ns") {
+    if (name === "returnObjects" && init.kind === ts.SyntaxKind.TrueKeyword) {
+      result.returnObjects = true;
+    } else if (name === "ns") {
       if (ts.isStringLiteral(init) || ts.isNoSubstitutionTemplateLiteral(init)) {
         result.ns = init.text.trim() || undefined;
       } else if (ts.isIdentifier(init)) {
@@ -460,10 +738,56 @@ function extractFromFormatMessageCall(
       scope,
       options
     );
-    return descriptorKey ? [descriptorKey] : [];
+    if (!descriptorKey) return [];
+    if (!descriptorKey.isDynamicPrefix) {
+      descriptorKey.providedVars = extractCallsiteProvidedVars(
+        node.arguments[1],
+        undefined
+      );
+    }
+    return [descriptorKey];
   }
 
   return [];
+}
+
+function extractCallsiteProvidedVars(
+  arg1: ts.Expression | undefined,
+  arg2: ts.Expression | undefined
+): string[] | null {
+  if (!arg1) return [];
+  const u1 = unwrapExpression(arg1);
+  if (ts.isStringLiteral(u1) || ts.isNoSubstitutionTemplateLiteral(u1)) {
+    if (!arg2) return null;
+    return extractCallsiteVarsFromObject(arg2);
+  }
+  return extractCallsiteVarsFromObject(u1);
+}
+
+function extractCallsiteVarsFromObject(expr: ts.Expression): string[] | null {
+  const unwrapped = unwrapExpression(expr);
+  if (!ts.isObjectLiteralExpression(unwrapped)) {
+    return null;
+  }
+  const vars = new Set<string>();
+  for (const prop of unwrapped.properties) {
+    if (ts.isSpreadAssignment(prop)) {
+      return null;
+    }
+    if (ts.isShorthandPropertyAssignment(prop)) {
+      vars.add(prop.name.text);
+      continue;
+    }
+    if (ts.isPropertyAssignment(prop)) {
+      if (ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name)) {
+        vars.add(prop.name.text);
+        continue;
+      }
+      return null;
+    }
+    return null;
+  }
+  return Array.from(vars).sort();
 }
 
 function extractFromDefineMessagesCall(

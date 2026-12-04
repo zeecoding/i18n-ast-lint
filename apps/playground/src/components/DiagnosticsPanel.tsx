@@ -125,6 +125,33 @@ export function DiagnosticsPanel({
       label: "Protected",
       count: summary.dynamicCount,
     },
+    ...((summary.duplicateKeyCount ?? 0) > 0
+      ? [
+          {
+            id: "DUPLICATE_KEY" as const,
+            label: "Duplicate",
+            count: summary.duplicateKeyCount ?? 0,
+          },
+        ]
+      : []),
+    ...((summary.emptyValueCount ?? 0) > 0
+      ? [
+          {
+            id: "EMPTY_VALUE" as const,
+            label: "Empty",
+            count: summary.emptyValueCount ?? 0,
+          },
+        ]
+      : []),
+    ...((summary.callsiteMismatchCount ?? 0) > 0
+      ? [
+          {
+            id: "CALLSITE_INTERPOLATION_MISMATCH" as const,
+            label: "Callsite",
+            count: summary.callsiteMismatchCount ?? 0,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -263,7 +290,8 @@ export function DiagnosticsPanel({
                   {diag.message}
                 </p>
 
-                {diag.type === "INTERPOLATION_MISMATCH" && (
+                {(diag.type === "INTERPOLATION_MISMATCH" ||
+                  diag.type === "CALLSITE_INTERPOLATION_MISMATCH") && (
                   <div className="mt-1 flex flex-wrap gap-2 font-mono text-[11px]">
                     <span className="rounded-[4px] border border-[#10B981]/40 bg-[#064E3B]/40 px-2 py-0.5 text-[#A7F3D0]">
                       expected: {`{${(diag.expectedVars ?? []).join(", ")}}`}
@@ -312,6 +340,24 @@ function DiagnosticBadge({ type }: { type: Diagnostic["type"] }) {
       return (
         <span className="rounded-[4px] border border-[#F59E0B]/45 bg-[#451A03]/60 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#FCD34D]">
           UNRESOLVED_KEY
+        </span>
+      );
+    case "DUPLICATE_KEY":
+      return (
+        <span className="rounded-[4px] border border-[#F43F5E]/45 bg-[#4C0519]/50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#FDA4AF]">
+          DUPLICATE_KEY
+        </span>
+      );
+    case "EMPTY_VALUE":
+      return (
+        <span className="rounded-[4px] border border-[#F59E0B]/45 bg-[#451A03]/60 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#FCD34D]">
+          EMPTY_VALUE
+        </span>
+      );
+    case "CALLSITE_INTERPOLATION_MISMATCH":
+      return (
+        <span className="rounded-[4px] border border-[#F59E0B]/45 bg-[#451A03]/60 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#FCD34D]">
+          CALLSITE_MISMATCH
         </span>
       );
   }

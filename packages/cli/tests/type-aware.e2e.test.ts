@@ -1,0 +1,220 @@
+import { execFile } from "node:child_process";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+import { afterEach, describe, expect, it } from "vitest";
+import type { LintReport } from "@locale-lint/core";
+
+const execFileAsync = promisify(execFile);
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const cliBinPath = resolve(__dirname, "../dist/bin.mjs");
+
+interface CliExecResult {
+  stdout: string;
+  stderr: string;
+  exitCode: number;
+}
+
+async function execCli(args: string[], cwd: string): Promise<CliExecResult> {
+  try {
+    const { stdout, stderr } = await execFileAsync(
+      process.execPath,
+      [cliBinPath, ...args],
+      { cwd }
+    );
+    return { stdout, stderr, exitCode: 0 };
+  } catch (err) {
+    const e = err as { stdout?: string; stderr?: string; code?: number };
+    return {
+      stdout: e.stdout ?? "",
+      stderr: e.stderr ?? "",
+      exitCode: typeof e.code === "number" ? e.code : 1,
+    };
+  }
+}
+
+describe("Phase 1 (Tier B): --type-aware Full ts.Program Cross-File Resolution", () => {
+  const tempDirs: string[] = [];
+
+  async function createTempFixture(prefix: string): Promise<string> {
+    const dir = await mkdtemp(join(tmpdir(), `locale-lint-ta-${prefix}-`));
+    tempDirs.push(dir);
+    return dir;
+  }
+
+  afterEach(async () => {
+    while (tempDirs.length > 0) {
+      const dir = tempDirs.pop();
+      if (dir) {
+        await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+      }
+    }
+  });
+
+  it("resolves cross-file imported union types, tsconfig paths aliases, and imported as-const key objects under --type-aware", async () => {
+    const repoDir = await createTempFixture("cross-file");
+    await mkdir(join(repoDir, "src", "types"), { recursive: true });
+    await mkdir(join(repoDir, "locales"), { recursive: true });
+
+    await writeFile(
+      join(repoDir, "tsconfig.json"),
+      JSON.stringify(
+        {
+          compilerOptions: {
+            target: "ES2022",
+            module: "ESNext",
+            moduleResolution: "Bundler",
+            jsx: "react-jsx",
+            strict: true,
+            baseUrl: ".",
+            paths: {
+              "@/*": ["src/*"],
+            },
+          },
+          include: ["src"],
+        },
+        null,
+        2
+      )
+    );
+
+    await writeFile(
+      join(repoDir, "src", "types", "order.ts"),
+      `
+      export type OrderStatus = "pending" | "shipped" | "cancelled";
+      export interface Order {
+        id: string;
+        status: OrderStatus;
+      }
+      export const AUTH_KEYS = {
+        LOGIN: "auth.login",
+      } as const;
+      `
+    );
+
+    await writeFile(
+      join(repoDir, "src", "OrderBadge.tsx"),
+      `
+      import type { Order } from "@/types/order";
+      import { AUTH_KEYS } from "./types/order";
+
+      declare function t(key: string): string;
+
+      export function OrderBadge({ order }: { order: Order }) {
+        return (
+          <div>
+            <span>{t(\`status.\${order.status}\`)}</span>
+            <button>{t(AUTH_KEYS.LOGIN)}</button>
+          </div>
+        );
+      }
+      `
+    );
+
+    const initialEn = JSON.stringify(
+      {
+        auth: {
+          login: "Sign in",
+        },
+        status: {
+          pending: "Pending",
+          shipped: "Shipped",
+          legacy_archived: "Archived",
+        },
+      },
+      null,
+      2
+    );
+    await writeFile(join(repoDir, "locales", "en.json"), initialEn);
+
+    // 1. Default mode (Tier A): protects status.* prefix and hints --type-aware
+    const defaultCheck = await execCli(["check", "--json"], repoDir);
+    const defaultReport = JSON.parse(defaultCheck.stdout) as LintReport;
+    const dyn = defaultReport.diagnostics.find((d) => d.type === "DYNAMIC_KEY_DETECTED");
+    expect(dyn?.key).toBe("status.");
+    expect(dyn?.message).toContain("--type-aware");
+
+    // 2. --type-aware mode (Tier B): resolves cross-file union & imported AUTH_KEYS.LOGIN
+    const typeAwareCheck = await execCli(["check", "--type-aware", "--json"], repoDir);
+    expect(typeAwareCheck.exitCode).toBe(1);
+    const taReport = JSON.parse(typeAwareCheck.stdout) as LintReport;
+
+    const unused = taReport.diagnostics.filter((d) => d.type === "UNUSED_KEY").map((d) => d.key);
+    const missing = taReport.diagnostics.filter((d) => d.type === "MISSING_KEY").map((d) => d.key);
+    expect(unused).toEqual(["status.legacy_archived"]);
+    expect(missing).toEqual(["status.cancelled"]);
+
+    // 3. fix --type-aware prunes ONLY status.legacy_archived and preserves active keys
+    const fixRes = await execCli(["fix", "--type-aware"], repoDir);
+    expect(fixRes.exitCode).toBe(0);
+    const updatedEn = JSON.parse(await readFile(join(repoDir, "locales", "en.json"), "utf8"));
+    expect(updatedEn).toEqual({
+      auth: { login: "Sign in" },
+      status: { pending: "Pending", shipped: "Shipped" },
+    });
+  }, 20_000);
+
+  it("resolves generic constrained props (<T extends 'info' | 'error'>) under --type-aware", async () => {
+    const repoDir = await createTempFixture("generics");
+    await mkdir(join(repoDir, "src"), { recursive: true });
+    await mkdir(join(repoDir, "locales"), { recursive: true });
+
+    await writeFile(
+      join(repoDir, "tsconfig.json"),
+      JSON.stringify({
+        compilerOptions: {
+          target: "ES2022",
+          module: "ESNext",
+          jsx: "react-jsx",
+          strict: true,
+        },
+        include: ["src"],
+      })
+    );
+
+    await writeFile(
+      join(repoDir, "src", "Alert.tsx"),
+      `
+      declare function t(key: string): string;
+      export function Alert<T extends "info" | "error">({ level }: { level: T }) {
+        return <div>{t(\`alert.\${level}\`)}</div>;
+      }
+      `
+    );
+
+    await writeFile(
+      join(repoDir, "locales", "en.json"),
+      JSON.stringify({
+        alert: {
+          info: "Info",
+          error: "Error",
+          obsolete: "Old",
+        },
+      })
+    );
+
+    const res = await execCli(["check", "--type-aware", "--json"], repoDir);
+    expect(res.exitCode).toBe(1);
+    const report = JSON.parse(res.stdout) as LintReport;
+    expect(report.diagnostics.map((d) => ({ type: d.type, key: d.key }))).toEqual([
+      { type: "UNUSED_KEY", key: "alert.obsolete" },
+    ]);
+  }, 20_000);
+
+  it("exits with code 2 when --type-aware is passed with a missing explicit --tsconfig", async () => {
+    const repoDir = await createTempFixture("missing-tsconfig");
+    await mkdir(join(repoDir, "src"), { recursive: true });
+    await mkdir(join(repoDir, "locales"), { recursive: true });
+    await writeFile(join(repoDir, "src", "App.tsx"), `export const x = 1;\n`);
+    await writeFile(join(repoDir, "locales", "en.json"), `{}\n`);
+
+    const res = await execCli(
+      ["check", "--type-aware", "--tsconfig", "tsconfig.missing.json"],
+      repoDir
+    );
+    expect(res.exitCode).toBe(2);
+    expect(res.stderr).toContain("tsconfig");
+  }, 20_000);
+});

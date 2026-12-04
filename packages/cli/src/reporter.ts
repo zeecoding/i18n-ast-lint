@@ -1,4 +1,7 @@
-import type { Diagnostic, LintReport } from "@locale-lint/core";
+import type { Diagnostic, DiagnosticType, LintReport } from "@locale-lint/core";
+import { CLI_VERSION } from "./version.js";
+
+export type ReportFormat = "terminal" | "json" | "github" | "sarif";
 
 export interface ReporterOptions {
   ci?: boolean;
@@ -30,7 +33,7 @@ export function formatTerminalReport(
   lines.push(
     c(
       ANSI.bold,
-      `i18n-ast-lint v0.1.0 — Scanned ${report.summary.totalFilesScanned} source file(s) in ${report.summary.durationMs}ms`
+      `i18n-ast-lint v${CLI_VERSION} — Scanned ${report.summary.totalFilesScanned} source file(s) in ${report.summary.durationMs}ms`
     )
   );
   lines.push("");
@@ -55,9 +58,26 @@ export function formatTerminalReport(
       color: ANSI.red,
     },
     {
+      title: `DUPLICATE KEYS (${report.summary.duplicateKeyCount ?? 0})`,
+      items: report.diagnostics.filter((d) => d.type === "DUPLICATE_KEY"),
+      color: ANSI.red,
+    },
+    {
       title: `INTERPOLATION MISMATCHES (${report.summary.mismatchCount})`,
       items: report.diagnostics.filter((d) => d.type === "INTERPOLATION_MISMATCH"),
       color: ANSI.red,
+    },
+    {
+      title: `CALLSITE INTERPOLATION MISMATCHES (${report.summary.callsiteMismatchCount ?? 0})`,
+      items: report.diagnostics.filter(
+        (d) => d.type === "CALLSITE_INTERPOLATION_MISMATCH"
+      ),
+      color: ANSI.yellow,
+    },
+    {
+      title: `EMPTY VALUES (${report.summary.emptyValueCount ?? 0})`,
+      items: report.diagnostics.filter((d) => d.type === "EMPTY_VALUE"),
+      color: ANSI.yellow,
     },
     {
       title: `UNUSED KEYS (${report.summary.unusedCount})`,
@@ -120,4 +140,155 @@ export function formatTerminalReport(
  */
 export function formatJsonReport(report: LintReport): string {
   return JSON.stringify(report, null, 2);
+}
+
+/**
+ * Formats a `LintReport` as GitHub Actions workflow annotation commands
+ * (`::error`, `::warning`, `::notice`) for inline PR diff annotations.
+ */
+export function formatGithubReport(report: LintReport): string {
+  const lines: string[] = [];
+  for (const diag of report.diagnostics) {
+    const level =
+      diag.severity === "error"
+        ? "error"
+        : diag.severity === "warning"
+          ? "warning"
+          : "notice";
+
+    const props: string[] = [];
+    if (diag.location) {
+      props.push(`file=${escapeGithubProperty(diag.location.filePath)}`);
+      props.push(`line=${diag.location.line}`);
+      props.push(`col=${diag.location.column}`);
+    }
+    props.push(`title=${diag.type}`);
+
+    const localePrefix = diag.locale ? `[${diag.locale}] ` : "";
+    const msg = escapeGithubData(`${localePrefix}${diag.message}`);
+    lines.push(`::${level} ${props.join(",")}::${msg}`);
+  }
+  return lines.join("\n");
+}
+
+const SARIF_RULES: Array<{
+  id: DiagnosticType;
+  name: string;
+  shortDescription: { text: string };
+}> = [
+  {
+    id: "MISSING_KEY",
+    name: "MissingTranslationKey",
+    shortDescription: { text: "Translation key is missing from a locale file." },
+  },
+  {
+    id: "UNUSED_KEY",
+    name: "UnusedTranslationKey",
+    shortDescription: { text: "Translation key in locale file is never referenced in source code." },
+  },
+  {
+    id: "INTERPOLATION_MISMATCH",
+    name: "InterpolationMismatch",
+    shortDescription: { text: "Interpolation placeholders differ from the base locale." },
+  },
+  {
+    id: "CALLSITE_INTERPOLATION_MISMATCH",
+    name: "CallsiteInterpolationMismatch",
+    shortDescription: { text: "Source translation call is missing required interpolation placeholders." },
+  },
+  {
+    id: "EMPTY_VALUE",
+    name: "EmptyTranslationValue",
+    shortDescription: { text: "Translation value in locale file is empty or whitespace-only." },
+  },
+  {
+    id: "DUPLICATE_KEY",
+    name: "DuplicateLocaleKey",
+    shortDescription: { text: "Duplicate key in JSON locale file silently overwrites an earlier entry." },
+  },
+  {
+    id: "DYNAMIC_KEY_DETECTED",
+    name: "DynamicKeyPrefixProtected",
+    shortDescription: { text: "Dynamic key prefix detected and protected from pruning." },
+  },
+  {
+    id: "UNRESOLVED_KEY",
+    name: "UnresolvedDynamicKey",
+    shortDescription: { text: "Dynamic translation call argument could not be resolved statically." },
+  },
+];
+
+/**
+ * Formats a `LintReport` as SARIF 2.1.0 JSON for GitHub Code Scanning and CI security/quality tabs.
+ */
+export function formatSarifReport(report: LintReport): string {
+  const results = report.diagnostics.map((diag) => {
+    const level =
+      diag.severity === "error"
+        ? "error"
+        : diag.severity === "warning"
+          ? "warning"
+          : "note";
+
+    const localePrefix = diag.locale ? `[${diag.locale}] ` : "";
+
+    return {
+      ruleId: diag.type,
+      level,
+      message: {
+        text: `${localePrefix}${diag.message}`,
+      },
+      ...(diag.location
+        ? {
+            locations: [
+              {
+                physicalLocation: {
+                  artifactLocation: {
+                    uri: diag.location.filePath,
+                  },
+                  region: {
+                    startLine: diag.location.line,
+                    startColumn: diag.location.column,
+                  },
+                },
+              },
+            ],
+          }
+        : {}),
+    };
+  });
+
+  const sarif = {
+    $schema:
+      "https://json.schemastore.org/sarif-2.1.0.json",
+    version: "2.1.0",
+    runs: [
+      {
+        tool: {
+          driver: {
+            name: "i18n-ast-lint",
+            version: CLI_VERSION,
+            informationUri: "https://github.com/zeecoding/i18n-ast-lint",
+            rules: SARIF_RULES,
+          },
+        },
+        results,
+      },
+    ],
+  };
+
+  return JSON.stringify(sarif, null, 2);
+}
+
+function escapeGithubData(input: string): string {
+  return input
+    .replace(/%/g, "%25")
+    .replace(/\r/g, "%0D")
+    .replace(/\n/g, "%0A");
+}
+
+function escapeGithubProperty(input: string): string {
+  return escapeGithubData(input)
+    .replace(/:/g, "%3A")
+    .replace(/,/g, "%2C");
 }

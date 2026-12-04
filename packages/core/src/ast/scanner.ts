@@ -5,7 +5,9 @@ import {
   extractFromJsxElement,
   normalizeScannerOptions,
 } from "./extractors.js";
+import { LocalTypeResolver } from "./local-types.js";
 import { ScopeTracker } from "./scope.js";
+import { extractFileDirectives } from "./suppressions.js";
 
 /**
  * Infers TypeScript `ScriptKind` from a file path extension.
@@ -34,26 +36,36 @@ function isFunctionScopeBoundary(node: ts.Node): boolean {
 }
 
 /**
- * Scans a TypeScript/JavaScript/JSX/TSX source string using the TypeScript Compiler API
+ * Scans an existing `ts.SourceFile` (e.g. from a `ts.Program` for `--type-aware` analysis)
  * and returns all extracted translation keys and dynamic prefixes.
  */
-export function scanSource(
-  code: string,
+export function scanSourceFile(
+  sourceFile: ts.SourceFile,
   filePath: string,
   options?: ScanOptions
 ): ExtractedKey[] {
-  const scriptKind = inferScriptKind(filePath);
-  const sourceFile = ts.createSourceFile(
-    filePath,
-    code,
-    ts.ScriptTarget.Latest,
-    true,
-    scriptKind
-  );
-
   const resolvedOptions = normalizeScannerOptions(options);
-  const scope = new ScopeTracker();
+  if (!resolvedOptions.typeResolver) {
+    resolvedOptions.typeResolver = new LocalTypeResolver(
+      sourceFile,
+      resolvedOptions.maxUnionExpansion
+    );
+  }
+
+  const directives = extractFileDirectives(sourceFile);
+  const scope = new ScopeTracker(resolvedOptions.customHooks);
   const extracted: ExtractedKey[] = [];
+
+  for (const prot of directives.protectedPrefixes) {
+    extracted.push({
+      key: prot.prefix,
+      rawKey: prot.prefix,
+      isDynamicPrefix: true,
+      filePath,
+      line: prot.line,
+      column: prot.column,
+    });
+  }
 
   function visit(node: ts.Node): void {
     const pushedScope = isFunctionScopeBoundary(node);
@@ -72,7 +84,11 @@ export function scanSource(
         resolvedOptions
       );
       if (hits.length > 0) {
-        extracted.push(...hits);
+        for (const h of hits) {
+          if (!directives.disabledLines.has(h.line)) {
+            extracted.push(h);
+          }
+        }
       }
     } else if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       const hit = extractFromJsxElement(
@@ -82,7 +98,7 @@ export function scanSource(
         scope,
         resolvedOptions
       );
-      if (hit) {
+      if (hit && !directives.disabledLines.has(hit.line)) {
         extracted.push(hit);
       }
     }
@@ -96,4 +112,25 @@ export function scanSource(
 
   visit(sourceFile);
   return extracted;
+}
+
+/**
+ * Scans a TypeScript/JavaScript/JSX/TSX source string using the TypeScript Compiler API
+ * and returns all extracted translation keys and dynamic prefixes.
+ */
+export function scanSource(
+  code: string,
+  filePath: string,
+  options?: ScanOptions
+): ExtractedKey[] {
+  const scriptKind = inferScriptKind(filePath);
+  const sourceFile = ts.createSourceFile(
+    filePath,
+    code,
+    ts.ScriptTarget.Latest,
+    true,
+    scriptKind
+  );
+
+  return scanSourceFile(sourceFile, filePath, options);
 }

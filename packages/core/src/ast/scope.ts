@@ -21,6 +21,11 @@ export interface ScopeBinding {
 export class ScopeTracker {
   private readonly stack: Array<Map<string, ScopeBinding>> = [new Map()];
   private readonly constantStack: Array<Map<string, string>> = [new Map()];
+  private readonly customHooks: ReadonlySet<string>;
+
+  constructor(customHooks: readonly string[] = []) {
+    this.customHooks = new Set(customHooks);
+  }
 
   public pushScope(): void {
     this.stack.push(new Map());
@@ -168,6 +173,59 @@ export class ScopeTracker {
       if (ts.isIdentifier(node.name)) {
         this.bind(node.name.text, { kind: "t", namespace: ns });
       }
+    } else if (hookName === "getFixedT") {
+      const ns = extractFirstNamespaceArg(callExpr.arguments[1]);
+      const keyPrefix = extractStringValueArg(callExpr.arguments[2]);
+      const combinedNs = combineNsAndKeyPrefix(ns, keyPrefix);
+      if (ts.isIdentifier(node.name)) {
+        this.bind(node.name.text, {
+          kind: "t",
+          namespace: combinedNs,
+          keyPrefix,
+        });
+      }
+    } else if (this.customHooks.has(hookName)) {
+      const ns = extractFirstNamespaceArg(callExpr.arguments[0]);
+      const keyPrefix =
+        extractKeyPrefixFromArg(callExpr.arguments[1]) ??
+        extractKeyPrefixFromArg(callExpr.arguments[0]);
+      const combinedNs = combineNsAndKeyPrefix(ns, keyPrefix);
+
+      if (ts.isObjectBindingPattern(node.name)) {
+        for (const element of node.name.elements) {
+          const propName = element.propertyName
+            ? getPropertyNameText(element.propertyName)
+            : ts.isIdentifier(element.name)
+              ? element.name.text
+              : undefined;
+          if (propName === "t" && ts.isIdentifier(element.name)) {
+            this.bind(element.name.text, {
+              kind: "t",
+              namespace: combinedNs,
+              keyPrefix,
+            });
+          }
+        }
+      } else if (ts.isArrayBindingPattern(node.name)) {
+        const firstElem = node.name.elements[0];
+        if (
+          firstElem &&
+          ts.isBindingElement(firstElem) &&
+          ts.isIdentifier(firstElem.name)
+        ) {
+          this.bind(firstElem.name.text, {
+            kind: "t",
+            namespace: combinedNs,
+            keyPrefix,
+          });
+        }
+      } else if (ts.isIdentifier(node.name)) {
+        this.bind(node.name.text, {
+          kind: "t",
+          namespace: combinedNs,
+          keyPrefix,
+        });
+      }
     } else if (hookName === "useIntl" || hookName === "createIntl") {
       if (ts.isIdentifier(node.name)) {
         this.bind(node.name.text, { kind: "intlObject" });
@@ -306,6 +364,14 @@ function extractKeyPrefixFromArg(arg: ts.Expression | undefined): string | undef
     ) {
       return prop.initializer.text.trim() || undefined;
     }
+  }
+  return undefined;
+}
+
+function extractStringValueArg(arg: ts.Expression | undefined): string | undefined {
+  if (!arg) return undefined;
+  if (ts.isStringLiteral(arg) || ts.isNoSubstitutionTemplateLiteral(arg)) {
+    return arg.text.trim() || undefined;
   }
   return undefined;
 }

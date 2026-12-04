@@ -3,16 +3,20 @@ export {
   type Diagnostic,
   type DiagnosticSeverity,
   type DiagnosticType,
+  type DuplicateLocaleKey,
   type ExtractedKey,
   type FlattenedLocale,
   type FlattenedLocaleEntry,
   type LintConfig,
   type LintReport,
   type LocaleMap,
+  type ResolvedTypeValues,
   type ScanOptions,
+  type TypeResolver,
 } from "./types.js";
 
-export { inferScriptKind, scanSource } from "./ast/scanner.js";
+export { inferScriptKind, scanSource, scanSourceFile } from "./ast/scanner.js";
+export { LocalTypeResolver } from "./ast/local-types.js";
 export {
   ScopeTracker,
   combineNsAndKeyPrefix,
@@ -43,3 +47,8 @@ export {
   type AnalyzeMeta,
 } from "./engine/diff.js";
 export { detectJsonFormatting, pruneUnusedKeys } from "./engine/fixer.js";
+export {
+  syncMissingKeys,
+  type SyncMissingEntry,
+  type SyncOptions,
+} from "./engine/sync.js";
