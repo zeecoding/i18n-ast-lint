@@ -22,6 +22,31 @@ const KNOWN_TRANSLATION_RECEIVERS = new Set([
   "ctx",
   "context",
 ]);
+const KNOWN_INTL_RECEIVERS = new Set([
+  "intl",
+  "props",
+  "ctx",
+  "context",
+]);
+const I18NEXT_RESERVED_OPTIONS = new Set([
+  "ns",
+  "defaultValue",
+  "context",
+  "keyPrefix",
+  "lng",
+  "fallbackLng",
+  "returnObjects",
+  "returnDetails",
+  "returnNull",
+  "returnEmptyString",
+  "joinArrays",
+  "postProcess",
+  "interpolation",
+  "skipInterpolation",
+  "replace",
+  "ordinal",
+  "tDescription",
+]);
 
 export function normalizeScannerOptions(options?: ScanOptions): ResolvedScannerOptions {
   return {
@@ -36,14 +61,15 @@ export function normalizeScannerOptions(options?: ScanOptions): ResolvedScannerO
 }
 
 /**
- * Resolves a raw key or prefix together with an explicit or scope-bound namespace.
+ * Resolves a raw key or prefix together with an explicit or scope-bound namespace and optional keyPrefix.
  */
 export function resolveKeyWithNamespace(
   rawKey: string,
   hookNamespace: string | undefined,
   explicitNamespace: string | undefined,
   isDynamicPrefix: boolean,
-  options: ResolvedScannerOptions
+  options: ResolvedScannerOptions,
+  keyPrefix?: string
 ): string {
   const { namespaceSeparator, keySeparator, defaultNamespace } = options;
 
@@ -57,7 +83,8 @@ export function resolveKeyWithNamespace(
     }
   }
 
-  const effectiveNs = explicitNamespace ?? hookNamespace ?? defaultNamespace;
+  const baseNs = explicitNamespace ?? hookNamespace ?? defaultNamespace;
+  const effectiveNs = combineNsAndKeyPrefix(baseNs, keyPrefix, keySeparator);
   if (effectiveNs && effectiveNs.length > 0) {
     return joinNamespaceAndKey(effectiveNs, rawKey, keySeparator, isDynamicPrefix);
   }
@@ -85,19 +112,14 @@ function normalizeDynamicTail(
   isDynamicPrefix: boolean
 ): string {
   if (!isDynamicPrefix) return key;
-  const replaced = key.replace(/[:.]$/, keySeparator);
-  return replaced.endsWith(keySeparator) ? replaced : `${replaced}${keySeparator}`;
+  if (key.endsWith(":")) {
+    return `${key.slice(0, -1)}${keySeparator}`;
+  }
+  return key;
 }
 
 /**
  * Extracts zero, one, or multiple translation keys from a `CallExpression`.
- * Supports:
- * - `t('key')`, `i18n.t('key')`, `props.t('key')`
- * - `next-intl` `t.rich('key')`, `t.markup('key')`, `t.raw('key')`, `t.has('key')`
- * - `react-intl` `intl.formatMessage({ id: 'key' })`, `defineMessages({ a: { id: 'key' } })`, `defineMessage({ id: 'key' })`
- * - Constants (`const k = 'menu.home'; t(k)`), Ternaries (`t(c ? 'a' : 'b')`), Fallback arrays (`t(['a', 'b'])`)
- * - i18next `context` option (`t('friend', { context: 'male' })` -> `'friend'` and `'friend_male'`)
- * - Unresolved dynamic arguments (`t(unknownVar)`) -> emits `isUnresolved: true` (and namespace prefix protection if scoped)
  */
 export function extractFromCallExpression(
   node: ts.CallExpression,
@@ -114,7 +136,7 @@ export function extractFromCallExpression(
   if (!calleeMatch) return [];
 
   if (calleeMatch.kind === "defineMessages") {
-    return extractFromDefineMessagesCall(node, sourceFile, filePath, options);
+    return extractFromDefineMessagesCall(node, sourceFile, filePath, scope, options);
   }
 
   if (calleeMatch.kind === "formatMessage") {
@@ -124,14 +146,14 @@ export function extractFromCallExpression(
   const firstArg = node.arguments[0];
   if (!firstArg) return [];
 
+  // Guard against unimported/unbound bare `t(...)` calls with clearly non-key literals (e.g. `t(10, 20)`)
+  if (calleeMatch.isBareFallback && isClearlyNonKeyArgument(firstArg)) {
+    return [];
+  }
+
   const secondArgInfo = inspectSecondArgOptions(node.arguments[1], scope);
-  const explicitNs = secondArgInfo.ns
-    ? combineNsAndKeyPrefix(
-        secondArgInfo.ns,
-        calleeMatch.keyPrefix,
-        options.keySeparator
-      )
-    : undefined;
+  const effectiveKeyPrefix = secondArgInfo.keyPrefix ?? calleeMatch.keyPrefix;
+  const explicitNs = secondArgInfo.ns;
 
   const resolvedCandidates = resolveKeyArgumentCandidates(
     firstArg,
@@ -141,29 +163,38 @@ export function extractFromCallExpression(
   );
 
   if (resolvedCandidates.length === 0) {
-    // Unresolved dynamic argument like `t(unknownDynamicArg)`
-    const pos = sourceFile.getLineAndCharacterOfPosition(firstArg.getStart(sourceFile));
-    const line = pos.line + 1;
-    const column = pos.character + 1;
-    const rawExprText = firstArg.getText(sourceFile);
-    const activeNs = explicitNs ?? calleeMatch.namespace ?? options.defaultNamespace;
-    const results: ExtractedKey[] = [
-      {
-        key: activeNs ? `${activeNs}${options.keySeparator}` : rawExprText,
-        rawKey: rawExprText,
-        isDynamicPrefix: Boolean(activeNs),
-        isUnresolved: true,
+    return [
+      buildUnresolvedExtractedKey(
+        firstArg,
+        sourceFile,
         filePath,
-        line,
-        column,
-      },
+        explicitNs ?? calleeMatch.namespace ?? options.defaultNamespace,
+        effectiveKeyPrefix,
+        options
+      ),
     ];
-    return results;
   }
 
   const results: ExtractedKey[] = [];
 
   for (const candidate of resolvedCandidates) {
+    if (candidate.isUnresolved) {
+      results.push(
+        buildUnresolvedExtractedKey(
+          candidate.node,
+          sourceFile,
+          filePath,
+          explicitNs ?? calleeMatch.namespace ?? options.defaultNamespace,
+          effectiveKeyPrefix,
+          options,
+          candidate.rawKey,
+          candidate.fallbackReason,
+          candidate.fallbackExternalType
+        )
+      );
+      continue;
+    }
+
     const pos = sourceFile.getLineAndCharacterOfPosition(
       candidate.node.getStart(sourceFile)
     );
@@ -175,7 +206,8 @@ export function extractFromCallExpression(
       calleeMatch.namespace,
       explicitNs,
       candidate.isDynamicPrefix,
-      options
+      options,
+      effectiveKeyPrefix
     );
 
     if (!resolvedKey) continue;
@@ -220,9 +252,40 @@ export function extractFromCallExpression(
   return results;
 }
 
+function buildUnresolvedExtractedKey(
+  node: ts.Node,
+  sourceFile: ts.SourceFile,
+  filePath: string,
+  activeNs: string | undefined,
+  keyPrefix: string | undefined,
+  options: ResolvedScannerOptions,
+  rawKeyOverride?: string,
+  fallbackReason?: string,
+  fallbackExternalType?: boolean
+): ExtractedKey {
+  const pos = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
+  const line = pos.line + 1;
+  const column = pos.character + 1;
+  const rawExprText = rawKeyOverride ?? node.getText(sourceFile);
+  const combinedNs = combineNsAndKeyPrefix(activeNs, keyPrefix, options.keySeparator);
+
+  return {
+    key: combinedNs ? `${combinedNs}${options.keySeparator}` : rawExprText,
+    rawKey: rawExprText,
+    isDynamicPrefix: Boolean(combinedNs),
+    isUnresolved: true,
+    ...(fallbackReason ? { fallbackReason } : {}),
+    ...(fallbackExternalType ? { fallbackExternalType: true } : {}),
+    filePath,
+    line,
+    column,
+  };
+}
+
 interface CandidateKeyNode {
   rawKey: string;
   isDynamicPrefix: boolean;
+  isUnresolved?: boolean;
   resolvedFromUnion?: boolean;
   fallbackReason?: string;
   fallbackExternalType?: boolean;
@@ -246,7 +309,7 @@ function resolveKeyArgumentCandidates(
   }
 
   if (ts.isTemplateExpression(unwrapped)) {
-    return resolveTemplateCandidates(unwrapped, sourceFile, options);
+    return resolveTemplateCandidates(unwrapped, scope, sourceFile, options);
   }
 
   // Identifier lookup in lexical constants (`const k = 'menu.home'; t(k)`) or typed finite unions
@@ -274,7 +337,7 @@ function resolveKeyArgumentCandidates(
     return [];
   }
 
-  // Property access lookup in lexical object constants (`const KEYS = { HOME: 'menu.home' }; t(KEYS.HOME)`)
+  // Property access lookup (`const KEYS = { HOME: 'menu.home' }; t(KEYS.HOME)`, optional chaining `obj?.prop`)
   // or typed finite unions / cross-file constants
   if (ts.isPropertyAccessExpression(unwrapped)) {
     const flatPath = flattenPropertyAccessPath(unwrapped);
@@ -282,6 +345,40 @@ function resolveKeyArgumentCandidates(
       const constVal = scope.lookupConstant(flatPath);
       if (constVal !== undefined) {
         return [{ rawKey: constVal, isDynamicPrefix: false, node: unwrapped }];
+      }
+    }
+    const typeRes = options.typeResolver?.resolveExpressionValues(unwrapped, sourceFile);
+    if (
+      typeRes?.kind === "finite" &&
+      typeRes.values &&
+      typeRes.values.length > 0 &&
+      typeRes.values.length <= options.maxUnionExpansion
+    ) {
+      return typeRes.values
+        .filter((v) => v.length > 0)
+        .map((rawKey) => ({
+          rawKey,
+          isDynamicPrefix: false,
+          resolvedFromUnion: true,
+          node: unwrapped,
+        }));
+    }
+    return [];
+  }
+
+  // Computed property access (`KEYS["HOME"]` or `KEYS[status]`)
+  if (ts.isElementAccessExpression(unwrapped)) {
+    const argExpr = unwrapExpression(unwrapped.argumentExpression);
+    if (
+      ts.isStringLiteral(argExpr) ||
+      ts.isNoSubstitutionTemplateLiteral(argExpr)
+    ) {
+      const flatBase = flattenPropertyAccessPath(unwrapped.expression);
+      if (flatBase) {
+        const constVal = scope.lookupConstant(`${flatBase}.${argExpr.text}`);
+        if (constVal !== undefined) {
+          return [{ rawKey: constVal, isDynamicPrefix: false, node: unwrapped }];
+        }
       }
     }
     const typeRes = options.typeResolver?.resolveExpressionValues(unwrapped, sourceFile);
@@ -317,7 +414,25 @@ function resolveKeyArgumentCandidates(
       sourceFile,
       options
     );
-    return [...left, ...right];
+    const results: CandidateKeyNode[] = [...left];
+    if (left.length === 0) {
+      results.push({
+        rawKey: unwrapped.whenTrue.getText(sourceFile),
+        isDynamicPrefix: false,
+        isUnresolved: true,
+        node: unwrapped.whenTrue,
+      });
+    }
+    results.push(...right);
+    if (right.length === 0) {
+      results.push({
+        rawKey: unwrapped.whenFalse.getText(sourceFile),
+        isDynamicPrefix: false,
+        isUnresolved: true,
+        node: unwrapped.whenFalse,
+      });
+    }
+    return results;
   }
 
   // Logical fallback expression (`t(customKey || 'default.key')` or `t(customKey ?? 'default.key')`)
@@ -328,7 +443,25 @@ function resolveKeyArgumentCandidates(
   ) {
     const left = resolveKeyArgumentCandidates(unwrapped.left, scope, sourceFile, options);
     const right = resolveKeyArgumentCandidates(unwrapped.right, scope, sourceFile, options);
-    return [...left, ...right];
+    const results: CandidateKeyNode[] = [...left];
+    if (left.length === 0) {
+      results.push({
+        rawKey: unwrapped.left.getText(sourceFile),
+        isDynamicPrefix: false,
+        isUnresolved: true,
+        node: unwrapped.left,
+      });
+    }
+    results.push(...right);
+    if (right.length === 0) {
+      results.push({
+        rawKey: unwrapped.right.getText(sourceFile),
+        isDynamicPrefix: false,
+        isUnresolved: true,
+        node: unwrapped.right,
+      });
+    }
+    return results;
   }
 
   // Binary '+' string concatenation (`t('auth.' + 'login')`, `t('status.' + order.status)`)
@@ -343,8 +476,26 @@ function resolveKeyArgumentCandidates(
   if (ts.isArrayLiteralExpression(unwrapped)) {
     const items: CandidateKeyNode[] = [];
     for (const el of unwrapped.elements) {
-      if (ts.isSpreadElement(el)) continue;
-      items.push(...resolveKeyArgumentCandidates(el, scope, sourceFile, options));
+      if (ts.isSpreadElement(el)) {
+        items.push({
+          rawKey: el.getText(sourceFile),
+          isDynamicPrefix: false,
+          isUnresolved: true,
+          node: el,
+        });
+        continue;
+      }
+      const resolvedEl = resolveKeyArgumentCandidates(el, scope, sourceFile, options);
+      if (resolvedEl.length === 0) {
+        items.push({
+          rawKey: el.getText(sourceFile),
+          isDynamicPrefix: false,
+          isUnresolved: true,
+          node: el,
+        });
+      } else {
+        items.push(...resolvedEl);
+      }
     }
     return items;
   }
@@ -434,7 +585,16 @@ function resolvePlusConcatCandidates(
           },
         ];
       }
-      return [];
+      return [
+        {
+          rawKey: expr.getText(sourceFile),
+          isDynamicPrefix: false,
+          isUnresolved: true,
+          fallbackReason: resolved?.reason,
+          fallbackExternalType: resolved?.isExternalType,
+          node: expr,
+        },
+      ];
     }
 
     usedTypeExpansion = true;
@@ -453,7 +613,15 @@ function resolvePlusConcatCandidates(
               },
             ];
           }
-          return [];
+          return [
+            {
+              rawKey: expr.getText(sourceFile),
+              isDynamicPrefix: false,
+              isUnresolved: true,
+              fallbackReason: `union expansion exceeds maxUnionExpansion (${options.maxUnionExpansion})`,
+              node: expr,
+            },
+          ];
         }
       }
     }
@@ -472,44 +640,91 @@ function resolvePlusConcatCandidates(
 
 function resolveTemplateCandidates(
   template: ts.TemplateExpression,
+  scope: ScopeTracker,
   sourceFile: ts.SourceFile,
   options: ResolvedScannerOptions
 ): CandidateKeyNode[] {
   const headText = template.head.text;
   const resolver = options.typeResolver;
-  if (!resolver) {
-    return [{ rawKey: headText, isDynamicPrefix: true, node: template }];
-  }
 
   let combinations: string[] = [headText];
+  let leadingStatic = headText;
+  let sawDynamic = false;
+  let usedTypeExpansion = false;
+
   for (const span of template.templateSpans) {
-    const resolved = resolver.resolveExpressionValues(span.expression, sourceFile);
+    const spanExpr = unwrapExpression(span.expression);
+
+    // First try constant lookup if leading/static
+    let constSpanVal: string | undefined;
+    if (ts.isIdentifier(spanExpr)) {
+      constSpanVal = scope.lookupConstant(spanExpr.text);
+    } else if (ts.isPropertyAccessExpression(spanExpr)) {
+      const flat = flattenPropertyAccessPath(spanExpr);
+      if (flat) constSpanVal = scope.lookupConstant(flat);
+    }
+
+    if (constSpanVal !== undefined) {
+      if (!sawDynamic) {
+        leadingStatic += constSpanVal + span.literal.text;
+      }
+      combinations = combinations.map((c) => `${c}${constSpanVal}${span.literal.text}`);
+      continue;
+    }
+
+    sawDynamic = true;
+    const resolved = resolver?.resolveExpressionValues(span.expression, sourceFile);
     if (
+      !resolved ||
       resolved.kind === "wide" ||
       !resolved.values ||
       resolved.values.length === 0
     ) {
+      if (leadingStatic.length > 0) {
+        return [
+          {
+            rawKey: leadingStatic,
+            isDynamicPrefix: true,
+            fallbackReason: resolved?.reason,
+            fallbackExternalType: resolved?.isExternalType,
+            node: template,
+          },
+        ];
+      }
       return [
         {
-          rawKey: headText,
-          isDynamicPrefix: true,
-          fallbackReason: resolved.reason,
-          fallbackExternalType: resolved.isExternalType,
+          rawKey: template.getText(sourceFile),
+          isDynamicPrefix: false,
+          isUnresolved: true,
+          fallbackReason: resolved?.reason,
+          fallbackExternalType: resolved?.isExternalType,
           node: template,
         },
       ];
     }
 
+    usedTypeExpansion = true;
     const next: string[] = [];
     const literalTail = span.literal.text;
     for (const prefix of combinations) {
       for (const val of resolved.values) {
         next.push(`${prefix}${val}${literalTail}`);
         if (next.length > options.maxUnionExpansion) {
+          if (leadingStatic.length > 0) {
+            return [
+              {
+                rawKey: leadingStatic,
+                isDynamicPrefix: true,
+                fallbackReason: `union expansion exceeds maxUnionExpansion (${options.maxUnionExpansion})`,
+                node: template,
+              },
+            ];
+          }
           return [
             {
-              rawKey: headText,
-              isDynamicPrefix: true,
+              rawKey: template.getText(sourceFile),
+              isDynamicPrefix: false,
+              isUnresolved: true,
               fallbackReason: `union expansion exceeds maxUnionExpansion (${options.maxUnionExpansion})`,
               node: template,
             },
@@ -525,7 +740,7 @@ function resolveTemplateCandidates(
     .map((rawKey) => ({
       rawKey,
       isDynamicPrefix: false,
-      resolvedFromUnion: true,
+      ...(usedTypeExpansion ? { resolvedFromUnion: true } : {}),
       node: template,
     }));
 }
@@ -555,12 +770,41 @@ function flattenPropertyAccessPath(expr: ts.Expression): string | undefined {
   return undefined;
 }
 
+function isClearlyNonKeyArgument(expr: ts.Expression): boolean {
+  const u = unwrapExpression(expr);
+  if (
+    ts.isNumericLiteral(u) ||
+    ts.isBigIntLiteral(u) ||
+    u.kind === ts.SyntaxKind.TrueKeyword ||
+    u.kind === ts.SyntaxKind.FalseKeyword ||
+    u.kind === ts.SyntaxKind.NullKeyword ||
+    ts.isObjectLiteralExpression(u) ||
+    ts.isArrowFunction(u) ||
+    ts.isFunctionExpression(u) ||
+    ts.isClassExpression(u) ||
+    ts.isNewExpression(u) ||
+    ts.isRegularExpressionLiteral(u)
+  ) {
+    return true;
+  }
+  if (
+    ts.isBinaryExpression(u) &&
+    u.operatorToken.kind !== ts.SyntaxKind.PlusToken &&
+    u.operatorToken.kind !== ts.SyntaxKind.BarBarToken &&
+    u.operatorToken.kind !== ts.SyntaxKind.QuestionQuestionToken
+  ) {
+    return true;
+  }
+  return false;
+}
+
 interface CalleeMatch {
   kind: "t" | "formatMessage" | "defineMessages";
   namespace?: string;
   keyPrefix?: string;
   isRaw?: boolean;
   isHas?: boolean;
+  isBareFallback?: boolean;
 }
 
 function matchTranslationCall(
@@ -569,11 +813,11 @@ function matchTranslationCall(
   customFunctions: readonly string[] = []
 ): CalleeMatch | undefined {
   if (ts.isIdentifier(expr)) {
-    if (expr.text === "defineMessages" || expr.text === "defineMessage") {
-      return { kind: "defineMessages" };
-    }
     const bound = scope.lookup(expr.text);
     if (bound) {
+      if (bound.kind === "shadowed") {
+        return undefined;
+      }
       if (bound.kind === "t") {
         return {
           kind: "t",
@@ -585,8 +829,26 @@ function matchTranslationCall(
         return { kind: "formatMessage" };
       }
     }
-    if (expr.text === "t" || customFunctions.includes(expr.text)) {
+
+    const canonical = scope.resolveCanonicalFunctionName(expr);
+    if (canonical === "defineMessages" || canonical === "defineMessage") {
+      return { kind: "defineMessages" };
+    }
+    if (canonical === "t") {
       return { kind: "t" };
+    }
+    if (canonical === "formatMessage") {
+      return { kind: "formatMessage" };
+    }
+
+    if (expr.text === "defineMessages" || expr.text === "defineMessage") {
+      return { kind: "defineMessages" };
+    }
+    if (customFunctions.includes(expr.text)) {
+      return { kind: "t" };
+    }
+    if (expr.text === "t") {
+      return { kind: "t", isBareFallback: true };
     }
     if (expr.text === "formatMessage") {
       return { kind: "formatMessage" };
@@ -608,14 +870,18 @@ function matchTranslationCall(
     ) {
       const objName = expr.expression.text;
       const bound = scope.lookup(objName);
-      if (bound?.kind === "t") {
-        return {
-          kind: "t",
-          namespace: bound.namespace,
-          keyPrefix: bound.keyPrefix,
-          isRaw: methodName === "raw",
-          isHas: methodName === "has",
-        };
+      if (bound) {
+        if (bound.kind === "shadowed") return undefined;
+        if (bound.kind === "t") {
+          return {
+            kind: "t",
+            namespace: bound.namespace,
+            keyPrefix: bound.keyPrefix,
+            isRaw: methodName === "raw",
+            isHas: methodName === "has",
+          };
+        }
+        return undefined;
       }
       if (objName === "t" || customFunctions.includes(objName)) {
         return {
@@ -627,20 +893,26 @@ function matchTranslationCall(
       return undefined;
     }
 
-    // 2. `.t(...)` calls: ONLY match scope-tracked objects or known i18n receivers (`i18n`, `i18next`, `props`, `this.props`, `ctx`, `context`)
-    // Never match unrelated library objects like `gsap.t(...)`
+    // 2. `.t(...)` calls: ONLY match scope-tracked objects or known i18n receivers
     if (methodName === "t") {
       if (ts.isIdentifier(expr.expression)) {
         const objName = expr.expression.text;
         const bound = scope.lookup(objName);
-        if (bound?.kind === "t") {
-          return {
-            kind: "t",
-            namespace: bound.namespace,
-            keyPrefix: bound.keyPrefix,
-          };
+        if (bound) {
+          if (bound.kind === "shadowed") return undefined;
+          if (bound.kind === "t") {
+            return {
+              kind: "t",
+              namespace: bound.namespace,
+              keyPrefix: bound.keyPrefix,
+            };
+          }
         }
-        if (KNOWN_TRANSLATION_RECEIVERS.has(objName)) {
+        if (
+          KNOWN_TRANSLATION_RECEIVERS.has(objName) ||
+          scope.isKnownI18nReceiver(objName) ||
+          scope.isI18nNamespaceImport(objName)
+        ) {
           return { kind: "t" };
         }
         return undefined;
@@ -658,8 +930,44 @@ function matchTranslationCall(
       return undefined;
     }
 
+    // 3. `.formatMessage(...)` calls: ONLY match scope-tracked `intlObject` or known `intl` receivers
     if (methodName === "formatMessage") {
-      return { kind: "formatMessage" };
+      if (ts.isIdentifier(expr.expression)) {
+        const objName = expr.expression.text;
+        const bound = scope.lookup(objName);
+        if (bound) {
+          if (bound.kind === "intlObject") {
+            return { kind: "formatMessage" };
+          }
+          return undefined;
+        }
+        if (
+          KNOWN_INTL_RECEIVERS.has(objName) ||
+          scope.isI18nNamespaceImport(objName)
+        ) {
+          return { kind: "formatMessage" };
+        }
+        return undefined;
+      }
+
+      if (
+        ts.isPropertyAccessExpression(expr.expression) &&
+        expr.expression.expression.kind === ts.SyntaxKind.ThisKeyword &&
+        ts.isIdentifier(expr.expression.name) &&
+        KNOWN_INTL_RECEIVERS.has(expr.expression.name.text)
+      ) {
+        return { kind: "formatMessage" };
+      }
+
+      if (
+        ts.isPropertyAccessExpression(expr.expression) &&
+        ts.isIdentifier(expr.expression.name) &&
+        expr.expression.name.text === "intl"
+      ) {
+        return { kind: "formatMessage" };
+      }
+
+      return undefined;
     }
   }
 
@@ -668,6 +976,7 @@ function matchTranslationCall(
 
 interface SecondArgOptions {
   ns?: string;
+  keyPrefix?: string;
   returnObjects?: boolean;
   context?: {
     value?: string;
@@ -701,6 +1010,12 @@ function inspectSecondArgOptions(
       } else if (ts.isIdentifier(init)) {
         result.ns = scope.lookupConstant(init.text);
       }
+    } else if (name === "keyPrefix") {
+      if (ts.isStringLiteral(init) || ts.isNoSubstitutionTemplateLiteral(init)) {
+        result.keyPrefix = init.text.trim() || undefined;
+      } else if (ts.isIdentifier(init)) {
+        result.keyPrefix = scope.lookupConstant(init.text);
+      }
     } else if (name === "context") {
       if (ts.isStringLiteral(init) || ts.isNoSubstitutionTemplateLiteral(init)) {
         result.context = { value: init.text.trim(), isDynamic: false };
@@ -730,22 +1045,24 @@ function extractFromFormatMessageCall(
   const firstArg = node.arguments[0];
   if (!firstArg) return [];
 
-  if (ts.isObjectLiteralExpression(firstArg)) {
-    const descriptorKey = extractDescriptorObjectId(
-      firstArg,
+  const unwrappedFirst = unwrapExpression(firstArg);
+  if (ts.isObjectLiteralExpression(unwrappedFirst)) {
+    const descriptorKeys = extractDescriptorObjectIds(
+      unwrappedFirst,
       sourceFile,
       filePath,
       scope,
       options
     );
-    if (!descriptorKey) return [];
-    if (!descriptorKey.isDynamicPrefix) {
-      descriptorKey.providedVars = extractCallsiteProvidedVars(
-        node.arguments[1],
-        undefined
-      );
+    for (const k of descriptorKeys) {
+      if (!k.isDynamicPrefix && !k.isUnresolved) {
+        k.providedVars = extractCallsiteProvidedVars(
+          node.arguments[1],
+          undefined
+        );
+      }
     }
-    return [descriptorKey];
+    return descriptorKeys;
   }
 
   return [];
@@ -775,12 +1092,16 @@ function extractCallsiteVarsFromObject(expr: ts.Expression): string[] | null {
       return null;
     }
     if (ts.isShorthandPropertyAssignment(prop)) {
-      vars.add(prop.name.text);
+      if (!I18NEXT_RESERVED_OPTIONS.has(prop.name.text)) {
+        vars.add(prop.name.text);
+      }
       continue;
     }
     if (ts.isPropertyAssignment(prop)) {
       if (ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name)) {
-        vars.add(prop.name.text);
+        if (!I18NEXT_RESERVED_OPTIONS.has(prop.name.text)) {
+          vars.add(prop.name.text);
+        }
         continue;
       }
       return null;
@@ -794,6 +1115,7 @@ function extractFromDefineMessagesCall(
   node: ts.CallExpression,
   sourceFile: ts.SourceFile,
   filePath: string,
+  scope: ScopeTracker,
   options: ResolvedScannerOptions
 ): ExtractedKey[] {
   const firstArg = node.arguments[0];
@@ -802,15 +1124,15 @@ function extractFromDefineMessagesCall(
   if (!ts.isObjectLiteralExpression(unwrapped)) return [];
 
   // Supports both `defineMessage({ id: 'page.title' })` and `defineMessages({ title: { id: 'page.title' } })`
-  const direct = extractDescriptorObjectId(
+  const direct = extractDescriptorObjectIds(
     unwrapped,
     sourceFile,
     filePath,
-    undefined,
+    scope,
     options
   );
-  if (direct) {
-    return [direct];
+  if (direct.length > 0) {
+    return direct;
   }
 
   const results: ExtractedKey[] = [];
@@ -818,28 +1140,21 @@ function extractFromDefineMessagesCall(
     if (!ts.isPropertyAssignment(prop)) continue;
     const inner = unwrapExpression(prop.initializer);
     if (ts.isObjectLiteralExpression(inner)) {
-      const hit = extractDescriptorObjectId(
-        inner,
-        sourceFile,
-        filePath,
-        undefined,
-        options
+      results.push(
+        ...extractDescriptorObjectIds(inner, sourceFile, filePath, scope, options)
       );
-      if (hit) {
-        results.push(hit);
-      }
     }
   }
   return results;
 }
 
-function extractDescriptorObjectId(
+function extractDescriptorObjectIds(
   obj: ts.ObjectLiteralExpression,
   sourceFile: ts.SourceFile,
   filePath: string,
-  scope: ScopeTracker | undefined,
+  scope: ScopeTracker,
   options: ResolvedScannerOptions
-): ExtractedKey | undefined {
+): ExtractedKey[] {
   for (const prop of obj.properties) {
     if (
       ts.isPropertyAssignment(prop) &&
@@ -847,51 +1162,73 @@ function extractDescriptorObjectId(
       prop.name.text === "id"
     ) {
       const init = unwrapExpression(prop.initializer);
-      const pos = sourceFile.getLineAndCharacterOfPosition(init.getStart(sourceFile));
-      const line = pos.line + 1;
-      const column = pos.character + 1;
+      const candidates = resolveKeyArgumentCandidates(
+        init,
+        scope,
+        sourceFile,
+        options
+      );
 
-      if (ts.isStringLiteral(init) || ts.isNoSubstitutionTemplateLiteral(init)) {
-        const rawKey = init.text;
-        if (!rawKey) return undefined;
-        return {
-          key: resolveKeyWithNamespace(rawKey, undefined, undefined, false, options),
-          rawKey,
-          isDynamicPrefix: false,
-          filePath,
-          line,
-          column,
-        };
-      }
-
-      if (ts.isIdentifier(init) && scope) {
-        const constVal = scope.lookupConstant(init.text);
-        if (constVal) {
-          return {
-            key: resolveKeyWithNamespace(constVal, undefined, undefined, false, options),
-            rawKey: constVal,
-            isDynamicPrefix: false,
+      if (candidates.length === 0) {
+        return [
+          buildUnresolvedExtractedKey(
+            init,
+            sourceFile,
             filePath,
-            line,
-            column,
-          };
-        }
+            undefined,
+            undefined,
+            options
+          ),
+        ];
       }
 
-      if (ts.isTemplateExpression(init) && init.head.text) {
-        const rawKey = init.head.text;
-        return {
-          key: resolveKeyWithNamespace(rawKey, undefined, undefined, true, options),
-          rawKey,
-          isDynamicPrefix: true,
+      const results: ExtractedKey[] = [];
+      for (const candidate of candidates) {
+        if (candidate.isUnresolved) {
+          results.push(
+            buildUnresolvedExtractedKey(
+              candidate.node,
+              sourceFile,
+              filePath,
+              undefined,
+              undefined,
+              options,
+              candidate.rawKey,
+              candidate.fallbackReason,
+              candidate.fallbackExternalType
+            )
+          );
+          continue;
+        }
+        const pos = sourceFile.getLineAndCharacterOfPosition(
+          candidate.node.getStart(sourceFile)
+        );
+        results.push({
+          key: resolveKeyWithNamespace(
+            candidate.rawKey,
+            undefined,
+            undefined,
+            candidate.isDynamicPrefix,
+            options
+          ),
+          rawKey: candidate.rawKey,
+          isDynamicPrefix: candidate.isDynamicPrefix,
+          ...(candidate.resolvedFromUnion ? { resolvedFromUnion: true } : {}),
+          ...(candidate.fallbackReason
+            ? { fallbackReason: candidate.fallbackReason }
+            : {}),
+          ...(candidate.fallbackExternalType
+            ? { fallbackExternalType: true }
+            : {}),
           filePath,
-          line,
-          column,
-        };
+          line: pos.line + 1,
+          column: pos.character + 1,
+        });
       }
+      return results;
     }
   }
-  return undefined;
+  return [];
 }
 
 export function extractFromJsxElement(
@@ -901,15 +1238,26 @@ export function extractFromJsxElement(
   scope: ScopeTracker,
   options: ResolvedScannerOptions
 ): ExtractedKey | undefined {
-  const tagName = getJsxTagName(node.tagName);
-  if (tagName !== "Trans" && tagName !== "FormattedMessage") {
-    return undefined;
+  return extractAllFromJsxElement(node, sourceFile, filePath, scope, options)[0];
+}
+
+export function extractAllFromJsxElement(
+  node: ts.JsxOpeningElement | ts.JsxSelfClosingElement,
+  sourceFile: ts.SourceFile,
+  filePath: string,
+  scope: ScopeTracker,
+  options: ResolvedScannerOptions
+): ExtractedKey[] {
+  const canonicalTag = scope.resolveCanonicalJsxTag(node.tagName);
+  if (!canonicalTag) {
+    return [];
   }
 
-  const keyAttrName = tagName === "Trans" ? "i18nKey" : "id";
+  const keyAttrName = canonicalTag === "Trans" ? "i18nKey" : "id";
   let keyInitializer: ts.JsxAttributeValue | undefined;
   let explicitNs: string | undefined;
   let tPropNamespace: string | undefined;
+  let tPropKeyPrefix: string | undefined;
 
   for (const prop of node.attributes.properties) {
     if (!ts.isJsxAttribute(prop) || !ts.isIdentifier(prop.name)) continue;
@@ -929,56 +1277,126 @@ export function extractFromJsxElement(
       ts.isIdentifier(prop.initializer.expression)
     ) {
       const boundT = scope.lookup(prop.initializer.expression.text);
-      if (boundT?.namespace) {
+      if (boundT && boundT.kind === "t") {
         tPropNamespace = boundT.namespace;
+        tPropKeyPrefix = boundT.keyPrefix;
       }
     }
   }
 
-  if (!keyInitializer) return undefined;
+  if (!keyInitializer) return [];
 
-  const extracted = unwrapJsxAttributeString(keyInitializer, scope);
-  if (!extracted || !extracted.text) return undefined;
+  if (ts.isStringLiteral(keyInitializer)) {
+    if (!keyInitializer.text) return [];
+    const pos = sourceFile.getLineAndCharacterOfPosition(
+      keyInitializer.getStart(sourceFile)
+    );
+    const hasScopeNsOrPrefix =
+      tPropNamespace !== undefined || tPropKeyPrefix !== undefined;
+    const shouldUseScopeNs =
+      !explicitNs &&
+      hasScopeNsOrPrefix &&
+      !keyInitializer.text.includes(options.namespaceSeparator) &&
+      (!tPropNamespace ||
+        !keyInitializer.text.startsWith(`${tPropNamespace}${options.keySeparator}`));
 
-  const pos = sourceFile.getLineAndCharacterOfPosition(extracted.node.getStart(sourceFile));
-  const line = pos.line + 1;
-  const column = pos.character + 1;
-
-  // Notice: If `<Trans i18nKey="welcome" />` is a single segment without dots or colons and no explicit `ns`,
-  // only prepend scope namespace if `t={t}` was explicitly passed AND `t` had a namespace, or if `ns` was explicitly passed.
-  const activeScopeNs = tPropNamespace;
-  const shouldUseScopeNs =
-    !explicitNs &&
-    activeScopeNs !== undefined &&
-    !extracted.text.includes(options.namespaceSeparator) &&
-    !extracted.text.startsWith(`${activeScopeNs}${options.keySeparator}`);
-
-  const resolvedKey = resolveKeyWithNamespace(
-    extracted.text,
-    shouldUseScopeNs ? activeScopeNs : undefined,
-    explicitNs,
-    extracted.isDynamic,
-    options
-  );
-
-  return {
-    key: resolvedKey,
-    rawKey: extracted.text,
-    isDynamicPrefix: extracted.isDynamic,
-    filePath,
-    line,
-    column,
-  };
-}
-
-function getJsxTagName(tagName: ts.JsxTagNameExpression): string | undefined {
-  if (ts.isIdentifier(tagName)) {
-    return tagName.text;
+    return [
+      {
+        key: resolveKeyWithNamespace(
+          keyInitializer.text,
+          shouldUseScopeNs ? tPropNamespace : undefined,
+          explicitNs,
+          false,
+          options,
+          shouldUseScopeNs ? tPropKeyPrefix : undefined
+        ),
+        rawKey: keyInitializer.text,
+        isDynamicPrefix: false,
+        filePath,
+        line: pos.line + 1,
+        column: pos.character + 1,
+      },
+    ];
   }
-  if (ts.isPropertyAccessExpression(tagName) && ts.isIdentifier(tagName.name)) {
-    return tagName.name.text;
+
+  if (ts.isJsxExpression(keyInitializer) && keyInitializer.expression) {
+    const expr = unwrapExpression(keyInitializer.expression);
+    const candidates = resolveKeyArgumentCandidates(
+      expr,
+      scope,
+      sourceFile,
+      options
+    );
+    if (candidates.length === 0) {
+      return [
+        buildUnresolvedExtractedKey(
+          expr,
+          sourceFile,
+          filePath,
+          explicitNs ?? tPropNamespace,
+          tPropKeyPrefix,
+          options
+        ),
+      ];
+    }
+
+    const results: ExtractedKey[] = [];
+    for (const candidate of candidates) {
+      if (candidate.isUnresolved) {
+        results.push(
+          buildUnresolvedExtractedKey(
+            candidate.node,
+            sourceFile,
+            filePath,
+            explicitNs ?? tPropNamespace,
+            tPropKeyPrefix,
+            options,
+            candidate.rawKey,
+            candidate.fallbackReason,
+            candidate.fallbackExternalType
+          )
+        );
+        continue;
+      }
+      const pos = sourceFile.getLineAndCharacterOfPosition(
+        candidate.node.getStart(sourceFile)
+      );
+      const hasScopeNsOrPrefix =
+        tPropNamespace !== undefined || tPropKeyPrefix !== undefined;
+      const shouldUseScopeNs =
+        !explicitNs &&
+        hasScopeNsOrPrefix &&
+        !candidate.rawKey.includes(options.namespaceSeparator) &&
+        (!tPropNamespace ||
+          !candidate.rawKey.startsWith(`${tPropNamespace}${options.keySeparator}`));
+
+      results.push({
+        key: resolveKeyWithNamespace(
+          candidate.rawKey,
+          shouldUseScopeNs ? tPropNamespace : undefined,
+          explicitNs,
+          candidate.isDynamicPrefix,
+          options,
+          shouldUseScopeNs ? tPropKeyPrefix : undefined
+        ),
+        rawKey: candidate.rawKey,
+        isDynamicPrefix: candidate.isDynamicPrefix,
+        ...(candidate.resolvedFromUnion ? { resolvedFromUnion: true } : {}),
+        ...(candidate.fallbackReason
+          ? { fallbackReason: candidate.fallbackReason }
+          : {}),
+        ...(candidate.fallbackExternalType
+          ? { fallbackExternalType: true }
+          : {}),
+        filePath,
+        line: pos.line + 1,
+        column: pos.character + 1,
+      });
+    }
+    return results;
   }
-  return undefined;
+
+  return [];
 }
 
 function unwrapJsxAttributeString(

@@ -1,0 +1,243 @@
+{
+  "target": "next-intl-playground",
+  "exitCode": 1,
+  "wallMs": 629.73,
+  "stderr": "",
+  "report": {
+    "summary": {
+      "totalFilesScanned": 54,
+      "totalKeysFound": 56,
+      "unusedCount": 0,
+      "missingCount": 3,
+      "mismatchCount": 0,
+      "dynamicCount": 0,
+      "unresolvedCount": 0,
+      "emptyValueCount": 0,
+      "duplicateKeyCount": 0,
+      "callsiteMismatchCount": 4,
+      "durationMs": 152
+    },
+    "diagnosticCountsByType": {
+      "MISSING_KEY": 3,
+      "CALLSITE_INTERPOLATION_MISMATCH": 4
+    },
+    "totalDiagnostics": 7,
+    "samplesByType": {
+      "MISSING_KEY": [
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "Index.missing",
+          "locale": "en",
+          "message": "Key \"Index.missing\" is referenced in source code but missing from base locale \"en\".",
+          "location": {
+            "filePath": "src/app/[locale]/page.tsx",
+            "line": 41,
+            "column": 42
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "AsyncComponent.unknown",
+          "locale": "en",
+          "message": "Key \"AsyncComponent.unknown\" is referenced in source code but missing from base locale \"en\".",
+          "location": {
+            "filePath": "src/components/AsyncComponent.tsx",
+            "line": 27,
+            "column": 5
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "count",
+          "locale": "en",
+          "message": "Key \"count\" is referenced in source code but missing from base locale \"en\".",
+          "location": {
+            "filePath": "src/components/UseTranslationsTypeTests.tsx",
+            "line": 28,
+            "column": 5
+          }
+        }
+      ],
+      "CALLSITE_INTERPOLATION_MISMATCH": [
+        {
+          "type": "CALLSITE_INTERPOLATION_MISMATCH",
+          "severity": "warning",
+          "key": "ClientCounter.count",
+          "locale": "en",
+          "message": "Call site for \"ClientCounter.count\" is missing placeholder(s) [count] required by \"en\".",
+          "expectedVars": [
+            "count"
+          ],
+          "actualVars": [],
+          "location": {
+            "filePath": "src/components/UseTranslationsTypeTests.tsx",
+            "line": 14,
+            "column": 5
+          }
+        },
+        {
+          "type": "CALLSITE_INTERPOLATION_MISMATCH",
+          "severity": "warning",
+          "key": "ClientCounter.count",
+          "locale": "en",
+          "message": "Call site for \"ClientCounter.count\" is missing placeholder(s) [count] required by \"en\".",
+          "expectedVars": [
+            "count"
+          ],
+          "actualVars": [
+            "num"
+          ],
+          "location": {
+            "filePath": "src/components/UseTranslationsTypeTests.tsx",
+            "line": 16,
+            "column": 5
+          }
+        },
+        {
+          "type": "CALLSITE_INTERPOLATION_MISMATCH",
+          "severity": "warning",
+          "key": "ClientCounter.count",
+          "locale": "en",
+          "message": "Call site for \"ClientCounter.count\" is missing placeholder(s) [count] required by \"en\".",
+          "expectedVars": [
+            "count"
+          ],
+          "actualVars": [],
+          "location": {
+            "filePath": "src/components/UseTranslationsTypeTests.tsx",
+            "line": 41,
+            "column": 5
+          }
+        },
+        {
+          "type": "CALLSITE_INTERPOLATION_MISMATCH",
+          "severity": "warning",
+          "key": "ClientCounter.count",
+          "locale": "en",
+          "message": "Call site for \"ClientCounter.count\" is missing placeholder(s) [count] required by \"en\".",
+          "expectedVars": [
+            "count"
+          ],
+          "actualVars": [
+            "num"
+          ],
+          "location": {
+            "filePath": "src/components/UseTranslationsTypeTests.tsx",
+            "line": 43,
+            "column": 5
+          }
+        }
+      ]
+    },
+    "sampleDiagnostics": [
+      {
+        "type": "MISSING_KEY",
+        "severity": "error",
+        "key": "Index.missing",
+        "locale": "en",
+        "message": "Key \"Index.missing\" is referenced in source code but missing from base locale \"en\".",
+        "location": {
+          "filePath": "src/app/[locale]/page.tsx",
+          "line": 41,
+          "column": 42
+        }
+      },
+      {
+        "type": "MISSING_KEY",
+        "severity": "error",
+        "key": "AsyncComponent.unknown",
+        "locale": "en",
+        "message": "Key \"AsyncComponent.unknown\" is referenced in source code but missing from base locale \"en\".",
+        "location": {
+          "filePath": "src/components/AsyncComponent.tsx",
+          "line": 27,
+          "column": 5
+        }
+      },
+      {
+        "type": "MISSING_KEY",
+        "severity": "error",
+        "key": "count",
+        "locale": "en",
+        "message": "Key \"count\" is referenced in source code but missing from base locale \"en\".",
+        "location": {
+          "filePath": "src/components/UseTranslationsTypeTests.tsx",
+          "line": 28,
+          "column": 5
+        }
+      },
+      {
+        "type": "CALLSITE_INTERPOLATION_MISMATCH",
+        "severity": "warning",
+        "key": "ClientCounter.count",
+        "locale": "en",
+        "message": "Call site for \"ClientCounter.count\" is missing placeholder(s) [count] required by \"en\".",
+        "expectedVars": [
+          "count"
+        ],
+        "actualVars": [],
+        "location": {
+          "filePath": "src/components/UseTranslationsTypeTests.tsx",
+          "line": 14,
+          "column": 5
+        }
+      },
+      {
+        "type": "CALLSITE_INTERPOLATION_MISMATCH",
+        "severity": "warning",
+        "key": "ClientCounter.count",
+        "locale": "en",
+        "message": "Call site for \"ClientCounter.count\" is missing placeholder(s) [count] required by \"en\".",
+        "expectedVars": [
+          "count"
+        ],
+        "actualVars": [
+          "num"
+        ],
+        "location": {
+          "filePath": "src/components/UseTranslationsTypeTests.tsx",
+          "line": 16,
+          "column": 5
+        }
+      },
+      {
+        "type": "CALLSITE_INTERPOLATION_MISMATCH",
+        "severity": "warning",
+        "key": "ClientCounter.count",
+        "locale": "en",
+        "message": "Call site for \"ClientCounter.count\" is missing placeholder(s) [count] required by \"en\".",
+        "expectedVars": [
+          "count"
+        ],
+        "actualVars": [],
+        "location": {
+          "filePath": "src/components/UseTranslationsTypeTests.tsx",
+          "line": 41,
+          "column": 5
+        }
+      },
+      {
+        "type": "CALLSITE_INTERPOLATION_MISMATCH",
+        "severity": "warning",
+        "key": "ClientCounter.count",
+        "locale": "en",
+        "message": "Call site for \"ClientCounter.count\" is missing placeholder(s) [count] required by \"en\".",
+        "expectedVars": [
+          "count"
+        ],
+        "actualVars": [
+          "num"
+        ],
+        "location": {
+          "filePath": "src/components/UseTranslationsTypeTests.tsx",
+          "line": 43,
+          "column": 5
+        }
+      }
+    ],
+    "truncatedDiagnostics": false
+  }
+}

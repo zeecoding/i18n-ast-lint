@@ -1,5 +1,16 @@
-import { parseTree, printParseErrorCode, type Node as JsonNode, type ParseError } from "jsonc-parser";
-import type { DuplicateLocaleKey, FlattenedLocale, FlattenedLocaleEntry } from "../types.js";
+import {
+  parseTree,
+  printParseErrorCode,
+  type Node as JsonNode,
+  type ParseError,
+} from "jsonc-parser";
+import type {
+  DuplicateLocaleKey,
+  FlattenedLocale,
+  FlattenedLocaleEntry,
+  FlattenedLocaleRecord,
+  LocaleKeyCollision,
+} from "../types.js";
 
 export interface FlattenOptions {
   keySeparator?: string;
@@ -30,18 +41,29 @@ const PLURAL_SUFFIXES = [
 export class LocaleParseError extends Error {
   public readonly filePath?: string;
   public readonly offset: number;
+  public readonly line: number;
+  public readonly column: number;
 
-  constructor(message: string, offset: number, filePath?: string) {
+  constructor(
+    message: string,
+    offset: number,
+    filePath?: string,
+    line = 1,
+    column = 1
+  ) {
     super(message);
     this.name = "LocaleParseError";
     this.offset = offset;
     this.filePath = filePath;
+    this.line = line;
+    this.column = column;
   }
 }
 
 /**
- * Recursively flattens a raw JSON locale string into dot-notation keys while
- * storing the exact `jsonPath: string[]` and 1-indexed line/column for each leaf entry.
+ * Iteratively flattens a raw JSON locale string into separator-joined keys while
+ * storing the exact `jsonPath`, 1-indexed `line`/`column`, duplicate sibling keys,
+ * and flattened-key collisions (e.g. `"auth.login"` vs `{"auth": {"login": ...}}`).
  */
 export function flattenLocale(
   rawJson: string,
@@ -54,96 +76,187 @@ export function flattenLocale(
     disallowComments: true,
   });
 
+  const lineStarts = computeLineStarts(rawJson);
+
   if (errors.length > 0 || !root || root.type !== "object") {
     const firstError = errors[0];
+    const offset = firstError?.offset ?? 0;
+    const { line, column } = offsetToLineColumn(offset, lineStarts);
     const errDesc = firstError
-      ? `${printParseErrorCode(firstError.error)} at offset ${firstError.offset}`
-      : "Root JSON value must be an object";
+      ? `${printParseErrorCode(firstError.error)} at line ${line}, column ${column}`
+      : `Root JSON value must be an object (line ${line}, column ${column})`;
     const fileLabel = options?.filePath ? ` in ${options.filePath}` : "";
     throw new LocaleParseError(
       `Invalid JSON syntax${fileLabel}: ${errDesc}`,
-      firstError?.offset ?? 0,
-      options?.filePath
+      offset,
+      options?.filePath,
+      line,
+      column
     );
   }
 
-  const lineStarts = computeLineStarts(rawJson);
-  const values: Record<string, string> = {};
-  const entries: Record<string, FlattenedLocaleEntry> = {};
+  const values: Record<string, string> = Object.create(null) as Record<string, string>;
+  const entries: Record<string, FlattenedLocaleEntry> = Object.create(null) as Record<
+    string,
+    FlattenedLocaleEntry
+  >;
   const duplicates: DuplicateLocaleKey[] = [];
+  const allEntries: FlattenedLocaleRecord[] = [];
+  const pathIdToAllIndex = new Map<string, number>();
+  const flatKeyToPathId = new Map<string, string>();
+  const collisionsMap = new Map<string, FlattenedLocaleEntry[]>();
 
-  function walkObject(node: JsonNode, currentPath: Array<string | number>): void {
-    if (!node.children) return;
-    const seenSiblingKeys = new Set<string>();
+  // Iterative DFS stack using a mutable shared path array to avoid O(depth^2) copying
+  // and prevent stack overflow on deeply nested JSON objects.
+  const currentPath: Array<string | number> = [];
+  const stack: Array<
+    | { kind: "visit"; node: JsonNode; locNode: JsonNode; seg?: string | number; isDup?: boolean }
+    | { kind: "pop" }
+  > = [{ kind: "visit", node: root, locNode: root }];
 
-    for (const propNode of node.children) {
-      if (propNode.type !== "property" || !propNode.children || propNode.children.length < 2) {
-        continue;
+  while (stack.length > 0) {
+    const item = stack.pop()!;
+    if (item.kind === "pop") {
+      currentPath.pop();
+      continue;
+    }
+
+    if (item.seg !== undefined) {
+      currentPath.push(item.seg);
+      stack.push({ kind: "pop" });
+    }
+
+    const { node, locNode } = item;
+
+    if (node.type === "object") {
+      if (!node.children || node.children.length === 0) continue;
+
+      const seenSiblingKeys = new Set<string>();
+      const pendingProps: Array<{
+        valNode: JsonNode;
+        keyNode: JsonNode;
+        segment: string;
+      }> = [];
+
+      for (const propNode of node.children) {
+        if (
+          propNode.type !== "property" ||
+          !propNode.children ||
+          propNode.children.length < 2
+        ) {
+          continue;
+        }
+        const keyNode = propNode.children[0];
+        const valNode = propNode.children[1];
+        if (!keyNode || !valNode) continue;
+
+        const segment = String(keyNode.value ?? "");
+        if (seenSiblingKeys.has(segment)) {
+          const { line, column } = offsetToLineColumn(keyNode.offset, lineStarts);
+          const dupFlatKey =
+            currentPath.length > 0
+              ? `${currentPath.map(String).join(keySeparator)}${keySeparator}${segment}`
+              : segment;
+          duplicates.push({
+            key: dupFlatKey,
+            line,
+            column,
+          });
+        } else {
+          seenSiblingKeys.add(segment);
+        }
+
+        pendingProps.push({ valNode, keyNode, segment });
       }
 
-      const keyNode = propNode.children[0];
-      const valNode = propNode.children[1];
-      if (!keyNode || !valNode) continue;
-
-      const segment = String(keyNode.value ?? "");
-      const nextPath = [...currentPath, segment];
-
-      if (seenSiblingKeys.has(segment)) {
-        const { line, column } = offsetToLineColumn(keyNode.offset, lineStarts);
-        duplicates.push({
-          key: nextPath.map(String).join(keySeparator),
-          line,
-          column,
+      // Push in reverse order so DFS visits properties in original document order
+      for (let i = pendingProps.length - 1; i >= 0; i--) {
+        const p = pendingProps[i]!;
+        stack.push({
+          kind: "visit",
+          node: p.valNode,
+          locNode: p.keyNode,
+          seg: p.segment,
         });
-      } else {
-        seenSiblingKeys.add(segment);
       }
-
-      walkValueNode(valNode, keyNode, nextPath);
-    }
-  }
-
-  function walkArray(node: JsonNode, currentPath: Array<string | number>): void {
-    if (!node.children) return;
-
-    for (let idx = 0; idx < node.children.length; idx++) {
-      const elemNode = node.children[idx];
-      if (!elemNode) continue;
-      const nextPath = [...currentPath, idx];
-      walkValueNode(elemNode, elemNode, nextPath);
-    }
-  }
-
-  function walkValueNode(
-    valNode: JsonNode,
-    locNode: JsonNode,
-    nextPath: Array<string | number>
-  ): void {
-    if (valNode.type === "object") {
-      walkObject(valNode, nextPath);
-    } else if (valNode.type === "array") {
-      walkArray(valNode, nextPath);
+    } else if (node.type === "array") {
+      if (!node.children || node.children.length === 0) continue;
+      for (let idx = node.children.length - 1; idx >= 0; idx--) {
+        const elemNode = node.children[idx];
+        if (!elemNode) continue;
+        stack.push({
+          kind: "visit",
+          node: elemNode,
+          locNode: elemNode,
+          seg: idx,
+        });
+      }
     } else if (
-      valNode.type === "string" ||
-      valNode.type === "number" ||
-      valNode.type === "boolean"
+      node.type === "string" ||
+      node.type === "number" ||
+      node.type === "boolean"
     ) {
-      const flatKey = nextPath.map(String).join(keySeparator);
-      const strValue = String(valNode.value ?? "");
+      const jsonPath = [...currentPath];
+      const flatKey = jsonPath.map(String).join(keySeparator);
+      const strValue = String(node.value ?? "");
       const { line, column } = offsetToLineColumn(locNode.offset, lineStarts);
       const entry: FlattenedLocaleEntry = {
         value: strValue,
-        jsonPath: nextPath,
+        jsonPath,
         line,
         column,
       };
-      values[flatKey] = strValue;
-      entries[flatKey] = entry;
+      const pathId = computeFastPathId(jsonPath);
+
+      const existingPathId = flatKeyToPathId.get(flatKey);
+      if (existingPathId === undefined) {
+        flatKeyToPathId.set(flatKey, pathId);
+        values[flatKey] = strValue;
+        entries[flatKey] = entry;
+      } else if (existingPathId === pathId) {
+        // Duplicate sibling property at exact same JSON path: update value to match JSON semantics
+        values[flatKey] = strValue;
+        entries[flatKey] = entry;
+      } else {
+        // Distinct JSON path colliding onto the same flattened key! Never silently overwrite!
+        let list = collisionsMap.get(flatKey);
+        if (!list) {
+          list = [entries[flatKey]!];
+          collisionsMap.set(flatKey, list);
+        }
+        list.push(entry);
+      }
+
+      const existingAllIdx = pathIdToAllIndex.get(pathId);
+      const record: FlattenedLocaleRecord = {
+        value: strValue,
+        jsonPath,
+        line,
+        column,
+        key: flatKey,
+        pathId,
+      };
+      if (existingAllIdx !== undefined) {
+        allEntries[existingAllIdx] = record;
+      } else {
+        pathIdToAllIndex.set(pathId, allEntries.length);
+        allEntries.push(record);
+      }
     }
   }
 
-  walkObject(root, []);
-  return { values, entries, duplicates };
+  const collisions: LocaleKeyCollision[] = [];
+  for (const [key, collidingEntries] of collisionsMap.entries()) {
+    collisions.push({ key, entries: collidingEntries });
+  }
+
+  return {
+    values,
+    entries,
+    duplicates,
+    allEntries,
+    collisions,
+  };
 }
 
 /**
@@ -186,6 +299,22 @@ export function hasPluralVariantsInLocale(
     }
   }
   return false;
+}
+
+function computeFastPathId(path: ReadonlyArray<string | number>): string {
+  for (let i = 0; i < path.length; i++) {
+    const seg = path[i]!;
+    if (typeof seg === "string" && seg.includes("\u0000")) {
+      return JSON.stringify(path);
+    }
+  }
+  let out = "";
+  for (let i = 0; i < path.length; i++) {
+    if (i > 0) out += "\u0000";
+    const seg = path[i]!;
+    out += typeof seg === "number" ? `#${seg}` : `s${seg}`;
+  }
+  return out;
 }
 
 function computeLineStarts(text: string): number[] {

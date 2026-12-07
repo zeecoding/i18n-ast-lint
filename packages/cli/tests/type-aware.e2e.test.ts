@@ -217,4 +217,60 @@ describe("Phase 1 (Tier B): --type-aware Full ts.Program Cross-File Resolution",
     expect(res.exitCode).toBe(2);
     expect(res.stderr).toContain("tsconfig");
   }, 20_000);
+
+  it("preserves AsExpression types and resolves solution-style tsconfig.json references under --type-aware", async () => {
+    const repoDir = await createTempFixture("refs-and-as");
+    await mkdir(join(repoDir, "packages", "app", "src"), { recursive: true });
+    await mkdir(join(repoDir, "locales"), { recursive: true });
+
+    await writeFile(
+      join(repoDir, "tsconfig.json"),
+      JSON.stringify({
+        files: [],
+        references: [{ path: "./packages/app" }],
+      })
+    );
+    await writeFile(
+      join(repoDir, "packages", "app", "tsconfig.json"),
+      JSON.stringify({
+        compilerOptions: {
+          target: "ES2022",
+          module: "ESNext",
+          moduleResolution: "Bundler",
+          jsx: "react-jsx",
+          strict: true,
+        },
+        include: ["src"],
+      })
+    );
+    await writeFile(
+      join(repoDir, "packages", "app", "src", "Widget.tsx"),
+      `
+      declare function t(key: string): string;
+      export function Widget({ raw }: { raw: string }) {
+        return <span>{t(\`kind.\${raw as "alpha" | "beta"}\`)}</span>;
+      }
+      `
+    );
+    await writeFile(
+      join(repoDir, "locales", "en.json"),
+      JSON.stringify({
+        kind: {
+          alpha: "Alpha",
+          beta: "Beta",
+          unused_gamma: "Gamma",
+        },
+      })
+    );
+
+    const res = await execCli(
+      ["check", "--type-aware", "--src", "packages/app/src", "--json"],
+      repoDir
+    );
+    expect(res.exitCode).toBe(1);
+    const report = JSON.parse(res.stdout) as LintReport;
+    expect(report.diagnostics.map((d) => ({ type: d.type, key: d.key }))).toEqual([
+      { type: "UNUSED_KEY", key: "kind.unused_gamma" },
+    ]);
+  }, 20_000);
 });

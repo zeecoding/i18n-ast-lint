@@ -1,0 +1,29 @@
+{
+  "target": "react-i18next-multi-ns",
+  "exitCode": 0,
+  "wallMs": 594.76,
+  "stderr": "",
+  "report": {
+    "summary": {
+      "totalFilesScanned": 7,
+      "totalKeysFound": 7,
+      "unusedCount": 0,
+      "missingCount": 0,
+      "mismatchCount": 0,
+      "dynamicCount": 0,
+      "unresolvedCount": 0,
+      "emptyValueCount": 0,
+      "duplicateKeyCount": 0,
+      "callsiteMismatchCount": 0,
+      "keyCollisionCount": 0,
+      "parseErrorCount": 0,
+      "invalidIcuSyntaxCount": 0,
+      "durationMs": 42
+    },
+    "diagnosticCountsByType": {},
+    "totalDiagnostics": 0,
+    "samplesByType": {},
+    "sampleDiagnostics": [],
+    "truncatedDiagnostics": false
+  }
+}

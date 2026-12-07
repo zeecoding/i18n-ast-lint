@@ -360,5 +360,23 @@ function DiagnosticBadge({ type }: { type: Diagnostic["type"] }) {
           CALLSITE_MISMATCH
         </span>
       );
+    case "KEY_COLLISION":
+      return (
+        <span className="rounded-[4px] border border-[#F43F5E]/45 bg-[#4C0519]/50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#FDA4AF]">
+          KEY_COLLISION
+        </span>
+      );
+    case "PARSE_ERROR":
+      return (
+        <span className="rounded-[4px] border border-[#F43F5E]/45 bg-[#4C0519]/50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#FDA4AF]">
+          PARSE_ERROR
+        </span>
+      );
+    case "INVALID_ICU_SYNTAX":
+      return (
+        <span className="rounded-[4px] border border-[#F59E0B]/45 bg-[#451A03]/60 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#FCD34D]">
+          INVALID_ICU
+        </span>
+      );
   }
 }

@@ -274,4 +274,111 @@ describe("Phase 1 (Tier A): Local AST Type-Aware Union & Enum Resolution", () =>
     const dyn = report.diagnostics.find((d) => d.type === "DYNAMIC_KEY_DETECTED");
     expect(dyn?.message).toContain("--type-aware");
   });
+
+  it("12. NEVER fabricates fake keys for non-literal object properties in const objects", () => {
+    const code = `
+      function getDynamicCode(): string { return "runtime"; }
+      const CONFIG = {
+        errorCode: getDynamicCode(),
+        staticCode: "static_err",
+      } as const;
+      type ConfigKeys = keyof typeof CONFIG;
+
+      export function ConfigErrors({ cfgKey }: { cfgKey: ConfigKeys }) {
+        return (
+          <div>
+            {t(\`errors.\${CONFIG.errorCode}\`)}
+            {t(\`errors.\${CONFIG.staticCode}\`)}
+            {t(\`cfg.\${cfgKey}\`)}
+          </div>
+        );
+      }
+    `;
+
+    const extracted = scanSource(code, "src/ConfigErrors.tsx");
+    expect(extracted.map((k) => ({ key: k.key, isDynamicPrefix: k.isDynamicPrefix }))).toEqual([
+      { key: "errors.", isDynamicPrefix: true },
+      { key: "errors.static_err", isDynamicPrefix: false },
+      { key: "cfg.errorCode", isDynamicPrefix: false },
+      { key: "cfg.staticCode", isDynamicPrefix: false },
+    ]);
+    // Must NEVER fabricate "errors.errorCode"
+    expect(extracted.some((k) => k.key === "errors.errorCode")).toBe(false);
+  });
+
+  it("13. resolves nested const objects, element access, destructuring, for..of over const arrays, multi-level inheritance, utility types, and local generic constraints", () => {
+    const code = `
+      const KEYS = {
+        AUTH: { LOGIN: "auth.login" },
+      } as const;
+      const STATUS_MAP = {
+        open: "status.open",
+        closed: "status.closed",
+      } as const;
+      const LIST = ["item.a", "item.b"] as const;
+
+      interface BaseA { a: "va1" | "va2"; }
+      interface BaseB extends BaseA { b: "vb"; }
+      interface Leaf extends BaseB { c: string; }
+
+      type Refined = Exclude<"r1" | "r2" | "r3", "r2">;
+
+      export function Advanced<T extends "g1" | "g2">({
+        leaf,
+        status,
+        gen,
+        ref,
+      }: {
+        leaf: Readonly<Leaf>;
+        status: "open" | "closed";
+        gen: T;
+        ref: NonNullable<Refined | null>;
+      }) {
+        const { a } = leaf;
+        const items: string[] = [];
+        for (const entry of LIST) {
+          items.push(t(entry));
+        }
+        return (
+          <div>
+            {t(KEYS.AUTH.LOGIN)}
+            {t(STATUS_MAP[status])}
+            {t(\`a.\${a}\`)}
+            {t(\`g.\${gen}\`)}
+            {t(\`r.\${ref}\`)}
+          </div>
+        );
+      }
+    `;
+
+    const extracted = scanSource(code, "src/Advanced.tsx");
+    expect(extracted.map((k) => k.key)).toEqual([
+      "item.a",
+      "item.b",
+      "auth.login",
+      "status.open",
+      "status.closed",
+      "a.va1",
+      "a.va2",
+      "g.g1",
+      "g.g2",
+      "r.r1",
+      "r.r3",
+    ]);
+  });
+
+  it("14. handles recursive type aliases without hanging or infinite recursion", () => {
+    const code = `
+      type Tree = "leaf" | { child: Tree };
+      export function Rec({ node }: { node: Tree }) {
+        return <span>{t(\`tree.\${node}\`)}</span>;
+      }
+    `;
+    const extracted = scanSource(code, "src/Rec.tsx");
+    expect(extracted).toHaveLength(1);
+    expect(extracted[0]).toMatchObject({
+      key: "tree.",
+      isDynamicPrefix: true,
+    });
+  });
 });

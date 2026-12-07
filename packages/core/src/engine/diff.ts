@@ -2,11 +2,14 @@ import {
   DEFAULT_LINT_CONFIG,
   type Diagnostic,
   type DiagnosticSeverity,
+  type DuplicateLocaleKey,
   type ExtractedKey,
   type FlattenedLocale,
+  type FlattenedLocaleEntry,
   type LintConfig,
   type LintReport,
   type LocaleMap,
+  type SourceParseError,
 } from "../types.js";
 import {
   flattenLocale,
@@ -14,17 +17,51 @@ import {
   isPluralVariantOfUsedKey,
   stripPluralSuffix,
 } from "../locales/flattener.js";
-import { extractInterpolationVars } from "../locales/interpolation.js";
+import {
+  analyzeInterpolation,
+  type InterpolationAnalysis,
+} from "../locales/interpolation.js";
+
+export interface LocaleFileUnit {
+  locale: string;
+  namespace?: string;
+  filePath: string;
+  rawContent: string;
+  flattened?: FlattenedLocale;
+}
 
 export interface AnalyzeMeta {
   totalFilesScanned?: number;
   durationMs?: number;
   localeFilePaths?: Record<string, string>;
+  localeFileUnits?: Record<string, LocaleFileUnit[]>;
+  parseErrors?: SourceParseError[];
+}
+
+interface NormalizedEntry {
+  key: string;
+  value: string;
+  jsonPath: Array<string | number>;
+  pathId: string;
+  line: number;
+  column: number;
+  filePath: string;
+}
+
+interface NormalizedLocaleData {
+  values: Record<string, string>;
+  entries: Record<string, NormalizedEntry>;
+  allEntries: NormalizedEntry[];
+  duplicates: Array<DuplicateLocaleKey & { filePath: string }>;
+  collisions: Array<{
+    key: string;
+    entries: Array<FlattenedLocaleEntry & { filePath: string }>;
+  }>;
 }
 
 /**
  * Compares extracted source translation keys against all discovered locale JSON files
- * and emits structured diagnostics (`UNUSED_KEY`, `MISSING_KEY`, `INTERPOLATION_MISMATCH`, `DYNAMIC_KEY_DETECTED`, `UNRESOLVED_KEY`).
+ * and emits structured diagnostics.
  */
 export function analyzeProject(
   extractedKeys: ExtractedKey[],
@@ -34,7 +71,11 @@ export function analyzeProject(
 ): LintReport {
   const startTime = Date.now();
   const mergedConfig = mergeConfig(config);
-  const localeCodes = Object.keys(locales).sort();
+  const localeCodeSet = new Set<string>([
+    ...Object.keys(locales),
+    ...(meta?.localeFileUnits ? Object.keys(meta.localeFileUnits) : []),
+  ]);
+  const localeCodes = Array.from(localeCodeSet).sort();
   const baseLocale = resolveBaseLocale(mergedConfig.baseLocale, localeCodes);
 
   // 1. Separate static keys, dynamic prefixes, and unresolved dynamic calls
@@ -48,6 +89,27 @@ export function analyzeProject(
   const dynamicPrefixes: string[] = [];
   const seenDynamicPrefixes = new Set<string>();
   const diagnostics: Diagnostic[] = [];
+
+  const parseErrorSeverity: DiagnosticSeverity =
+    mergedConfig.failOn.parseError !== false ? "error" : "warning";
+  if (meta?.parseErrors) {
+    for (const pe of meta.parseErrors) {
+      diagnostics.push({
+        type: "PARSE_ERROR",
+        severity: parseErrorSeverity,
+        key: pe.filePath,
+        message: `TypeScript/JavaScript syntax error in "${pe.filePath}": ${pe.message}`,
+        suggestion:
+          "Fix the syntax error so AST scanning is complete before running automatic fixes.",
+        confidence: "high",
+        location: {
+          filePath: pe.filePath,
+          line: pe.line,
+          column: pe.column,
+        },
+      });
+    }
+  }
 
   for (const item of extractedKeys) {
     if (item.isUnresolved) {
@@ -64,6 +126,10 @@ export function analyzeProject(
         message: item.isDynamicPrefix
           ? `Unresolved dynamic translation argument "${item.rawKey}"; protected namespace prefix "${item.key}*".`
           : `Unresolved dynamic translation argument "${item.rawKey}" cannot be analyzed statically. Use --force with fix to prune anyway.`,
+        suggestion: item.isDynamicPrefix
+          ? "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired."
+          : "Replace with a literal, union-typed variable, template prefix like `prefix.${var}`, or add // i18n-ast-lint-protect.",
+        confidence: "medium",
         location: {
           filePath: item.filePath,
           line: item.line,
@@ -84,6 +150,11 @@ export function analyzeProject(
         severity: "info",
         key: item.key,
         message: `Dynamic key prefix "${item.key}*" detected; matching keys in locale files are protected from pruning.${hint}`,
+        suggestion:
+          item.fallbackExternalType && !mergedConfig.typeAware
+            ? "Run with --type-aware to resolve imported TypeScript union or enum values."
+            : "Keys matching this prefix are automatically preserved.",
+        confidence: "medium",
         location: {
           filePath: item.filePath,
           line: item.line,
@@ -119,15 +190,23 @@ export function analyzeProject(
     }
   }
 
-  // 2. Flatten all locale JSON strings
-  const flattened: Record<string, FlattenedLocale> = {};
+  // 2. Normalize/flatten all locale JSON inputs (preserving collisions & exact per-file paths)
+  const flattened: Record<string, NormalizedLocaleData> = {};
   for (const code of localeCodes) {
+    const units = meta?.localeFileUnits?.[code];
+    if (units && units.length > 0) {
+      flattened[code] = buildNormalizedFromUnits(units, mergedConfig.keySeparator);
+      continue;
+    }
     const raw = locales[code];
     if (raw === undefined) continue;
-    flattened[code] = flattenLocale(raw, {
+    const filePath =
+      meta?.localeFilePaths?.[code] ?? `${mergedConfig.localesDir}/${code}.json`;
+    const flat = flattenLocale(raw, {
       keySeparator: mergedConfig.keySeparator,
-      filePath: meta?.localeFilePaths?.[code] ?? `${code}.json`,
+      filePath,
     });
+    flattened[code] = buildNormalizedFromSingle(flat, filePath);
   }
 
   const baseFlattened = baseLocale ? flattened[baseLocale] : undefined;
@@ -147,54 +226,132 @@ export function analyzeProject(
     : "warning";
   const duplicateKeySeverity: DiagnosticSeverity =
     mergedConfig.failOn.duplicateKey !== false ? "error" : "warning";
+  const keyCollisionSeverity: DiagnosticSeverity =
+    mergedConfig.failOn.keyCollision !== false ? "error" : "warning";
+  const invalidIcuSeverity: DiagnosticSeverity =
+    mergedConfig.failOn.invalidIcuSyntax ? "error" : "warning";
   const callsiteSeverity: DiagnosticSeverity =
     mergedConfig.failOn.callsiteInterpolation ? "error" : "warning";
 
-  // 3. Unused, Duplicate Key, and Empty Value Checks across baseLocale and target locales
+  // 3. Unused, Duplicate Key, Key Collision, and Empty Value Checks across locales
   const orderedLocales = baseLocale
     ? [baseLocale, ...localeCodes.filter((c) => c !== baseLocale)]
     : localeCodes;
 
+  const interpolationCache = new Map<string, InterpolationAnalysis>();
+  const getCachedInterpolation = (val: string): InterpolationAnalysis => {
+    const cached = interpolationCache.get(val);
+    if (cached !== undefined) return cached;
+    const analysis = analyzeInterpolation(val);
+    interpolationCache.set(val, analysis);
+    return analysis;
+  };
+
   for (const localeCode of orderedLocales) {
     const loc = flattened[localeCode];
     if (!loc) continue;
-    const localeFilePath =
-      meta?.localeFilePaths?.[localeCode] ??
-      `${mergedConfig.localesDir}/${localeCode}.json`;
 
-    if (loc.duplicates) {
-      for (const dup of loc.duplicates) {
-        if (matchesIgnorePatterns(dup.key, mergedConfig.ignoreKeys)) {
-          continue;
-        }
-        diagnostics.push({
-          type: "DUPLICATE_KEY",
-          severity: duplicateKeySeverity,
-          key: dup.key,
-          locale: localeCode,
-          message: `Duplicate key "${dup.key}" in locale "${localeCode}" overwrites an earlier entry.`,
-          location: {
-            filePath: localeFilePath,
-            line: dup.line,
-            column: dup.column,
-          },
-        });
+    for (const dup of loc.duplicates) {
+      if (
+        matchesIgnorePatterns(
+          dup.key,
+          mergedConfig.ignoreKeys,
+          mergedConfig.keySeparator
+        )
+      ) {
+        continue;
       }
+      diagnostics.push({
+        type: "DUPLICATE_KEY",
+        severity: duplicateKeySeverity,
+        key: dup.key,
+        locale: localeCode,
+        message: `Duplicate key "${dup.key}" in locale "${localeCode}" overwrites an earlier entry.`,
+        suggestion: `Remove or rename the duplicate "${dup.key}" property in ${dup.filePath}.`,
+        confidence: "high",
+        location: {
+          filePath: dup.filePath,
+          line: dup.line,
+          column: dup.column,
+        },
+      });
     }
 
-    for (const [key, entry] of Object.entries(loc.entries)) {
+    for (const col of loc.collisions) {
       if (
-        !matchesIgnorePatterns(key, mergedConfig.ignoreKeys) &&
-        entry.value.trim().length === 0
+        matchesIgnorePatterns(
+          col.key,
+          mergedConfig.ignoreKeys,
+          mergedConfig.keySeparator
+        )
       ) {
+        continue;
+      }
+      const second = col.entries[1] ?? col.entries[0];
+      if (!second) continue;
+      const pathsDesc = col.entries
+        .map((e) => `[${e.jsonPath.map((s) => JSON.stringify(s)).join(", ")}]`)
+        .join(" vs ");
+      diagnostics.push({
+        type: "KEY_COLLISION",
+        severity: keyCollisionSeverity,
+        key: col.key,
+        locale: localeCode,
+        jsonPath: second.jsonPath,
+        message: `Flattened key collision for "${col.key}" in locale "${localeCode}": distinct JSON paths ${pathsDesc} map to the same key.`,
+        suggestion:
+          "Use either literal-dot keys OR nested objects consistently so paths remain unambiguous.",
+        confidence: "high",
+        location: {
+          filePath: second.filePath,
+          line: second.line,
+          column: second.column,
+        },
+      });
+    }
+
+    for (const entry of loc.allEntries) {
+      const key = entry.key;
+      const isIgnored = matchesIgnorePatterns(
+        key,
+        mergedConfig.ignoreKeys,
+        mergedConfig.keySeparator
+      );
+
+      if (!isIgnored) {
+        const interpAnalysis = getCachedInterpolation(entry.value);
+        if (interpAnalysis.syntaxErrors.length > 0) {
+          diagnostics.push({
+            type: "INVALID_ICU_SYNTAX",
+            severity: invalidIcuSeverity,
+            key,
+            locale: localeCode,
+            jsonPath: entry.jsonPath,
+            message: `Invalid interpolation/ICU syntax in "${key}" (${localeCode}): ${interpAnalysis.syntaxErrors[0]}.`,
+            suggestion:
+              "Fix unbalanced braces, escape literal braces with '{' or \\{, or add the missing 'other' branch.",
+            confidence: "high",
+            location: {
+              filePath: entry.filePath,
+              line: entry.line,
+              column: entry.column,
+            },
+          });
+        }
+      }
+
+      if (!isIgnored && entry.value.trim().length === 0) {
         diagnostics.push({
           type: "EMPTY_VALUE",
           severity: emptyValueSeverity,
           key,
           locale: localeCode,
+          jsonPath: entry.jsonPath,
           message: `Key "${key}" in locale "${localeCode}" has an empty translation value.`,
+          suggestion: `Provide a non-empty translation string for "${key}" in "${localeCode}".`,
+          confidence: "high",
           location: {
-            filePath: localeFilePath,
+            filePath: entry.filePath,
             line: entry.line,
             column: entry.column,
           },
@@ -207,7 +364,8 @@ export function analyzeProject(
           usedKeys,
           protectedContextKeys,
           dynamicPrefixes,
-          mergedConfig.ignoreKeys
+          mergedConfig.ignoreKeys,
+          mergedConfig.keySeparator
         )
       ) {
         continue;
@@ -218,9 +376,12 @@ export function analyzeProject(
         severity: unusedSeverity,
         key,
         locale: localeCode,
+        jsonPath: entry.jsonPath,
         message: `Key "${key}" in locale "${localeCode}" is never referenced in source code.`,
+        suggestion: `Remove "${key}" with "i18n-ast-lint fix --dry-run" or add it to ignoreKeys if referenced dynamically.`,
+        confidence: dynamicPrefixes.length > 0 ? "medium" : "high",
         location: {
-          filePath: localeFilePath,
+          filePath: entry.filePath,
           line: entry.line,
           column: entry.column,
         },
@@ -232,10 +393,19 @@ export function analyzeProject(
   if (baseLocale && baseFlattened) {
     // 4a. Check static keys referenced in source code but missing from baseLocale
     for (const usedKey of usedKeys) {
-      if (matchesIgnorePatterns(usedKey, mergedConfig.ignoreKeys)) {
+      if (
+        matchesIgnorePatterns(
+          usedKey,
+          mergedConfig.ignoreKeys,
+          mergedConfig.keySeparator
+        )
+      ) {
         continue;
       }
-      const existsDirectly = Object.prototype.hasOwnProperty.call(baseValues, usedKey);
+      const existsDirectly = Object.prototype.hasOwnProperty.call(
+        baseValues,
+        usedKey
+      );
       const existsAsPlural = hasPluralVariantsInLocale(usedKey, baseValues);
       const existsAsSubtree =
         subtreeRefKeys.has(usedKey) &&
@@ -248,6 +418,8 @@ export function analyzeProject(
           key: usedKey,
           locale: baseLocale,
           message: `Key "${usedKey}" is referenced in source code but missing from base locale "${baseLocale}".`,
+          suggestion: `Add "${usedKey}" to your "${baseLocale}" locale file(s).`,
+          confidence: "high",
           location: loc,
         });
       }
@@ -260,8 +432,15 @@ export function analyzeProject(
       if (!targetFlattened) continue;
       const targetValues = targetFlattened.values;
 
-      for (const [baseKey, baseEntry] of Object.entries(baseFlattened.entries)) {
-        if (matchesIgnorePatterns(baseKey, mergedConfig.ignoreKeys)) {
+      for (const baseEntry of baseFlattened.allEntries) {
+        const baseKey = baseEntry.key;
+        if (
+          matchesIgnorePatterns(
+            baseKey,
+            mergedConfig.ignoreKeys,
+            mergedConfig.keySeparator
+          )
+        ) {
           continue;
         }
         const existsInTarget = Object.prototype.hasOwnProperty.call(
@@ -280,18 +459,17 @@ export function analyzeProject(
           continue;
         }
 
-        const baseFilePath =
-          meta?.localeFilePaths?.[baseLocale] ??
-          `${mergedConfig.localesDir}/${baseLocale}.json`;
-
         diagnostics.push({
           type: "MISSING_KEY",
           severity: missingSeverity,
           key: baseKey,
           locale: targetCode,
+          jsonPath: baseEntry.jsonPath,
           message: `Key "${baseKey}" is present in base locale "${baseLocale}" but missing in "${targetCode}".`,
+          suggestion: `Run "i18n-ast-lint sync" or add "${baseKey}" to "${targetCode}".`,
+          confidence: "high",
           location: {
-            filePath: baseFilePath,
+            filePath: baseEntry.filePath,
             line: baseEntry.line,
             column: baseEntry.column,
           },
@@ -300,33 +478,42 @@ export function analyzeProject(
     }
 
     // 5. Interpolation Check between baseLocale and target locales
-    const baseExpectedVarsCache = new Map<string, string[]>();
-    const getBaseExpectedVars = (k: string): string[] => {
-      const cached = baseExpectedVarsCache.get(k);
-      if (cached !== undefined) return cached;
+    const getBaseAnalysis = (k: string): InterpolationAnalysis => {
       const val = baseValues[k];
-      if (val === undefined) return [];
-      const vars = extractInterpolationVars(val);
-      baseExpectedVarsCache.set(k, vars);
-      return vars;
+      if (val === undefined) return { vars: [], richTextTags: [], syntaxErrors: [] };
+      return getCachedInterpolation(val);
+    };
+    const getBaseExpectedVars = (k: string): string[] => getBaseAnalysis(k).vars;
+
+    const combineVarsAndTags = (analysis: InterpolationAnalysis): string[] => {
+      if (analysis.richTextTags.length === 0) return analysis.vars;
+      return [
+        ...analysis.vars,
+        ...analysis.richTextTags.map((tag) => `<${tag}>`),
+      ].sort();
     };
 
     for (const targetCode of targetLocales) {
       const targetFlattened = flattened[targetCode];
       if (!targetFlattened) continue;
-      const targetFilePath =
-        meta?.localeFilePaths?.[targetCode] ??
-        `${mergedConfig.localesDir}/${targetCode}.json`;
 
-      for (const [key] of Object.entries(baseValues)) {
-        if (matchesIgnorePatterns(key, mergedConfig.ignoreKeys)) {
+      for (const targetEntry of targetFlattened.allEntries) {
+        const key = targetEntry.key;
+        if (
+          matchesIgnorePatterns(
+            key,
+            mergedConfig.ignoreKeys,
+            mergedConfig.keySeparator
+          )
+        ) {
           continue;
         }
-        const targetEntry = targetFlattened.entries[key];
-        if (!targetEntry) continue;
+        if (!Object.prototype.hasOwnProperty.call(baseValues, key)) continue;
 
-        const expectedVars = getBaseExpectedVars(key);
-        const actualVars = extractInterpolationVars(targetEntry.value);
+        const baseAnalysis = getBaseAnalysis(key);
+        const targetAnalysis = getCachedInterpolation(targetEntry.value);
+        const expectedVars = combineVarsAndTags(baseAnalysis);
+        const actualVars = combineVarsAndTags(targetAnalysis);
 
         if (!arraysEqual(expectedVars, actualVars)) {
           diagnostics.push({
@@ -334,11 +521,14 @@ export function analyzeProject(
             severity: mismatchSeverity,
             key,
             locale: targetCode,
+            jsonPath: targetEntry.jsonPath,
             message: `Interpolation mismatch for "${key}" in locale "${targetCode}": expected [${expectedVars.join(", ")}] (from "${baseLocale}") but found [${actualVars.join(", ")}].`,
+            suggestion: `Align placeholders in "${targetCode}" for "${key}" to [${expectedVars.join(", ")}].`,
+            confidence: "high",
             expectedVars,
             actualVars,
             location: {
-              filePath: targetFilePath,
+              filePath: targetEntry.filePath,
               line: targetEntry.line,
               column: targetEntry.column,
             },
@@ -381,7 +571,11 @@ export function analyzeProject(
         item.isDynamicPrefix ||
         item.isSubtreeRef ||
         !Array.isArray(item.providedVars) ||
-        matchesIgnorePatterns(item.key, mergedConfig.ignoreKeys)
+        matchesIgnorePatterns(
+          item.key,
+          mergedConfig.ignoreKeys,
+          mergedConfig.keySeparator
+        )
       ) {
         continue;
       }
@@ -389,7 +583,10 @@ export function analyzeProject(
       const lookupKey =
         item.context &&
         item.context !== "*" &&
-        Object.prototype.hasOwnProperty.call(baseValues, `${item.key}_${item.context}`)
+        Object.prototype.hasOwnProperty.call(
+          baseValues,
+          `${item.key}_${item.context}`
+        )
           ? `${item.key}_${item.context}`
           : item.key;
 
@@ -409,6 +606,8 @@ export function analyzeProject(
           key: item.key,
           locale: baseLocale,
           message: `Call site for "${item.key}" is missing placeholder(s) [${missingVars.join(", ")}] required by "${baseLocale}".`,
+          suggestion: `Pass { ${missingVars.join(", ")} } as interpolation variables at this call site.`,
+          confidence: "medium",
           expectedVars,
           actualVars: item.providedVars,
           location: {
@@ -429,6 +628,9 @@ export function analyzeProject(
   let emptyValueCount = 0;
   let duplicateKeyCount = 0;
   let callsiteMismatchCount = 0;
+  let keyCollisionCount = 0;
+  let parseErrorCount = 0;
+  let invalidIcuSyntaxCount = 0;
 
   for (const d of diagnostics) {
     switch (d.type) {
@@ -456,6 +658,15 @@ export function analyzeProject(
       case "CALLSITE_INTERPOLATION_MISMATCH":
         callsiteMismatchCount++;
         break;
+      case "KEY_COLLISION":
+        keyCollisionCount++;
+        break;
+      case "PARSE_ERROR":
+        parseErrorCount++;
+        break;
+      case "INVALID_ICU_SYNTAX":
+        invalidIcuSyntaxCount++;
+        break;
     }
   }
 
@@ -473,9 +684,161 @@ export function analyzeProject(
       emptyValueCount,
       duplicateKeyCount,
       callsiteMismatchCount,
+      keyCollisionCount,
+      parseErrorCount,
+      invalidIcuSyntaxCount,
       durationMs,
     },
     diagnostics,
+  };
+}
+
+function buildNormalizedFromSingle(
+  flat: FlattenedLocale,
+  filePath: string
+): NormalizedLocaleData {
+  const allEntries: NormalizedEntry[] = (
+    flat.allEntries ??
+    Object.entries(flat.entries).map(([key, e]) => ({
+      ...e,
+      key,
+      pathId: JSON.stringify(e.jsonPath),
+    }))
+  ).map((r) => ({ ...r, filePath }));
+
+  const entries: Record<string, NormalizedEntry> = Object.create(null) as Record<
+    string,
+    NormalizedEntry
+  >;
+  for (const [k, e] of Object.entries(flat.entries)) {
+    entries[k] = {
+      ...e,
+      key: k,
+      pathId: JSON.stringify(e.jsonPath),
+      filePath,
+    };
+  }
+
+  return {
+    values: flat.values,
+    entries,
+    allEntries,
+    duplicates: (flat.duplicates ?? []).map((d) => ({ ...d, filePath })),
+    collisions: (flat.collisions ?? []).map((c) => ({
+      key: c.key,
+      entries: c.entries.map((e) => ({ ...e, filePath })),
+    })),
+  };
+}
+
+function buildNormalizedFromUnits(
+  units: readonly LocaleFileUnit[],
+  keySeparator: string
+): NormalizedLocaleData {
+  const values: Record<string, string> = Object.create(null) as Record<
+    string,
+    string
+  >;
+  const entries: Record<string, NormalizedEntry> = Object.create(null) as Record<
+    string,
+    NormalizedEntry
+  >;
+  const allEntries: NormalizedEntry[] = [];
+  const duplicates: Array<DuplicateLocaleKey & { filePath: string }> = [];
+  const collisionMap = new Map<
+    string,
+    Array<FlattenedLocaleEntry & { filePath: string }>
+  >();
+  const flatKeyToUnitPathId = new Map<string, string>();
+
+  for (const unit of units) {
+    const flat =
+      unit.flattened ??
+      flattenLocale(unit.rawContent, {
+        keySeparator,
+        filePath: unit.filePath,
+      });
+
+    const nsPrefix = unit.namespace ? `${unit.namespace}${keySeparator}` : "";
+    const nsSegments = unit.namespace ? unit.namespace.split(keySeparator) : [];
+
+    for (const dup of flat.duplicates ?? []) {
+      duplicates.push({
+        key: `${nsPrefix}${dup.key}`,
+        line: dup.line,
+        column: dup.column,
+        filePath: unit.filePath,
+      });
+    }
+
+    const records =
+      flat.allEntries ??
+      Object.entries(flat.entries).map(([key, e]) => ({
+        ...e,
+        key,
+        pathId: JSON.stringify(e.jsonPath),
+      }));
+
+    for (const r of records) {
+      const fullKey = `${nsPrefix}${r.key}`;
+      const fullJsonPath = [...nsSegments, ...r.jsonPath];
+      const fullPathId = `${unit.filePath}:${JSON.stringify(fullJsonPath)}`;
+      const normalized: NormalizedEntry = {
+        key: fullKey,
+        value: r.value,
+        jsonPath: fullJsonPath,
+        pathId: fullPathId,
+        line: r.line,
+        column: r.column,
+        filePath: unit.filePath,
+      };
+      allEntries.push(normalized);
+
+      const existingPathId = flatKeyToUnitPathId.get(fullKey);
+      if (existingPathId === undefined) {
+        flatKeyToUnitPathId.set(fullKey, fullPathId);
+        values[fullKey] = r.value;
+        entries[fullKey] = normalized;
+      } else if (existingPathId !== fullPathId) {
+        let list = collisionMap.get(fullKey);
+        if (!list) {
+          const first = entries[fullKey]!;
+          list = [
+            {
+              value: first.value,
+              jsonPath: first.jsonPath,
+              line: first.line,
+              column: first.column,
+              filePath: first.filePath,
+            },
+          ];
+          collisionMap.set(fullKey, list);
+        }
+        list.push({
+          value: normalized.value,
+          jsonPath: normalized.jsonPath,
+          line: normalized.line,
+          column: normalized.column,
+          filePath: normalized.filePath,
+        });
+      }
+    }
+  }
+
+  const collisions: Array<{
+    key: string;
+    entries: Array<FlattenedLocaleEntry & { filePath: string }>;
+  }> = [];
+  for (const [key, list] of collisionMap.entries()) {
+    collisions.push({ key, entries: list });
+  }
+
+  return {
+    values,
+    entries,
+    allEntries,
+    duplicates,
+    collisions,
   };
 }
 
@@ -484,7 +847,8 @@ function isKeyUsedOrProtected(
   usedKeys: ReadonlySet<string>,
   protectedContextKeys: ReadonlySet<string>,
   dynamicPrefixes: readonly string[],
-  ignoreKeys: readonly string[]
+  ignoreKeys: readonly string[],
+  keySeparator: string
 ): boolean {
   if (usedKeys.has(key)) return true;
   if (protectedContextKeys.has(key)) return true;
@@ -501,7 +865,7 @@ function isKeyUsedOrProtected(
     }
   }
 
-  if (matchesIgnorePatterns(key, ignoreKeys)) {
+  if (matchesIgnorePatterns(key, ignoreKeys, keySeparator)) {
     return true;
   }
 
@@ -510,15 +874,17 @@ function isKeyUsedOrProtected(
 
 export function matchesIgnorePatterns(
   key: string,
-  patterns: readonly string[]
+  patterns: readonly string[],
+  keySeparator = "."
 ): boolean {
+  if (patterns.length === 0) return false;
   for (const pattern of patterns) {
     if (!pattern) continue;
     if (pattern === key) return true;
     if (pattern.endsWith("*")) {
       const prefix = pattern.slice(0, -1);
       if (key.startsWith(prefix)) return true;
-    } else if (key.startsWith(`${pattern}.`)) {
+    } else if (key.startsWith(`${pattern}${keySeparator}`)) {
       return true;
     }
   }
@@ -540,6 +906,8 @@ function mergeConfig(partial?: Partial<LintConfig>): LintConfig {
       partial?.maxUnionExpansion ?? DEFAULT_LINT_CONFIG.maxUnionExpansion,
     customHooks: partial?.customHooks ?? DEFAULT_LINT_CONFIG.customHooks,
     customFunctions: partial?.customFunctions ?? DEFAULT_LINT_CONFIG.customFunctions,
+    maxDeletions: partial?.maxDeletions,
+    maxDeletionRatio: partial?.maxDeletionRatio,
     failOn: {
       unused: partial?.failOn?.unused ?? DEFAULT_LINT_CONFIG.failOn.unused,
       missing: partial?.failOn?.missing ?? DEFAULT_LINT_CONFIG.failOn.missing,
@@ -553,6 +921,13 @@ function mergeConfig(partial?: Partial<LintConfig>): LintConfig {
       callsiteInterpolation:
         partial?.failOn?.callsiteInterpolation ??
         DEFAULT_LINT_CONFIG.failOn.callsiteInterpolation,
+      keyCollision:
+        partial?.failOn?.keyCollision ?? DEFAULT_LINT_CONFIG.failOn.keyCollision,
+      parseError:
+        partial?.failOn?.parseError ?? DEFAULT_LINT_CONFIG.failOn.parseError,
+      invalidIcuSyntax:
+        partial?.failOn?.invalidIcuSyntax ??
+        DEFAULT_LINT_CONFIG.failOn.invalidIcuSyntax,
     },
   };
 }

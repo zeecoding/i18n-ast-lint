@@ -26,6 +26,8 @@ export interface LintConfig {
   maxUnionExpansion?: number;         // Max Cartesian union expansion size (default: 64)
   customHooks?: string[];             // Custom translation hooks (e.g. ["useAppTranslation"])
   customFunctions?: string[];         // Custom translation call names (e.g. ["translate"])
+  maxDeletions?: number;              // Optional hard cap on keys removed per fix run
+  maxDeletionRatio?: number;          // Optional max deletion ratio (0..1, default: 0.8 when >=10 keys)
   failOn: {
     unused: boolean;                  // Default: true
     missing: boolean;                 // Default: true
@@ -33,6 +35,9 @@ export interface LintConfig {
     emptyValue?: boolean;             // Default: false
     duplicateKey?: boolean;           // Default: true
     callsiteInterpolation?: boolean;  // Default: false
+    keyCollision?: boolean;           // Default: true
+    parseError?: boolean;             // Default: true
+    invalidIcuSyntax?: boolean;       // Default: false
   };
 }
 
@@ -54,6 +59,9 @@ export const DEFAULT_LINT_CONFIG: LintConfig = {
     emptyValue: false,
     duplicateKey: true,
     callsiteInterpolation: false,
+    keyCollision: true,
+    parseError: true,
+    invalidIcuSyntax: false,
   },
 };
 
@@ -91,9 +99,13 @@ export type DiagnosticType =
   | "UNRESOLVED_KEY"
   | "EMPTY_VALUE"
   | "DUPLICATE_KEY"
-  | "CALLSITE_INTERPOLATION_MISMATCH";
+  | "CALLSITE_INTERPOLATION_MISMATCH"
+  | "KEY_COLLISION"
+  | "PARSE_ERROR"
+  | "INVALID_ICU_SYNTAX";
 
 export type DiagnosticSeverity = "error" | "warning" | "info";
+export type DiagnosticConfidence = "high" | "medium" | "low";
 
 export interface Diagnostic {
   type: DiagnosticType;
@@ -101,6 +113,9 @@ export interface Diagnostic {
   key: string;
   locale?: string;
   message: string;
+  suggestion?: string;
+  confidence?: DiagnosticConfidence;
+  jsonPath?: Array<string | number>;
   expectedVars?: string[];
   actualVars?: string[];
   location?: {
@@ -122,9 +137,19 @@ export interface LintReport {
     emptyValueCount?: number;
     duplicateKeyCount?: number;
     callsiteMismatchCount?: number;
+    keyCollisionCount?: number;
+    parseErrorCount?: number;
+    invalidIcuSyntaxCount?: number;
     durationMs: number;
   };
   diagnostics: Diagnostic[];
+}
+
+export interface SourceParseError {
+  filePath: string;
+  message: string;
+  line: number;
+  column: number;
 }
 
 export interface LocaleMap {
@@ -138,6 +163,16 @@ export interface FlattenedLocaleEntry {
   column: number;
 }
 
+export interface FlattenedLocaleRecord extends FlattenedLocaleEntry {
+  key: string;
+  pathId: string;
+}
+
+export interface LocaleKeyCollision {
+  key: string;
+  entries: FlattenedLocaleEntry[];
+}
+
 export interface DuplicateLocaleKey {
   key: string;
   line: number;
@@ -148,4 +183,6 @@ export interface FlattenedLocale {
   values: Record<string, string>;
   entries: Record<string, FlattenedLocaleEntry>;
   duplicates?: DuplicateLocaleKey[];
+  allEntries?: FlattenedLocaleRecord[];
+  collisions?: LocaleKeyCollision[];
 }

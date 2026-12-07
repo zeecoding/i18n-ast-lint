@@ -1,21 +1,33 @@
 export {
   DEFAULT_LINT_CONFIG,
   type Diagnostic,
+  type DiagnosticConfidence,
   type DiagnosticSeverity,
   type DiagnosticType,
   type DuplicateLocaleKey,
   type ExtractedKey,
   type FlattenedLocale,
   type FlattenedLocaleEntry,
+  type FlattenedLocaleRecord,
   type LintConfig,
   type LintReport,
+  type LocaleKeyCollision,
   type LocaleMap,
   type ResolvedTypeValues,
   type ScanOptions,
+  type SourceParseError,
   type TypeResolver,
 } from "./types.js";
 
-export { inferScriptKind, scanSource, scanSourceFile } from "./ast/scanner.js";
+export {
+  extractSourceParseErrors,
+  inferScriptKind,
+  scanSource,
+  scanSourceDetailed,
+  scanSourceFile,
+  scanSourceFileDetailed,
+  type DetailedScanResult,
+} from "./ast/scanner.js";
 export { LocalTypeResolver } from "./ast/local-types.js";
 export {
   ScopeTracker,
@@ -24,6 +36,7 @@ export {
   type TranslationFnKind,
 } from "./ast/scope.js";
 export {
+  extractAllFromJsxElement,
   extractFromCallExpression,
   extractFromJsxElement,
   normalizeScannerOptions,
@@ -39,12 +52,17 @@ export {
   stripPluralSuffix,
   type FlattenOptions,
 } from "./locales/flattener.js";
-export { extractInterpolationVars } from "./locales/interpolation.js";
+export {
+  analyzeInterpolation,
+  extractInterpolationVars,
+  type InterpolationAnalysis,
+} from "./locales/interpolation.js";
 
 export {
   analyzeProject,
   matchesIgnorePatterns,
   type AnalyzeMeta,
+  type LocaleFileUnit,
 } from "./engine/diff.js";
 export { detectJsonFormatting, pruneUnusedKeys } from "./engine/fixer.js";
 export {

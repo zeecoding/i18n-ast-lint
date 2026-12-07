@@ -1,0 +1,2198 @@
+{
+  "target": "rallly",
+  "exitCode": 1,
+  "wallMs": 3616.1,
+  "stderr": "",
+  "report": {
+    "summary": {
+      "totalFilesScanned": 844,
+      "totalKeysFound": 2088,
+      "unusedCount": 108,
+      "missingCount": 198,
+      "mismatchCount": 0,
+      "dynamicCount": 0,
+      "unresolvedCount": 0,
+      "emptyValueCount": 0,
+      "duplicateKeyCount": 0,
+      "callsiteMismatchCount": 0,
+      "keyCollisionCount": 0,
+      "parseErrorCount": 0,
+      "invalidIcuSyntaxCount": 0,
+      "durationMs": 2159
+    },
+    "diagnosticCountsByType": {
+      "UNUSED_KEY": 108,
+      "MISSING_KEY": 198
+    },
+    "totalDiagnostics": 306,
+    "samplesByType": {
+      "UNUSED_KEY": [
+        {
+          "type": "UNUSED_KEY",
+          "severity": "error",
+          "key": "app.lockTimeZone",
+          "locale": "cs",
+          "jsonPath": [
+            "app",
+            "lockTimeZone"
+          ],
+          "message": "Key \"app.lockTimeZone\" in locale \"cs\" is never referenced in source code.",
+          "suggestion": "Remove \"app.lockTimeZone\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+          "confidence": "high",
+          "location": {
+            "filePath": "public/locales/cs/app.json",
+            "line": 634,
+            "column": 3
+          }
+        },
+        {
+          "type": "UNUSED_KEY",
+          "severity": "error",
+          "key": "app.lockTimeZoneAllDayHelp",
+          "locale": "cs",
+          "jsonPath": [
+            "app",
+            "lockTimeZoneAllDayHelp"
+          ],
+          "message": "Key \"app.lockTimeZoneAllDayHelp\" in locale \"cs\" is never referenced in source code.",
+          "suggestion": "Remove \"app.lockTimeZoneAllDayHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+          "confidence": "high",
+          "location": {
+            "filePath": "public/locales/cs/app.json",
+            "line": 635,
+            "column": 3
+          }
+        },
+        {
+          "type": "UNUSED_KEY",
+          "severity": "error",
+          "key": "app.lockTimeZoneDisabledHelp",
+          "locale": "cs",
+          "jsonPath": [
+            "app",
+            "lockTimeZoneDisabledHelp"
+          ],
+          "message": "Key \"app.lockTimeZoneDisabledHelp\" in locale \"cs\" is never referenced in source code.",
+          "suggestion": "Remove \"app.lockTimeZoneDisabledHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+          "confidence": "high",
+          "location": {
+            "filePath": "public/locales/cs/app.json",
+            "line": 636,
+            "column": 3
+          }
+        },
+        {
+          "type": "UNUSED_KEY",
+          "severity": "error",
+          "key": "app.lockTimeZoneHelp",
+          "locale": "cs",
+          "jsonPath": [
+            "app",
+            "lockTimeZoneHelp"
+          ],
+          "message": "Key \"app.lockTimeZoneHelp\" in locale \"cs\" is never referenced in source code.",
+          "suggestion": "Remove \"app.lockTimeZoneHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+          "confidence": "high",
+          "location": {
+            "filePath": "public/locales/cs/app.json",
+            "line": 637,
+            "column": 3
+          }
+        },
+        {
+          "type": "UNUSED_KEY",
+          "severity": "error",
+          "key": "app.pollDetailsSettingOff",
+          "locale": "cs",
+          "jsonPath": [
+            "app",
+            "pollDetailsSettingOff"
+          ],
+          "message": "Key \"app.pollDetailsSettingOff\" in locale \"cs\" is never referenced in source code.",
+          "suggestion": "Remove \"app.pollDetailsSettingOff\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+          "confidence": "high",
+          "location": {
+            "filePath": "public/locales/cs/app.json",
+            "line": 921,
+            "column": 3
+          }
+        },
+        {
+          "type": "UNUSED_KEY",
+          "severity": "error",
+          "key": "app.pollDetailsSettingOn",
+          "locale": "cs",
+          "jsonPath": [
+            "app",
+            "pollDetailsSettingOn"
+          ],
+          "message": "Key \"app.pollDetailsSettingOn\" in locale \"cs\" is never referenced in source code.",
+          "suggestion": "Remove \"app.pollDetailsSettingOn\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+          "confidence": "high",
+          "location": {
+            "filePath": "public/locales/cs/app.json",
+            "line": 922,
+            "column": 3
+          }
+        },
+        {
+          "type": "UNUSED_KEY",
+          "severity": "error",
+          "key": "app.lockTimeZone",
+          "locale": "da",
+          "jsonPath": [
+            "app",
+            "lockTimeZone"
+          ],
+          "message": "Key \"app.lockTimeZone\" in locale \"da\" is never referenced in source code.",
+          "suggestion": "Remove \"app.lockTimeZone\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+          "confidence": "high",
+          "location": {
+            "filePath": "public/locales/da/app.json",
+            "line": 634,
+            "column": 3
+          }
+        },
+        {
+          "type": "UNUSED_KEY",
+          "severity": "error",
+          "key": "app.lockTimeZoneAllDayHelp",
+          "locale": "da",
+          "jsonPath": [
+            "app",
+            "lockTimeZoneAllDayHelp"
+          ],
+          "message": "Key \"app.lockTimeZoneAllDayHelp\" in locale \"da\" is never referenced in source code.",
+          "suggestion": "Remove \"app.lockTimeZoneAllDayHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+          "confidence": "high",
+          "location": {
+            "filePath": "public/locales/da/app.json",
+            "line": 635,
+            "column": 3
+          }
+        },
+        {
+          "type": "UNUSED_KEY",
+          "severity": "error",
+          "key": "app.lockTimeZoneDisabledHelp",
+          "locale": "da",
+          "jsonPath": [
+            "app",
+            "lockTimeZoneDisabledHelp"
+          ],
+          "message": "Key \"app.lockTimeZoneDisabledHelp\" in locale \"da\" is never referenced in source code.",
+          "suggestion": "Remove \"app.lockTimeZoneDisabledHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+          "confidence": "high",
+          "location": {
+            "filePath": "public/locales/da/app.json",
+            "line": 636,
+            "column": 3
+          }
+        },
+        {
+          "type": "UNUSED_KEY",
+          "severity": "error",
+          "key": "app.lockTimeZoneHelp",
+          "locale": "da",
+          "jsonPath": [
+            "app",
+            "lockTimeZoneHelp"
+          ],
+          "message": "Key \"app.lockTimeZoneHelp\" in locale \"da\" is never referenced in source code.",
+          "suggestion": "Remove \"app.lockTimeZoneHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+          "confidence": "high",
+          "location": {
+            "filePath": "public/locales/da/app.json",
+            "line": 637,
+            "column": 3
+          }
+        }
+      ],
+      "MISSING_KEY": [
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "app.actionErrorConferencingMissingPermission",
+          "locale": "cs",
+          "jsonPath": [
+            "app",
+            "actionErrorConferencingMissingPermission"
+          ],
+          "message": "Key \"app.actionErrorConferencingMissingPermission\" is present in base locale \"en\" but missing in \"cs\".",
+          "suggestion": "Run \"i18n-ast-lint sync\" or add \"app.actionErrorConferencingMissingPermission\" to \"cs\".",
+          "confidence": "high",
+          "location": {
+            "filePath": "public/locales/en/app.json",
+            "line": 19,
+            "column": 3
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "app.automaticTimeZoneConversion",
+          "locale": "cs",
+          "jsonPath": [
+            "app",
+            "automaticTimeZoneConversion"
+          ],
+          "message": "Key \"app.automaticTimeZoneConversion\" is present in base locale \"en\" but missing in \"cs\".",
+          "suggestion": "Run \"i18n-ast-lint sync\" or add \"app.automaticTimeZoneConversion\" to \"cs\".",
+          "confidence": "high",
+          "location": {
+            "filePath": "public/locales/en/app.json",
+            "line": 99,
+            "column": 3
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "app.automaticTimeZoneConversionDescription",
+          "locale": "cs",
+          "jsonPath": [
+            "app",
+            "automaticTimeZoneConversionDescription"
+          ],
+          "message": "Key \"app.automaticTimeZoneConversionDescription\" is present in base locale \"en\" but missing in \"cs\".",
+          "suggestion": "Run \"i18n-ast-lint sync\" or add \"app.automaticTimeZoneConversionDescription\" to \"cs\".",
+          "confidence": "high",
+          "location": {
+            "filePath": "public/locales/en/app.json",
+            "line": 100,
+            "column": 3
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "app.conferencingMeetMissingPermission",
+          "locale": "cs",
+          "jsonPath": [
+            "app",
+            "conferencingMeetMissingPermission"
+          ],
+          "message": "Key \"app.conferencingMeetMissingPermission\" is present in base locale \"en\" but missing in \"cs\".",
+          "suggestion": "Run \"i18n-ast-lint sync\" or add \"app.conferencingMeetMissingPermission\" to \"cs\".",
+          "confidence": "high",
+          "location": {
+            "filePath": "public/locales/en/app.json",
+            "line": 219,
+            "column": 3
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "app.conferencingMeetMissingPermissionDescription",
+          "locale": "cs",
+          "jsonPath": [
+            "app",
+            "conferencingMeetMissingPermissionDescription"
+          ],
+          "message": "Key \"app.conferencingMeetMissingPermissionDescription\" is present in base locale \"en\" but missing in \"cs\".",
+          "suggestion": "Run \"i18n-ast-lint sync\" or add \"app.conferencingMeetMissingPermissionDescription\" to \"cs\".",
+          "confidence": "high",
+          "location": {
+            "filePath": "public/locales/en/app.json",
+            "line": 220,
+            "column": 3
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "app.inviteHelpPinnedTimeZoneDescription",
+          "locale": "cs",
+          "jsonPath": [
+            "app",
+            "inviteHelpPinnedTimeZoneDescription"
+          ],
+          "message": "Key \"app.inviteHelpPinnedTimeZoneDescription\" is present in base locale \"en\" but missing in \"cs\".",
+          "suggestion": "Run \"i18n-ast-lint sync\" or add \"app.inviteHelpPinnedTimeZoneDescription\" to \"cs\".",
+          "confidence": "high",
+          "location": {
+            "filePath": "public/locales/en/app.json",
+            "line": 550,
+            "column": 3
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "app.pollOptionsFormEntryTimeZone",
+          "locale": "cs",
+          "jsonPath": [
+            "app",
+            "pollOptionsFormEntryTimeZone"
+          ],
+          "message": "Key \"app.pollOptionsFormEntryTimeZone\" is present in base locale \"en\" but missing in \"cs\".",
+          "suggestion": "Run \"i18n-ast-lint sync\" or add \"app.pollOptionsFormEntryTimeZone\" to \"cs\".",
+          "confidence": "high",
+          "location": {
+            "filePath": "public/locales/en/app.json",
+            "line": 937,
+            "column": 3
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "app.pollOptionsFormFloating",
+          "locale": "cs",
+          "jsonPath": [
+            "app",
+            "pollOptionsFormFloating"
+          ],
+          "message": "Key \"app.pollOptionsFormFloating\" is present in base locale \"en\" but missing in \"cs\".",
+          "suggestion": "Run \"i18n-ast-lint sync\" or add \"app.pollOptionsFormFloating\" to \"cs\".",
+          "confidence": "high",
+          "location": {
+            "filePath": "public/locales/en/app.json",
+            "line": 938,
+            "column": 3
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "app.pollOptionsFormSetTimeZone",
+          "locale": "cs",
+          "jsonPath": [
+            "app",
+            "pollOptionsFormSetTimeZone"
+          ],
+          "message": "Key \"app.pollOptionsFormSetTimeZone\" is present in base locale \"en\" but missing in \"cs\".",
+          "suggestion": "Run \"i18n-ast-lint sync\" or add \"app.pollOptionsFormSetTimeZone\" to \"cs\".",
+          "confidence": "high",
+          "location": {
+            "filePath": "public/locales/en/app.json",
+            "line": 939,
+            "column": 3
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "app.pollOptionsFormSetTimeZoneDisabledHelp",
+          "locale": "cs",
+          "jsonPath": [
+            "app",
+            "pollOptionsFormSetTimeZoneDisabledHelp"
+          ],
+          "message": "Key \"app.pollOptionsFormSetTimeZoneDisabledHelp\" is present in base locale \"en\" but missing in \"cs\".",
+          "suggestion": "Run \"i18n-ast-lint sync\" or add \"app.pollOptionsFormSetTimeZoneDisabledHelp\" to \"cs\".",
+          "confidence": "high",
+          "location": {
+            "filePath": "public/locales/en/app.json",
+            "line": 940,
+            "column": 3
+          }
+        }
+      ]
+    },
+    "sampleDiagnostics": [
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZone",
+        "locale": "cs",
+        "jsonPath": [
+          "app",
+          "lockTimeZone"
+        ],
+        "message": "Key \"app.lockTimeZone\" in locale \"cs\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZone\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/cs/app.json",
+          "line": 634,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneAllDayHelp",
+        "locale": "cs",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneAllDayHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneAllDayHelp\" in locale \"cs\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneAllDayHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/cs/app.json",
+          "line": 635,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneDisabledHelp",
+        "locale": "cs",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneDisabledHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneDisabledHelp\" in locale \"cs\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneDisabledHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/cs/app.json",
+          "line": 636,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneHelp",
+        "locale": "cs",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneHelp\" in locale \"cs\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/cs/app.json",
+          "line": 637,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOff",
+        "locale": "cs",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOff"
+        ],
+        "message": "Key \"app.pollDetailsSettingOff\" in locale \"cs\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOff\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/cs/app.json",
+          "line": 921,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOn",
+        "locale": "cs",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOn"
+        ],
+        "message": "Key \"app.pollDetailsSettingOn\" in locale \"cs\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOn\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/cs/app.json",
+          "line": 922,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZone",
+        "locale": "da",
+        "jsonPath": [
+          "app",
+          "lockTimeZone"
+        ],
+        "message": "Key \"app.lockTimeZone\" in locale \"da\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZone\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/da/app.json",
+          "line": 634,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneAllDayHelp",
+        "locale": "da",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneAllDayHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneAllDayHelp\" in locale \"da\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneAllDayHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/da/app.json",
+          "line": 635,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneDisabledHelp",
+        "locale": "da",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneDisabledHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneDisabledHelp\" in locale \"da\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneDisabledHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/da/app.json",
+          "line": 636,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneHelp",
+        "locale": "da",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneHelp\" in locale \"da\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/da/app.json",
+          "line": 637,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOff",
+        "locale": "da",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOff"
+        ],
+        "message": "Key \"app.pollDetailsSettingOff\" in locale \"da\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOff\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/da/app.json",
+          "line": 921,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOn",
+        "locale": "da",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOn"
+        ],
+        "message": "Key \"app.pollDetailsSettingOn\" in locale \"da\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOn\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/da/app.json",
+          "line": 922,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZone",
+        "locale": "de",
+        "jsonPath": [
+          "app",
+          "lockTimeZone"
+        ],
+        "message": "Key \"app.lockTimeZone\" in locale \"de\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZone\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/de/app.json",
+          "line": 634,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneAllDayHelp",
+        "locale": "de",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneAllDayHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneAllDayHelp\" in locale \"de\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneAllDayHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/de/app.json",
+          "line": 635,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneDisabledHelp",
+        "locale": "de",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneDisabledHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneDisabledHelp\" in locale \"de\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneDisabledHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/de/app.json",
+          "line": 636,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneHelp",
+        "locale": "de",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneHelp\" in locale \"de\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/de/app.json",
+          "line": 637,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOff",
+        "locale": "de",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOff"
+        ],
+        "message": "Key \"app.pollDetailsSettingOff\" in locale \"de\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOff\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/de/app.json",
+          "line": 921,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOn",
+        "locale": "de",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOn"
+        ],
+        "message": "Key \"app.pollDetailsSettingOn\" in locale \"de\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOn\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/de/app.json",
+          "line": 922,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZone",
+        "locale": "el",
+        "jsonPath": [
+          "app",
+          "lockTimeZone"
+        ],
+        "message": "Key \"app.lockTimeZone\" in locale \"el\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZone\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/el/app.json",
+          "line": 634,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneAllDayHelp",
+        "locale": "el",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneAllDayHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneAllDayHelp\" in locale \"el\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneAllDayHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/el/app.json",
+          "line": 635,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneDisabledHelp",
+        "locale": "el",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneDisabledHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneDisabledHelp\" in locale \"el\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneDisabledHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/el/app.json",
+          "line": 636,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneHelp",
+        "locale": "el",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneHelp\" in locale \"el\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/el/app.json",
+          "line": 637,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOff",
+        "locale": "el",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOff"
+        ],
+        "message": "Key \"app.pollDetailsSettingOff\" in locale \"el\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOff\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/el/app.json",
+          "line": 921,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOn",
+        "locale": "el",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOn"
+        ],
+        "message": "Key \"app.pollDetailsSettingOn\" in locale \"el\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOn\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/el/app.json",
+          "line": 922,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZone",
+        "locale": "es",
+        "jsonPath": [
+          "app",
+          "lockTimeZone"
+        ],
+        "message": "Key \"app.lockTimeZone\" in locale \"es\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZone\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/es/app.json",
+          "line": 634,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneAllDayHelp",
+        "locale": "es",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneAllDayHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneAllDayHelp\" in locale \"es\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneAllDayHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/es/app.json",
+          "line": 635,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneDisabledHelp",
+        "locale": "es",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneDisabledHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneDisabledHelp\" in locale \"es\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneDisabledHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/es/app.json",
+          "line": 636,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneHelp",
+        "locale": "es",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneHelp\" in locale \"es\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/es/app.json",
+          "line": 637,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOff",
+        "locale": "es",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOff"
+        ],
+        "message": "Key \"app.pollDetailsSettingOff\" in locale \"es\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOff\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/es/app.json",
+          "line": 921,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOn",
+        "locale": "es",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOn"
+        ],
+        "message": "Key \"app.pollDetailsSettingOn\" in locale \"es\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOn\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/es/app.json",
+          "line": 922,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZone",
+        "locale": "fi",
+        "jsonPath": [
+          "app",
+          "lockTimeZone"
+        ],
+        "message": "Key \"app.lockTimeZone\" in locale \"fi\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZone\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/fi/app.json",
+          "line": 634,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneAllDayHelp",
+        "locale": "fi",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneAllDayHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneAllDayHelp\" in locale \"fi\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneAllDayHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/fi/app.json",
+          "line": 635,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneDisabledHelp",
+        "locale": "fi",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneDisabledHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneDisabledHelp\" in locale \"fi\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneDisabledHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/fi/app.json",
+          "line": 636,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneHelp",
+        "locale": "fi",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneHelp\" in locale \"fi\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/fi/app.json",
+          "line": 637,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOff",
+        "locale": "fi",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOff"
+        ],
+        "message": "Key \"app.pollDetailsSettingOff\" in locale \"fi\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOff\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/fi/app.json",
+          "line": 921,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOn",
+        "locale": "fi",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOn"
+        ],
+        "message": "Key \"app.pollDetailsSettingOn\" in locale \"fi\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOn\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/fi/app.json",
+          "line": 922,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZone",
+        "locale": "fr",
+        "jsonPath": [
+          "app",
+          "lockTimeZone"
+        ],
+        "message": "Key \"app.lockTimeZone\" in locale \"fr\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZone\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/fr/app.json",
+          "line": 634,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneAllDayHelp",
+        "locale": "fr",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneAllDayHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneAllDayHelp\" in locale \"fr\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneAllDayHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/fr/app.json",
+          "line": 635,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneDisabledHelp",
+        "locale": "fr",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneDisabledHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneDisabledHelp\" in locale \"fr\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneDisabledHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/fr/app.json",
+          "line": 636,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneHelp",
+        "locale": "fr",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneHelp\" in locale \"fr\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/fr/app.json",
+          "line": 637,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOff",
+        "locale": "fr",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOff"
+        ],
+        "message": "Key \"app.pollDetailsSettingOff\" in locale \"fr\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOff\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/fr/app.json",
+          "line": 921,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOn",
+        "locale": "fr",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOn"
+        ],
+        "message": "Key \"app.pollDetailsSettingOn\" in locale \"fr\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOn\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/fr/app.json",
+          "line": 922,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZone",
+        "locale": "hu",
+        "jsonPath": [
+          "app",
+          "lockTimeZone"
+        ],
+        "message": "Key \"app.lockTimeZone\" in locale \"hu\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZone\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/hu/app.json",
+          "line": 634,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneAllDayHelp",
+        "locale": "hu",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneAllDayHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneAllDayHelp\" in locale \"hu\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneAllDayHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/hu/app.json",
+          "line": 635,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneDisabledHelp",
+        "locale": "hu",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneDisabledHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneDisabledHelp\" in locale \"hu\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneDisabledHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/hu/app.json",
+          "line": 636,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneHelp",
+        "locale": "hu",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneHelp\" in locale \"hu\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/hu/app.json",
+          "line": 637,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOff",
+        "locale": "hu",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOff"
+        ],
+        "message": "Key \"app.pollDetailsSettingOff\" in locale \"hu\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOff\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/hu/app.json",
+          "line": 921,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOn",
+        "locale": "hu",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOn"
+        ],
+        "message": "Key \"app.pollDetailsSettingOn\" in locale \"hu\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOn\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/hu/app.json",
+          "line": 922,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZone",
+        "locale": "it",
+        "jsonPath": [
+          "app",
+          "lockTimeZone"
+        ],
+        "message": "Key \"app.lockTimeZone\" in locale \"it\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZone\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/it/app.json",
+          "line": 634,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneAllDayHelp",
+        "locale": "it",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneAllDayHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneAllDayHelp\" in locale \"it\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneAllDayHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/it/app.json",
+          "line": 635,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneDisabledHelp",
+        "locale": "it",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneDisabledHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneDisabledHelp\" in locale \"it\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneDisabledHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/it/app.json",
+          "line": 636,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneHelp",
+        "locale": "it",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneHelp\" in locale \"it\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/it/app.json",
+          "line": 637,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOff",
+        "locale": "it",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOff"
+        ],
+        "message": "Key \"app.pollDetailsSettingOff\" in locale \"it\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOff\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/it/app.json",
+          "line": 921,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOn",
+        "locale": "it",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOn"
+        ],
+        "message": "Key \"app.pollDetailsSettingOn\" in locale \"it\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOn\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/it/app.json",
+          "line": 922,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZone",
+        "locale": "nl",
+        "jsonPath": [
+          "app",
+          "lockTimeZone"
+        ],
+        "message": "Key \"app.lockTimeZone\" in locale \"nl\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZone\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/nl/app.json",
+          "line": 634,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneAllDayHelp",
+        "locale": "nl",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneAllDayHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneAllDayHelp\" in locale \"nl\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneAllDayHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/nl/app.json",
+          "line": 635,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneDisabledHelp",
+        "locale": "nl",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneDisabledHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneDisabledHelp\" in locale \"nl\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneDisabledHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/nl/app.json",
+          "line": 636,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneHelp",
+        "locale": "nl",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneHelp\" in locale \"nl\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/nl/app.json",
+          "line": 637,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOff",
+        "locale": "nl",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOff"
+        ],
+        "message": "Key \"app.pollDetailsSettingOff\" in locale \"nl\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOff\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/nl/app.json",
+          "line": 921,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOn",
+        "locale": "nl",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOn"
+        ],
+        "message": "Key \"app.pollDetailsSettingOn\" in locale \"nl\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOn\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/nl/app.json",
+          "line": 922,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZone",
+        "locale": "no",
+        "jsonPath": [
+          "app",
+          "lockTimeZone"
+        ],
+        "message": "Key \"app.lockTimeZone\" in locale \"no\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZone\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/no/app.json",
+          "line": 634,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneAllDayHelp",
+        "locale": "no",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneAllDayHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneAllDayHelp\" in locale \"no\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneAllDayHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/no/app.json",
+          "line": 635,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneDisabledHelp",
+        "locale": "no",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneDisabledHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneDisabledHelp\" in locale \"no\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneDisabledHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/no/app.json",
+          "line": 636,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneHelp",
+        "locale": "no",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneHelp\" in locale \"no\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/no/app.json",
+          "line": 637,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOff",
+        "locale": "no",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOff"
+        ],
+        "message": "Key \"app.pollDetailsSettingOff\" in locale \"no\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOff\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/no/app.json",
+          "line": 921,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOn",
+        "locale": "no",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOn"
+        ],
+        "message": "Key \"app.pollDetailsSettingOn\" in locale \"no\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOn\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/no/app.json",
+          "line": 922,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZone",
+        "locale": "pl",
+        "jsonPath": [
+          "app",
+          "lockTimeZone"
+        ],
+        "message": "Key \"app.lockTimeZone\" in locale \"pl\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZone\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/pl/app.json",
+          "line": 634,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneAllDayHelp",
+        "locale": "pl",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneAllDayHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneAllDayHelp\" in locale \"pl\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneAllDayHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/pl/app.json",
+          "line": 635,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneDisabledHelp",
+        "locale": "pl",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneDisabledHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneDisabledHelp\" in locale \"pl\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneDisabledHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/pl/app.json",
+          "line": 636,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneHelp",
+        "locale": "pl",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneHelp\" in locale \"pl\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/pl/app.json",
+          "line": 637,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOff",
+        "locale": "pl",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOff"
+        ],
+        "message": "Key \"app.pollDetailsSettingOff\" in locale \"pl\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOff\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/pl/app.json",
+          "line": 921,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOn",
+        "locale": "pl",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOn"
+        ],
+        "message": "Key \"app.pollDetailsSettingOn\" in locale \"pl\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOn\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/pl/app.json",
+          "line": 922,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZone",
+        "locale": "pt-BR",
+        "jsonPath": [
+          "app",
+          "lockTimeZone"
+        ],
+        "message": "Key \"app.lockTimeZone\" in locale \"pt-BR\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZone\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/pt-BR/app.json",
+          "line": 634,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneAllDayHelp",
+        "locale": "pt-BR",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneAllDayHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneAllDayHelp\" in locale \"pt-BR\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneAllDayHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/pt-BR/app.json",
+          "line": 635,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneDisabledHelp",
+        "locale": "pt-BR",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneDisabledHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneDisabledHelp\" in locale \"pt-BR\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneDisabledHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/pt-BR/app.json",
+          "line": 636,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneHelp",
+        "locale": "pt-BR",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneHelp\" in locale \"pt-BR\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/pt-BR/app.json",
+          "line": 637,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOff",
+        "locale": "pt-BR",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOff"
+        ],
+        "message": "Key \"app.pollDetailsSettingOff\" in locale \"pt-BR\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOff\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/pt-BR/app.json",
+          "line": 921,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOn",
+        "locale": "pt-BR",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOn"
+        ],
+        "message": "Key \"app.pollDetailsSettingOn\" in locale \"pt-BR\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOn\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/pt-BR/app.json",
+          "line": 922,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZone",
+        "locale": "pt-PT",
+        "jsonPath": [
+          "app",
+          "lockTimeZone"
+        ],
+        "message": "Key \"app.lockTimeZone\" in locale \"pt-PT\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZone\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/pt-PT/app.json",
+          "line": 634,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneAllDayHelp",
+        "locale": "pt-PT",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneAllDayHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneAllDayHelp\" in locale \"pt-PT\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneAllDayHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/pt-PT/app.json",
+          "line": 635,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneDisabledHelp",
+        "locale": "pt-PT",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneDisabledHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneDisabledHelp\" in locale \"pt-PT\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneDisabledHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/pt-PT/app.json",
+          "line": 636,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneHelp",
+        "locale": "pt-PT",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneHelp\" in locale \"pt-PT\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/pt-PT/app.json",
+          "line": 637,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOff",
+        "locale": "pt-PT",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOff"
+        ],
+        "message": "Key \"app.pollDetailsSettingOff\" in locale \"pt-PT\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOff\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/pt-PT/app.json",
+          "line": 921,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOn",
+        "locale": "pt-PT",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOn"
+        ],
+        "message": "Key \"app.pollDetailsSettingOn\" in locale \"pt-PT\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOn\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/pt-PT/app.json",
+          "line": 922,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZone",
+        "locale": "ru",
+        "jsonPath": [
+          "app",
+          "lockTimeZone"
+        ],
+        "message": "Key \"app.lockTimeZone\" in locale \"ru\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZone\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/ru/app.json",
+          "line": 634,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneAllDayHelp",
+        "locale": "ru",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneAllDayHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneAllDayHelp\" in locale \"ru\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneAllDayHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/ru/app.json",
+          "line": 635,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneDisabledHelp",
+        "locale": "ru",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneDisabledHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneDisabledHelp\" in locale \"ru\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneDisabledHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/ru/app.json",
+          "line": 636,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneHelp",
+        "locale": "ru",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneHelp\" in locale \"ru\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/ru/app.json",
+          "line": 637,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOff",
+        "locale": "ru",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOff"
+        ],
+        "message": "Key \"app.pollDetailsSettingOff\" in locale \"ru\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOff\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/ru/app.json",
+          "line": 921,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOn",
+        "locale": "ru",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOn"
+        ],
+        "message": "Key \"app.pollDetailsSettingOn\" in locale \"ru\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOn\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/ru/app.json",
+          "line": 922,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZone",
+        "locale": "sv",
+        "jsonPath": [
+          "app",
+          "lockTimeZone"
+        ],
+        "message": "Key \"app.lockTimeZone\" in locale \"sv\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZone\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/sv/app.json",
+          "line": 634,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneAllDayHelp",
+        "locale": "sv",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneAllDayHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneAllDayHelp\" in locale \"sv\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneAllDayHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/sv/app.json",
+          "line": 635,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneDisabledHelp",
+        "locale": "sv",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneDisabledHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneDisabledHelp\" in locale \"sv\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneDisabledHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/sv/app.json",
+          "line": 636,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneHelp",
+        "locale": "sv",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneHelp\" in locale \"sv\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/sv/app.json",
+          "line": 637,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOff",
+        "locale": "sv",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOff"
+        ],
+        "message": "Key \"app.pollDetailsSettingOff\" in locale \"sv\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOff\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/sv/app.json",
+          "line": 921,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.pollDetailsSettingOn",
+        "locale": "sv",
+        "jsonPath": [
+          "app",
+          "pollDetailsSettingOn"
+        ],
+        "message": "Key \"app.pollDetailsSettingOn\" in locale \"sv\" is never referenced in source code.",
+        "suggestion": "Remove \"app.pollDetailsSettingOn\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/sv/app.json",
+          "line": 922,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZone",
+        "locale": "zh",
+        "jsonPath": [
+          "app",
+          "lockTimeZone"
+        ],
+        "message": "Key \"app.lockTimeZone\" in locale \"zh\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZone\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/zh/app.json",
+          "line": 634,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneAllDayHelp",
+        "locale": "zh",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneAllDayHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneAllDayHelp\" in locale \"zh\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneAllDayHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/zh/app.json",
+          "line": 635,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneDisabledHelp",
+        "locale": "zh",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneDisabledHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneDisabledHelp\" in locale \"zh\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneDisabledHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/zh/app.json",
+          "line": 636,
+          "column": 3
+        }
+      },
+      {
+        "type": "UNUSED_KEY",
+        "severity": "error",
+        "key": "app.lockTimeZoneHelp",
+        "locale": "zh",
+        "jsonPath": [
+          "app",
+          "lockTimeZoneHelp"
+        ],
+        "message": "Key \"app.lockTimeZoneHelp\" in locale \"zh\" is never referenced in source code.",
+        "suggestion": "Remove \"app.lockTimeZoneHelp\" with \"i18n-ast-lint fix --dry-run\" or add it to ignoreKeys if referenced dynamically.",
+        "confidence": "high",
+        "location": {
+          "filePath": "public/locales/zh/app.json",
+          "line": 637,
+          "column": 3
+        }
+      }
+    ],
+    "truncatedDiagnostics": true
+  }
+}

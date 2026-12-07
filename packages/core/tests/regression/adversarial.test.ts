@@ -339,4 +339,37 @@ describe("Adversarial Regression Suite (TRD Section 6 + Real-World Edge Cases)",
       report.diagnostics.filter((d) => d.type === "UNUSED_KEY").map((d) => d.key)
     ).toEqual(["other.dead"]);
   });
+
+  it("10. Adversarial JS/TS Edge Cases: optional chaining, computed access, dynamic imports, re-exports, multiple/conflicting namespaces", () => {
+    const code = `
+      import { useTranslation } from "react-i18next";
+      export { useTranslation } from "react-i18next";
+
+      const MAP = { a: "map.alpha", b: "map.beta" } as const;
+
+      export async function EdgeCases(props: { i18n?: any }) {
+        const mod = await import("./lazy");
+        const { t: tA } = useTranslation("nsA");
+        const { t: tB } = useTranslation("nsB");
+        return (
+          <div>
+            {props.i18n?.t("direct.opt")}
+            {tA("one")}
+            {tB("two")}
+            {tA("nsB:cross")}
+            {t(MAP["a"])}
+            {String(mod)}
+          </div>
+        );
+      }
+    `;
+
+    const extracted = scanSource(code, "src/EdgeCases.tsx");
+    expect(extracted.map((k) => k.key)).toEqual([
+      "nsA.one",
+      "nsB.two",
+      "nsB.cross",
+      "map.alpha",
+    ]);
+  });
 });

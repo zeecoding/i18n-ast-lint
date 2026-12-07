@@ -1,0 +1,29 @@
+{
+  "target": "next-intl-app-router",
+  "exitCode": 0,
+  "wallMs": 566.51,
+  "stderr": "",
+  "report": {
+    "summary": {
+      "totalFilesScanned": 20,
+      "totalKeysFound": 20,
+      "unusedCount": 0,
+      "missingCount": 0,
+      "mismatchCount": 0,
+      "dynamicCount": 0,
+      "unresolvedCount": 0,
+      "emptyValueCount": 0,
+      "duplicateKeyCount": 0,
+      "callsiteMismatchCount": 0,
+      "keyCollisionCount": 0,
+      "parseErrorCount": 0,
+      "invalidIcuSyntaxCount": 0,
+      "durationMs": 54
+    },
+    "diagnosticCountsByType": {},
+    "totalDiagnostics": 0,
+    "samplesByType": {},
+    "sampleDiagnostics": [],
+    "truncatedDiagnostics": false
+  }
+}

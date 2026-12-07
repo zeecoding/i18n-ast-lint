@@ -264,4 +264,114 @@ describe("CLI End-to-End Suite (Issues #35 & #43, Namespaced Pruning, Exit Codes
     const enAfterForced = await readFile(join(repoDir, "locales", "en.json"), "utf8");
     expect(enAfterForced).toBe("{}");
   }, 20_000);
+
+  it("preserves namespaced DUPLICATE_KEY exact filePath/line/column, supports --dry-run, --backup, --max-deletions, partial-scan block, and unknown command exit 2", async () => {
+    const repoDir = await createTempFixture("safety-and-ns-dup");
+    await mkdir(join(repoDir, "src"), { recursive: true });
+    await mkdir(join(repoDir, "public", "locales", "en"), { recursive: true });
+
+    await writeFile(
+      join(repoDir, "src", "App.tsx"),
+      `
+      import { useTranslation } from "react-i18next";
+      export function App() {
+        const { t } = useTranslation("auth");
+        return <div>{t("login")}</div>;
+      }
+      `
+    );
+
+    const authJson = [
+      "{",
+      '  "login": "Sign in",',
+      '  "login": "Duplicate sign in",',
+      '  "dead_a": "Dead A",',
+      '  "dead_b": "Dead B"',
+      "}",
+      "",
+    ].join("\n");
+    await writeFile(join(repoDir, "public", "locales", "en", "auth.json"), authJson);
+
+    // 1. Namespaced DUPLICATE_KEY reports exact file and line 3
+    const checkRes = await execCli(["check", "--json"], repoDir);
+    expect(checkRes.exitCode).toBe(1);
+    const report = JSON.parse(checkRes.stdout) as LintReport;
+    const dup = report.diagnostics.find((d) => d.type === "DUPLICATE_KEY");
+    expect(dup).toMatchObject({
+      type: "DUPLICATE_KEY",
+      key: "auth.login",
+      locale: "en",
+      location: {
+        filePath: "public/locales/en/auth.json",
+        line: 3,
+        column: 3,
+      },
+    });
+
+    // 2. fix --dry-run previews without modifying disk
+    const dryRes = await execCli(["fix", "--dry-run", "--json"], repoDir);
+    expect(dryRes.exitCode).toBe(0);
+    const dryJson = JSON.parse(dryRes.stdout) as {
+      dryRun: boolean;
+      totalRemovedKeys: number;
+      modifiedFiles: Array<{ filePath: string; removedKeys: string[] }>;
+    };
+    expect(dryJson.dryRun).toBe(true);
+    expect(dryJson.totalRemovedKeys).toBe(2);
+    expect(dryJson.modifiedFiles[0]?.removedKeys).toEqual(["dead_a", "dead_b"]);
+    expect(await readFile(join(repoDir, "public", "locales", "en", "auth.json"), "utf8")).toBe(authJson);
+
+    // 3. fix --max-deletions 1 blocks when 2 deletions are planned
+    const maxDelBlocked = await execCli(["fix", "--max-deletions", "1"], repoDir);
+    expect(maxDelBlocked.exitCode).toBe(1);
+    expect(maxDelBlocked.stderr).toContain("maxDeletions");
+
+    // 4. Malformed TSX blocks fix unless --force
+    await writeFile(join(repoDir, "src", "Broken.tsx"), `export function B() { return <div><span></div>; }`);
+    const brokenFix = await execCli(["fix"], repoDir);
+    expect(brokenFix.exitCode).toBe(1);
+    expect(brokenFix.stderr).toContain("parse error");
+    await rm(join(repoDir, "src", "Broken.tsx"));
+
+    // 5. fix --backup writes .bak file and prunes cleanly
+    const backupFix = await execCli(["fix", "--backup"], repoDir);
+    expect(backupFix.exitCode).toBe(0);
+    const bakContent = await readFile(join(repoDir, "public", "locales", "en", "auth.json.bak"), "utf8");
+    expect(bakContent).toBe(authJson);
+
+    // 6. Unknown subcommand exits 2
+    const unknownCmd = await execCli(["chekc"], repoDir);
+    expect(unknownCmd.exitCode).toBe(2);
+  }, 20_000);
+
+  it("blocks fix on 0 source files unless --force, and supports monorepo multi-path --src", async () => {
+    const repoDir = await createTempFixture("monorepo-and-empty-src");
+    await mkdir(join(repoDir, "packages", "web", "src"), { recursive: true });
+    await mkdir(join(repoDir, "packages", "shared", "src"), { recursive: true });
+    await mkdir(join(repoDir, "empty-src"), { recursive: true });
+    await mkdir(join(repoDir, "locales"), { recursive: true });
+
+    await writeFile(
+      join(repoDir, "packages", "web", "src", "Page.tsx"),
+      `export const Page = () => t("web.title");\n`
+    );
+    await writeFile(
+      join(repoDir, "packages", "shared", "src", "Btn.tsx"),
+      `export const Btn = () => t("shared.save");\n`
+    );
+    await writeFile(
+      join(repoDir, "locales", "en.json"),
+      JSON.stringify({ web: { title: "Web" }, shared: { save: "Save" } }, null, 2)
+    );
+
+    const monoCheck = await execCli(
+      ["check", "--src", "packages/web/src,packages/shared/src", "--ci"],
+      repoDir
+    );
+    expect(monoCheck.exitCode).toBe(0);
+
+    const emptyFix = await execCli(["fix", "--src", "empty-src"], repoDir);
+    expect(emptyFix.exitCode).toBe(1);
+    expect(emptyFix.stderr).toContain("No source files");
+  }, 20_000);
 });

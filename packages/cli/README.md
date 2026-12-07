@@ -8,19 +8,17 @@
 
 [**Try the Live Interactive AST Workbench →**](https://i18n-ast-lint-zeta.vercel.app/)
 
-`i18n-ast-lint` parses your `.ts`, `.tsx`, `.js`, and `.jsx` files with the official TypeScript Compiler AST (`ts.createSourceFile`) and edits locale JSON files surgically with `jsonc-parser`. It catches unused translation keys, missing locale entries, and `{variable}` / `{{variable}}` interpolation mismatches across locales—and refuses to delete keys when a dynamic `t(expr)` call cannot be statically proven safe.
+`i18n-ast-lint` parses `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, and `.cjs` files with the official TypeScript Compiler AST (`ts.createSourceFile` or optional `ts.createProgram` with `--type-aware`) and edits JSON locale files surgically with `jsonc-parser`. It catches unused translation keys, missing locale entries, key collisions, duplicate JSON properties, empty values, invalid ICU syntax, and `{variable}` / `{{variable}}` / `<tag>` interpolation mismatches—and blocks automatic pruning whenever static analysis is incomplete or unsafe.
 
 ---
 
 ## Installation & Quickstart
 
-Run directly with `npx` (zero configuration required), or install as a dev dependency:
-
 ```bash
 # Run directly without installing
 npx i18n-ast-lint check
 
-# Or install in your project
+# Or install as a dev dependency
 npm install -D i18n-ast-lint
 pnpm add -D i18n-ast-lint
 yarn add -D i18n-ast-lint
@@ -29,216 +27,104 @@ bun add -D i18n-ast-lint
 
 ---
 
-## All CLI Commands
+## Supported Framework Matrix
+
+| Framework / Ecosystem | Status | Locale Format | Notes |
+| :--- | :--- | :--- | :--- |
+| **`react-i18next` / `i18next` / `next-i18next`** | **Fully supported** | Flat & namespaced JSON | Hooks (`useTranslation`, `getFixedT`), `<Trans>`, plurals, `context`, `returnObjects`, `keyPrefix`, `$t(...)` nesting |
+| **`next-intl`** | **Fully supported** | Nested JSON (`messages/*.json`) | `useTranslations`, `getTranslations`, `createTranslator`, `t.rich`, `t.markup`, `t.raw`, `t.has` |
+| **`react-intl` (`FormatJS`)** | **Fully supported** | Flat & nested JSON | `useIntl`, `createIntl`, `formatMessage`, `<FormattedMessage>`, `defineMessages`, `defineMessage` |
+| **Custom wrapper hooks & functions** | **Partially supported** | JSON | Supported via `customHooks` / `customFunctions` config; wrappers with non-standard signature shapes require manual review |
+| **Cross-file TypeScript union expansion (`--type-aware`)** | **Partially supported** | JSON | Uses `ts.createProgram`; supports `paths` aliases, generics, solution-style `references`; bounded by `maxUnionExpansion` |
+| **LinguiJS (`.po` catalogs & macros)** | **Not supported** | `.po` / compiled TS | Uses Gettext `.po` catalogs and Babel/SWC macros rather than JSON + hook/call key lookups |
+| **Vue I18n (`.vue` SFC) / Svelte / YAML / `.arb`** | **Not supported** | `.vue`, `.yaml`, `.arb` | Only JS/TS/JSX/TSX source files and JSON locale files are supported |
+
+---
+
+## Supported Translation API Matrix
+
+| Pattern | Status | Example |
+| :--- | :--- | :--- |
+| `useTranslation(ns, { keyPrefix })` (`{ t }`, `{ t: alias }`, `[t]`) | **Fully supported** | `const { t: tAuth } = useTranslation("auth", { keyPrefix: "form" })` |
+| Imported aliases & namespace imports | **Fully supported** | `import { useTranslation as useT } from "react-i18next"` |
+| `i18n.t`, `i18next.t`, `props.t`, `this.props.t`, `i18n.getFixedT` | **Fully supported** | `i18n.getFixedT("en", "auth", "form")` |
+| `<Trans i18nKey="..." ns="..." t={t} />` | **Fully supported** | Multi-line JSX attributes & dynamic expressions |
+| `useTranslations`, `getTranslations`, `createTranslator` (`next-intl`) | **Fully supported** | `await getTranslations({ locale: "en", namespace: "Hero" })` |
+| `t.rich`, `t.markup`, `t.raw`, `t.has` (`next-intl`) | **Fully supported** | `t.rich("intro", { b: ... })` |
+| `useIntl`, `createIntl`, `formatMessage`, `defineMessages`, `<FormattedMessage>` | **Fully supported** | `intl.formatMessage({ id: "welcome" }, { name })` |
+| Lexical constants, `as const` objects, ternaries, `||`/`??`, `+`, fallback arrays | **Fully supported** | `t(isAdmin ? "role.admin" : "role.user")` |
+| Same-file TS unions, enums, `(typeof X)[number]`, `keyof typeof` | **Fully supported** | ``t(`status.${order.status}`)`` |
+| Cross-file unions, `paths` aliases, generics, `references` (`--type-aware`) | **Partially supported** | Requires valid `tsconfig.json` and `--type-aware` |
+| Unscoped runtime key functions (`t(computeKey())`) | **Experimental / Guarded** | Emits `UNRESOLVED_KEY` and blocks `fix` unless `--force` |
+
+---
+
+## CLI Commands & Options
 
 ```bash
-# 1. Default check — auto-detects source (src, app, pages, components) and locales (locales, public/locales, messages, src/i18n)
+# 1. Default check (auto-detects src and locales directories)
 npx i18n-ast-lint check
 
-# 2. CI gate mode — strips ANSI colors and exits with code 1 on any error or warning
+# 2. CI gate mode (no ANSI colors; exits 1 on errors or warnings)
 npx i18n-ast-lint check --ci
 
-# 3. JSON output mode — prints structured JSON report to stdout for custom tooling
+# 3. Machine-readable outputs (JSON, GitHub PR annotations, SARIF 2.1.0)
 npx i18n-ast-lint check --json
-
-# 4. Custom paths & base locale override
-npx i18n-ast-lint check --locales public/locales --src src,app --base en
-
-# 5. Custom configuration file path (.json, .mjs, or .js)
-npx i18n-ast-lint check --config ./i18n-ast-lint.config.json
-
-# 6. Format-preserving sync — scaffold missing keys from base locale across target locales
-npx i18n-ast-lint sync --dry-run
-npx i18n-ast-lint sync --placeholder "[TODO] {{value}}"
-
-# 7. Type-aware union expansion — resolve cross-file TS unions, enums & path aliases
-npx i18n-ast-lint check --type-aware
-
-# 8. CI-native annotation & SARIF 2.1.0 output
 npx i18n-ast-lint check --format github
 npx i18n-ast-lint check --format sarif
 
-# 9. Dry-run fix — preview exact unused keys and files that would be pruned without modifying disk
+# 4. Custom paths, base locale, and config file
+npx i18n-ast-lint check --locales public/locales --src apps/web/src,packages/ui/src --base en
+npx i18n-ast-lint check --config ./i18n-ast-lint.config.json
+
+# 5. Cross-file TypeScript TypeChecker mode
+npx i18n-ast-lint check --type-aware --tsconfig ./tsconfig.json
+
+# 6. Format-preserving sync (scaffold missing target keys)
+npx i18n-ast-lint sync --dry-run
+npx i18n-ast-lint sync --placeholder "[TODO] {{value}}"
+npx i18n-ast-lint sync --copy-base
+
+# 7. Safe format-preserving pruning
 npx i18n-ast-lint fix --dry-run
-
-# 10. Format-preserving fix — surgically remove unused keys and empty parent objects from locale JSON files
-npx i18n-ast-lint fix
-
-# 11. Force fix — prune unused keys even when unscoped dynamic t(variable) calls exist
+npx i18n-ast-lint fix --backup
+npx i18n-ast-lint fix --max-deletions 50
 npx i18n-ast-lint fix --force
-
-# 12. JSON summary of pruned files
-npx i18n-ast-lint fix --json
-
-# 13. Display help and version
-npx i18n-ast-lint --help
-npx i18n-ast-lint --version
 ```
-
----
-
-## Why TypeScript AST vs. Regex Linters?
-
-Most teams either rely on regular-expression scanners that break on modern React and Next.js patterns, or stitch together separate tools for key extraction, cross-locale interpolation checking, and JSON cleanup.
-
-| Capability | `i18n-ast-lint` (TypeScript AST) | Regex-Based Linters |
-| :--- | :--- | :--- |
-| **Multi-Framework Engine** | `react-i18next`, `next-intl`, and `react-intl` (`FormatJS`) in one tool | Regex pattern matching |
-| **Scoped Hooks & `keyPrefix`** | Resolves `useTranslation('auth', { keyPrefix: 'form' })` and aliased `{ t: tAuth }` | Cannot track lexical scope across functions |
-| **`next-intl` Client & Server** | Resolves `useTranslations('Ns')`, `getTranslations({ namespace })`, `t.rich()`, `t.markup()`, `t.raw()` | Requires manual regex workarounds |
-| **`react-intl` Descriptors** | Extracts `<FormattedMessage id>`, `intl.formatMessage({ id })`, and `defineMessages({...})` | Partial regex support |
-| **JSX `<Trans>` Components** | Extracts multi-line `<Trans i18nKey="..." ns="...">` and JSX expressions | Line-based regex misses multi-line JSX attributes |
-| **Constants, Ternaries & Arrays** | Resolves `const k = 'a'; t(k)`, `t(cond ? 'a' : 'b')`, and `t(['a', 'b'])` | Flags active keys as unused |
-| **Dynamic Prefix & Union Expansion** | ``t(`status.${order.status}`)`` expands TS unions/enums (`--type-aware` for cross-file) and falls back to `status.*` prefix protection on wide `string`s | Deletes live dynamic keys |
-| **Locale Quality & Sync** | Catches duplicate JSON keys, empty values, and call-site `{var}` typos; `sync` scaffolds missing keys while preserving formatting | Not supported |
-| **Plurals & Context Suffixes** | Links `_zero`, `_one`, `_other` and `t('friend', { context: 'male' })` (`friend_male`) | Flags plural and context variants as unused |
-| **Comments & URLs (`https://...`)** | Compiler tokenizer ignores `//` and `/* */`; URLs in strings never corrupt scanning | Comment-stripping regex corrupts strings containing `https://` |
-| **Unresolved Call Safety Guard** | Emits `UNRESOLVED_KEY` on opaque `t(fn())` calls and blocks `fix` unless `--force` is passed | Silently deletes keys |
-| **Format-Preserving `fix`** | `jsonc-parser` edits preserve 2/4/tab indentation, sibling order, and literal-dot keys | `JSON.stringify` rewrites entire file formatting |
-| **Cross-Locale Interpolation Check** | Validates both `{{var}}` (i18next) and `{var}` / `{count, plural, ...}` (ICU) | Not supported |
-
----
-
-## Supported Frameworks & Patterns
-
-### 1. `react-i18next` / `i18next`
-```tsx
-import { useTranslation, Trans } from "react-i18next";
-
-const NAV_KEYS = {
-  SETTINGS: "nav.settings",
-} as const;
-
-export function AccountForm({ isAdmin, errCode, count }: { isAdmin: boolean; errCode: string; count: number }) {
-  // Resolves namespace + keyPrefix -> "auth.form.*"
-  const { t } = useTranslation("auth", { keyPrefix: "form" });
-  const { t: tCommon } = useTranslation(["common", "fallback"]);
-
-  return (
-    <div>
-      {/* Resolves to "auth.form.email" */}
-      <label>{t("email")}</label>
-
-      {/* Resolves to "common.save" */}
-      <button>{tCommon("save")}</button>
-
-      {/* Explicit colon override -> "common.cancel" */}
-      <button>{t("common:cancel")}</button>
-
-      {/* Lexical constant & object property resolution -> "nav.settings" */}
-      <a href="/settings">{i18n.t(NAV_KEYS.SETTINGS)}</a>
-
-      {/* Ternary branches -> extracts both "role.admin" and "role.user" */}
-      <span>{i18n.t(isAdmin ? "role.admin" : "role.user")}</span>
-
-      {/* Fallback key array -> extracts both "err.specific" and "err.generic" */}
-      <span>{i18n.t(["err.specific", "err.generic"])}</span>
-
-      {/* Plural and context linking -> protects "cart.items_one", "cart.items_other", and "friend_male" */}
-      <span>{i18n.t("cart.items", { count })}</span>
-      <span>{i18n.t("friend", { context: "male" })}</span>
-
-      {/* Multi-line JSX -> resolves to "legal.terms" */}
-      <Trans i18nKey={"terms"} ns="legal">
-        Read our <a href="https://example.com/terms">Terms</a>
-      </Trans>
-
-      {/* Dynamic template prefix -> protects all "auth.form.errors.*" keys */}
-      <p>{t(`errors.${errCode}`)}</p>
-    </div>
-  );
-}
-```
-
-### 2. `next-intl` (Client & Server Components)
-```tsx
-import { useTranslations } from "next-intl";
-import { getTranslations } from "next-intl/server";
-
-export async function HeroSection() {
-  const t = await getTranslations({ locale: "en", namespace: "Marketing.Hero" });
-  const tClient = useTranslations("Marketing.CTA");
-
-  return (
-    <section>
-      {/* Resolves to "Marketing.Hero.headline" */}
-      <h1>{t("headline")}</h1>
-
-      {/* Member methods t.rich, t.markup, t.raw, t.has are all tracked */}
-      <div>{t.rich("subheadline", { b: (chunks) => <b>{chunks}</b> })}</div>
-      <button>{tClient.raw("primary_button")}</button>
-    </section>
-  );
-}
-```
-
-### 3. `react-intl` (`FormatJS`)
-```tsx
-import { FormattedMessage, defineMessages, useIntl } from "react-intl";
-
-const messages = defineMessages({
-  pageTitle: {
-    id: "profile.page_title",
-    defaultMessage: "Developer Profile",
-  },
-});
-
-export function ProfileCard({ fullName }: { fullName: string }) {
-  const intl = useIntl();
-  const label = intl.formatMessage({ id: "profile.aria_label" }, { fullName });
-
-  return (
-    <article aria-label={label}>
-      <FormattedMessage id="profile.greeting" values={{ fullName }} />
-    </article>
-  );
-}
-```
-
----
-
-## Safe Pruning (`fix`) & Unresolved Dynamic Calls
-
-If your codebase passes an opaque runtime expression to `t(getDynamicKey())` where no namespace is bound, static analysis cannot know which root key might be used at runtime:
-
-1. **When scoped to a hook namespace** (e.g., `const { t } = useTranslation('auth'); t(dynamicVar)`): `i18n-ast-lint` automatically protects the entire `auth.*` namespace from being pruned and logs an `UNRESOLVED_KEY` warning.
-2. **When unscoped at root** (e.g., `i18n.t(dynamicVar)`): `i18n-ast-lint fix` aborts with exit code `1` and lists the exact `file:line:col` of the unresolved call so it never deletes live translations behind your back. You can either narrow the call to a template prefix (``t(`section.${dynamicVar}`)``) or pass `--force` to prune anyway.
-
----
-
-## CLI Options & Exit Codes
 
 ### Options
 
 | Flag | Description |
 | :--- | :--- |
-| `--ci` | Disables ANSI colors and exits `1` on any `error` or `warning` diagnostic (including `UNRESOLVED_KEY`). |
-| `--format <type>` | Output format for `check`: `terminal` (default), `json`, `github` (PR annotations), or `sarif` (SARIF 2.1.0). |
+| `--ci` | Disables ANSI colors and exits `1` on any `error` or `warning` diagnostic. |
+| `--format <type>` | Output format for `check`: `terminal` (default), `json`, `github`, or `sarif` (SARIF 2.1.0). |
 | `--json` | Alias for `--format json` (also supported on `fix` and `sync`). |
-| `--type-aware` | Enables full TypeScript `TypeChecker` (`ts.createProgram`) to resolve cross-file unions, `paths` aliases, generics, and imported `as const` maps. |
+| `--type-aware` | Enables full TypeScript `TypeChecker` (`ts.createProgram`) for cross-file unions, `paths` aliases, generics, and `references`. |
 | `--tsconfig <path>` | Explicit `tsconfig.json` path used with `--type-aware`. |
-| `--dry-run` | Preview changes for `fix` or `sync` without modifying disk. |
-| `--force` | Used with `fix` to proceed with pruning even if unscoped `UNRESOLVED_KEY` warnings exist. |
-| `--placeholder <tpl>` | Used with `sync` to insert custom placeholder text (supports `{{value}}` base string token). |
+| `--dry-run` | Preview changes for `fix` or `sync` without writing to disk. |
+| `--backup` | Used with `fix` to write `<file>.bak` backups before modifying locale JSON files. |
+| `--max-deletions <n>` | Used with `fix` to abort if planned deletions exceed `n` keys. |
+| `--force` | Used with `fix` to override `UNRESOLVED_KEY`, parse-error, zero-source, or threshold safety blocks. |
+| `--placeholder <tpl>` | Used with `sync` to insert custom placeholder text (supports `{{value}}`). |
 | `--copy-base` | Used with `sync` to copy the base locale string verbatim into missing target keys. |
 | `--config <path>` | Explicit path to `i18n-ast-lint.config.json`, `.mjs`, or `.js`. |
-| `--locales <dir>` | Override auto-detected locales directory (`locales`, `public/locales`, `messages`, `src/locales`, `src/i18n`). |
-| `--src <dirs>` | Comma-separated source directories to scan (`src`, `app`, `pages`, `components`). |
-| `--base <locale>` | Base locale code to compare target locales against (default: `"en"`). |
+| `--locales <dir>` | Override auto-detected locales directory. |
+| `--src <dirs>` | Comma-separated source directories to scan. |
+| `--base <locale>` | Base locale code (default: auto-inferred or `"en"`). |
 
 ### Exit Codes
 
 | Code | Meaning |
 | :--- | :--- |
-| `0` | Clean — zero error diagnostics (or `fix` completed cleanly). |
-| `1` | Lint failure — unused keys, missing keys, interpolation mismatches, or `fix` blocked by unresolved dynamic calls. |
-| `2` | Fatal error — malformed JSON syntax in a locale file, missing directory, or invalid config file. |
+| `0` | Clean — zero error diagnostics (or `fix`/`sync` completed cleanly). |
+| `1` | Lint failure — error diagnostics found (`--ci` also fails on warnings), or `fix` aborted by a safety guard. |
+| `2` | Fatal error — invalid JSON in a locale file, missing directory, invalid/missing config, unknown CLI subcommand, or missing explicit `--tsconfig`. |
 
 ---
 
-## Configuration (Optional)
+## Configuration Reference
 
-`i18n-ast-lint` works out of the box for both flat (`locales/en.json`, `messages/en.json`) and namespaced (`public/locales/en/auth.json`, `src/i18n/en/ns1.json`) directory structures. To customize rules, create `i18n-ast-lint.config.json` (or `i18n-ast-lint.config.mjs`):
+Create `i18n-ast-lint.config.json` or `i18n-ast-lint.config.mjs`:
 
 ```json
 {
@@ -249,60 +135,93 @@ If your codebase passes an opaque runtime expression to `t(getDynamicKey())` whe
   "keySeparator": ".",
   "typeAware": false,
   "maxUnionExpansion": 64,
+  "maxDeletions": 100,
+  "maxDeletionRatio": 0.8,
   "customHooks": ["useAppTranslation"],
   "customFunctions": ["translate"],
-  "ignoreKeys": [
-    "legacy.keep_*",
-    "meta.version"
-  ],
+  "ignoreKeys": ["legacy.keep_*", "meta.version"],
   "failOn": {
     "unused": true,
     "missing": true,
     "interpolationMismatch": true,
     "duplicateKey": true,
+    "keyCollision": true,
+    "parseError": true,
     "emptyValue": false,
-    "callsiteInterpolation": false
+    "callsiteInterpolation": false,
+    "invalidIcuSyntax": false
   }
 }
 ```
 
 ---
 
-## GitHub Actions CI Gate
+## Diagnostics Reference
 
-```yaml
-name: i18n Integrity Check
-
-on:
-  pull_request:
-  push:
-    branches: [main]
-
-jobs:
-  i18n-ast-lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npx i18n-ast-lint check --ci
-```
+| Code | Default Severity | Meaning |
+| :--- | :--- | :--- |
+| `MISSING_KEY` | `error` | Key referenced in source is missing in `baseLocale`, or key in `baseLocale` is missing in a target locale. |
+| `UNUSED_KEY` | `error` | Key in a locale file has no static reference, dynamic prefix match, plural link, or `ignoreKeys` match. |
+| `INTERPOLATION_MISMATCH` | `error` | Target locale placeholders (`{{var}}`, `{var}`, or `<tag>`) differ from `baseLocale`. |
+| `DUPLICATE_KEY` | `error` | Duplicate sibling property in a locale JSON file silently overwrites an earlier entry. |
+| `KEY_COLLISION` | `error` | Distinct JSON paths (e.g. `{"auth.login": ...}` and `{"auth": {"login": ...}}`) map to the same flattened key. |
+| `PARSE_ERROR` | `error` | TypeScript/JavaScript parser encountered syntax errors in a source file (blocks unsafe `fix`). |
+| `CALLSITE_INTERPOLATION_MISMATCH` | `warning` | Static `t(...)` or `formatMessage(...)` call omits placeholder(s) expected by `baseLocale`. |
+| `EMPTY_VALUE` | `warning` | Locale key value is empty (`""`) or whitespace-only. |
+| `INVALID_ICU_SYNTAX` | `warning` | Unbalanced braces, empty `{}`, unclosed quote escape, or `plural`/`select`/`selectordinal` missing `other` clause. |
+| `UNRESOLVED_KEY` | `warning` | Dynamic `t(expr)` could not be statically resolved (protects scoped namespace or blocks unscoped `fix`). |
+| `DYNAMIC_KEY_DETECTED` | `info` | Dynamic template or concatenated key prefix detected and protected from pruning. |
 
 ---
 
-## Performance & Footprint Notes
+## Safety Architecture & Known Limitations
 
-- **500-File Benchmark (`pnpm bench --run`):** Scans 500 synthetic `.tsx` files and diffs 1,500 keys across 2 locales in **178.04 ms mean** (`5.62 ops/sec` on Node 22).
-- **Dependency Footprint:** `i18n-ast-lint` depends on `typescript` (`ts.createSourceFile`), `jsonc-parser`, `cac`, and `tinyglobby`. In standard TypeScript repositories, `typescript` is already present in `node_modules` and deduplicated by `npm`/`pnpm`/`yarn`; in a cold `npx` cache, `typescript` adds ~21 MB.
+### Safety Guarantees (`fix`)
+Automatic pruning (`i18n-ast-lint fix`) refuses to delete any keys unless `--force` is passed if:
+1. **Any source file has syntax parse errors (`PARSE_ERROR`)** or **0 source files are discovered** (protects against partial scans).
+2. **Any unscoped `UNRESOLVED_KEY` call exists** (including empty-head templates like ``t(`${prefix}.title`)`` or unresolved ternary/logical/array branches).
+3. **Planned deletions exceed `maxDeletions` or `maxDeletionRatio`** (defaults to blocking if `> 80%` of keys would be deleted in locales with `>= 10` total entries).
+4. **Flattened-key collisions exist when deleting by string name** — `pruneUnusedKeys` skips ambiguous string deletions and CLI `runFix` prunes using exact `jsonPath` tuples.
+
+### Known Limitations
+- **Unannotated wrapper hooks**: Custom wrapper hooks not configured in `customHooks` or `customFunctions` are not recognized unless they return a bound `t` from `useTranslation`/`useTranslations`.
+- **Global default interpolation variables**: Apps that inject global variables (e.g. `appName`) inside a custom wrapper will report `CALLSITE_INTERPOLATION_MISMATCH` when `failOn.callsiteInterpolation` is enabled.
+- **Single quotes around i18next `{{var}}`**: In mixed ICU/i18next mode, single quotes immediately adjacent to `{` (e.g. `'{{appName}}'`) can be treated as ICU single-quote escapes, causing false `INTERPOLATION_MISMATCH` if another locale omits the quotes.
+- **JSON-only locales**: `.po`, `.yaml`, `.ts` translation objects, and `.vue` / `.svelte` SFC templates are not supported.
+- **Scale of `pruneUnusedKeys`**: `jsonc-parser`'s `modify()` re-parses per deletion, so pruning 500+ keys in a single ~700 KB JSON file takes ~10.7s while `check` on 5,000 files takes ~733ms.
+
+---
+
+## Measured Performance & Real-World Benchmarks
+
+### Synthetic Scale Benchmarks (Node v22.23.2, built `@locale-lint/core`)
+
+| Source Files | Keys | Scan (ms) | Diff (ms) | Combined `check` (ms) | Heap Used (MB) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 300 | 48.2 | 7.5 | 55.7 | 36.0 |
+| 500 | 1,500 | 108.5 | 28.7 | 137.2 | 50.4 |
+| 1,000 | 3,000 | 130.3 | 47.9 | 178.2 | 75.4 |
+| 5,000 | 15,000 | 441.4 | 292.0 | 733.4 | 229.9 |
+
+With `--type-aware` (`ts.createProgram`): **2,585 ms** (100 files) and **3,191 ms** (500 files).
+
+### Real-World Open-Source Fixtures (`check --json`, local build vs published `0.1.2`)
+
+| Repository | Library | Files | Keys | Baseline `0.1.2` | Improved Local |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| `lukevella/rallly` (`apps/web`) | `react-i18next` + `i18next-icu` | 844 | 2,088 | 5,531 ms | 3,365 ms |
+| `danny-avila/LibreChat` (`client`) | `react-i18next` + `useLocalize` | 1,563 | 4,781 | 11,347 ms | 7,906 ms |
+| `calcom/cal.com` (monorepo) | `next-i18next` + `useLocale` | 2,129 | 2,991 | 11,801 ms | 8,843 ms |
+| `i18next/react-i18next` (TS examples) | `react-i18next` | 4–7 | 4–7 | 970–1,242 ms | 952–1,099 ms |
+| `amannn/next-intl` (`example-app-router`) | `next-intl` | 20 | 20 | 1,120 ms | 1,164 ms |
+| `amannn/next-intl` (`playground`) | `next-intl` | 54 | 56 | 1,397 ms | 1,391 ms |
+| `twentyhq/twenty` | `@lingui/react` (`.po`) | — | — | Incompatible (`.po` catalogs) | Incompatible (`.po` catalogs) |
+
+See [reports/real-world-benchmarks.md](./reports/real-world-benchmarks.md) for commit SHAs, manual verification samples, and accuracy notes.
 
 ---
 
 ## Programmatic TypeScript SDK
-
-`i18n-ast-lint` ships dual ESM (`.mjs`) and CommonJS (`.cjs`) builds with self-contained TypeScript declarations (verified via `publint` and `@arethetypeswrong/cli`):
 
 ```ts
 import { scanSource, analyzeProject, pruneUnusedKeys } from "i18n-ast-lint";
@@ -314,14 +233,24 @@ const report = analyzeProject(extracted, {
 });
 
 if (report.summary.unusedCount > 0 && !report.summary.unresolvedCount) {
-  const unusedEn = report.diagnostics
+  const unusedPaths = report.diagnostics
     .filter((d) => d.type === "UNUSED_KEY" && d.locale === "en")
-    .map((d) => d.key);
-  const prunedEnJson = pruneUnusedKeys(enRawJson, unusedEn);
+    .map((d) => d.jsonPath ?? d.key);
+  const prunedEnJson = pruneUnusedKeys(enRawJson, unusedPaths);
 }
 ```
 
 ---
+
+## Contributing
+
+```bash
+corepack pnpm install
+corepack pnpm build
+corepack pnpm typecheck
+corepack pnpm test
+corepack pnpm audit:pkg
+```
 
 ## License
 

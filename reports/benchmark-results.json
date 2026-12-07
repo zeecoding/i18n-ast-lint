@@ -1,0 +1,411 @@
+{
+  "generatedAt": "2026-12-07T12:05:15.184Z",
+  "nodeVersion": "v22.23.2",
+  "results": [
+    {
+      "id": "rallly",
+      "name": "Rallly (apps/web)",
+      "repoUrl": "https://github.com/lukevella/rallly",
+      "commitSha": "a694196fc4a0fc142dfafa93237ee8762f9f6aa2",
+      "library": "react-i18next + i18next-icu",
+      "monorepo": true,
+      "sourceDirBytes": 3705401,
+      "localeFilesCount": 19,
+      "scanConfig": {
+        "src": "src",
+        "locales": "public/locales",
+        "base": "en",
+        "extraArgs": []
+      },
+      "baseline": {
+        "version": "0.1.2 (npm)",
+        "exitCode": 1,
+        "wallMs": 4662.74,
+        "summary": {
+          "totalFilesScanned": 844,
+          "totalKeysFound": 2088,
+          "unusedCount": 108,
+          "missingCount": 198,
+          "mismatchCount": 0,
+          "dynamicCount": 0,
+          "unresolvedCount": 0,
+          "emptyValueCount": 0,
+          "duplicateKeyCount": 0,
+          "callsiteMismatchCount": 0,
+          "durationMs": 3020
+        }
+      },
+      "local": {
+        "version": "0.1.2 (local)",
+        "exitCode": 1,
+        "wallMs": 3616.1,
+        "summary": {
+          "totalFilesScanned": 844,
+          "totalKeysFound": 2088,
+          "unusedCount": 108,
+          "missingCount": 198,
+          "mismatchCount": 0,
+          "dynamicCount": 0,
+          "unresolvedCount": 0,
+          "emptyValueCount": 0,
+          "duplicateKeyCount": 0,
+          "callsiteMismatchCount": 0,
+          "keyCollisionCount": 0,
+          "parseErrorCount": 0,
+          "invalidIcuSyntaxCount": 0,
+          "durationMs": 2159
+        }
+      }
+    },
+    {
+      "id": "librechat",
+      "name": "LibreChat (client)",
+      "repoUrl": "https://github.com/danny-avila/LibreChat",
+      "commitSha": "7b580c48848bfefd26d5777eb8cd1ca87f8ac9d9",
+      "library": "react-i18next + custom useLocalize hook",
+      "monorepo": true,
+      "sourceDirBytes": 22502207,
+      "localeFilesCount": 44,
+      "scanConfig": {
+        "src": "src",
+        "locales": "src/locales",
+        "base": "en",
+        "extraArgs": [
+          "--config",
+          "C:\\Users\\SURFACE\\AppData\\Local\\Temp\\i18n-bench-configs\\librechat.config.json"
+        ]
+      },
+      "baseline": {
+        "version": "0.1.2 (npm)",
+        "exitCode": 1,
+        "wallMs": 12276.11,
+        "summary": {
+          "totalFilesScanned": 1563,
+          "totalKeysFound": 4756,
+          "unusedCount": 0,
+          "missingCount": 157235,
+          "mismatchCount": 68,
+          "dynamicCount": 0,
+          "unresolvedCount": 326,
+          "emptyValueCount": 1,
+          "duplicateKeyCount": 0,
+          "callsiteMismatchCount": 0,
+          "durationMs": 9129
+        }
+      },
+      "local": {
+        "version": "0.1.2 (local)",
+        "exitCode": 1,
+        "wallMs": 8364.02,
+        "summary": {
+          "totalFilesScanned": 1563,
+          "totalKeysFound": 4781,
+          "unusedCount": 0,
+          "missingCount": 157235,
+          "mismatchCount": 68,
+          "dynamicCount": 0,
+          "unresolvedCount": 344,
+          "emptyValueCount": 1,
+          "duplicateKeyCount": 0,
+          "callsiteMismatchCount": 0,
+          "keyCollisionCount": 0,
+          "parseErrorCount": 0,
+          "invalidIcuSyntaxCount": 2,
+          "durationMs": 4599
+        }
+      }
+    },
+    {
+      "id": "calcom",
+      "name": "Cal.com (apps/web + packages)",
+      "repoUrl": "https://github.com/calcom/cal.com",
+      "commitSha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+      "library": "next-i18next + custom useLocale hook",
+      "monorepo": true,
+      "sourceDirBytes": 18736125,
+      "localeFilesCount": 44,
+      "scanConfig": {
+        "src": "apps/web,packages/features,packages/lib,packages/ui",
+        "locales": "packages/i18n/locales",
+        "base": "en",
+        "extraArgs": [
+          "--config",
+          "C:\\Users\\SURFACE\\AppData\\Local\\Temp\\i18n-bench-configs\\calcom.config.json"
+        ]
+      },
+      "baseline": {
+        "version": "0.1.2 (npm)",
+        "exitCode": 1,
+        "wallMs": 15775.59,
+        "summary": {
+          "totalFilesScanned": 2125,
+          "totalKeysFound": 2969,
+          "unusedCount": 0,
+          "missingCount": 37006,
+          "mismatchCount": 190,
+          "dynamicCount": 39,
+          "unresolvedCount": 122,
+          "emptyValueCount": 1,
+          "duplicateKeyCount": 0,
+          "callsiteMismatchCount": 4,
+          "durationMs": 12078
+        }
+      },
+      "local": {
+        "version": "0.1.2 (local)",
+        "exitCode": 1,
+        "wallMs": 7350.37,
+        "summary": {
+          "totalFilesScanned": 2129,
+          "totalKeysFound": 2991,
+          "unusedCount": 0,
+          "missingCount": 37006,
+          "mismatchCount": 193,
+          "dynamicCount": 15,
+          "unresolvedCount": 171,
+          "emptyValueCount": 1,
+          "duplicateKeyCount": 0,
+          "callsiteMismatchCount": 4,
+          "keyCollisionCount": 0,
+          "parseErrorCount": 0,
+          "invalidIcuSyntaxCount": 23,
+          "durationMs": 5183
+        }
+      }
+    },
+    {
+      "id": "react-i18next-simple",
+      "name": "react-i18next (example/react-typescript/simple)",
+      "repoUrl": "https://github.com/i18next/react-i18next",
+      "commitSha": "46d42fc381ce6737a77a1f0a9d25d1ab2fff7c7b",
+      "library": "react-i18next",
+      "monorepo": false,
+      "sourceDirBytes": 2532,
+      "localeFilesCount": 1,
+      "scanConfig": {
+        "src": "src",
+        "locales": "src/i18n",
+        "base": "en",
+        "extraArgs": []
+      },
+      "baseline": {
+        "version": "0.1.2 (npm)",
+        "exitCode": 0,
+        "wallMs": 536.25,
+        "summary": {
+          "totalFilesScanned": 4,
+          "totalKeysFound": 4,
+          "unusedCount": 0,
+          "missingCount": 0,
+          "mismatchCount": 0,
+          "dynamicCount": 0,
+          "unresolvedCount": 0,
+          "emptyValueCount": 0,
+          "duplicateKeyCount": 0,
+          "callsiteMismatchCount": 0,
+          "durationMs": 37
+        }
+      },
+      "local": {
+        "version": "0.1.2 (local)",
+        "exitCode": 0,
+        "wallMs": 579.19,
+        "summary": {
+          "totalFilesScanned": 4,
+          "totalKeysFound": 4,
+          "unusedCount": 0,
+          "missingCount": 0,
+          "mismatchCount": 0,
+          "dynamicCount": 0,
+          "unresolvedCount": 0,
+          "emptyValueCount": 0,
+          "duplicateKeyCount": 0,
+          "callsiteMismatchCount": 0,
+          "keyCollisionCount": 0,
+          "parseErrorCount": 0,
+          "invalidIcuSyntaxCount": 0,
+          "durationMs": 35
+        }
+      }
+    },
+    {
+      "id": "react-i18next-multi-ns",
+      "name": "react-i18next (example/react-typescript/simple-multi-namespaces)",
+      "repoUrl": "https://github.com/i18next/react-i18next",
+      "commitSha": "46d42fc381ce6737a77a1f0a9d25d1ab2fff7c7b",
+      "library": "react-i18next (multi-namespace)",
+      "monorepo": false,
+      "sourceDirBytes": 3100,
+      "localeFilesCount": 2,
+      "scanConfig": {
+        "src": "src",
+        "locales": "src/i18n",
+        "base": "en",
+        "extraArgs": []
+      },
+      "baseline": {
+        "version": "0.1.2 (npm)",
+        "exitCode": 0,
+        "wallMs": 516.99,
+        "summary": {
+          "totalFilesScanned": 7,
+          "totalKeysFound": 7,
+          "unusedCount": 0,
+          "missingCount": 0,
+          "mismatchCount": 0,
+          "dynamicCount": 0,
+          "unresolvedCount": 0,
+          "emptyValueCount": 0,
+          "duplicateKeyCount": 0,
+          "callsiteMismatchCount": 0,
+          "durationMs": 39
+        }
+      },
+      "local": {
+        "version": "0.1.2 (local)",
+        "exitCode": 0,
+        "wallMs": 594.76,
+        "summary": {
+          "totalFilesScanned": 7,
+          "totalKeysFound": 7,
+          "unusedCount": 0,
+          "missingCount": 0,
+          "mismatchCount": 0,
+          "dynamicCount": 0,
+          "unresolvedCount": 0,
+          "emptyValueCount": 0,
+          "duplicateKeyCount": 0,
+          "callsiteMismatchCount": 0,
+          "keyCollisionCount": 0,
+          "parseErrorCount": 0,
+          "invalidIcuSyntaxCount": 0,
+          "durationMs": 42
+        }
+      }
+    },
+    {
+      "id": "next-intl-app-router",
+      "name": "next-intl (examples/example-app-router)",
+      "repoUrl": "https://github.com/amannn/next-intl",
+      "commitSha": "06b969cbf1005e7d3242740f1784ccc5841e2cc6",
+      "library": "next-intl",
+      "monorepo": true,
+      "sourceDirBytes": 12289,
+      "localeFilesCount": 2,
+      "scanConfig": {
+        "src": "src",
+        "locales": "messages",
+        "base": "en",
+        "extraArgs": []
+      },
+      "baseline": {
+        "version": "0.1.2 (npm)",
+        "exitCode": 0,
+        "wallMs": 615.16,
+        "summary": {
+          "totalFilesScanned": 20,
+          "totalKeysFound": 20,
+          "unusedCount": 0,
+          "missingCount": 0,
+          "mismatchCount": 0,
+          "dynamicCount": 0,
+          "unresolvedCount": 0,
+          "emptyValueCount": 0,
+          "duplicateKeyCount": 0,
+          "callsiteMismatchCount": 0,
+          "durationMs": 83
+        }
+      },
+      "local": {
+        "version": "0.1.2 (local)",
+        "exitCode": 0,
+        "wallMs": 566.51,
+        "summary": {
+          "totalFilesScanned": 20,
+          "totalKeysFound": 20,
+          "unusedCount": 0,
+          "missingCount": 0,
+          "mismatchCount": 0,
+          "dynamicCount": 0,
+          "unresolvedCount": 0,
+          "emptyValueCount": 0,
+          "duplicateKeyCount": 0,
+          "callsiteMismatchCount": 0,
+          "keyCollisionCount": 0,
+          "parseErrorCount": 0,
+          "invalidIcuSyntaxCount": 0,
+          "durationMs": 54
+        }
+      }
+    },
+    {
+      "id": "next-intl-playground",
+      "name": "next-intl (examples/example-app-router-playground)",
+      "repoUrl": "https://github.com/amannn/next-intl",
+      "commitSha": "06b969cbf1005e7d3242740f1784ccc5841e2cc6",
+      "library": "next-intl",
+      "monorepo": true,
+      "sourceDirBytes": 37766,
+      "localeFilesCount": 5,
+      "scanConfig": {
+        "src": "src",
+        "locales": "messages",
+        "base": "en",
+        "extraArgs": []
+      },
+      "baseline": {
+        "version": "0.1.2 (npm)",
+        "exitCode": 1,
+        "wallMs": 629.73,
+        "summary": {
+          "totalFilesScanned": 54,
+          "totalKeysFound": 56,
+          "unusedCount": 0,
+          "missingCount": 3,
+          "mismatchCount": 0,
+          "dynamicCount": 0,
+          "unresolvedCount": 0,
+          "emptyValueCount": 0,
+          "duplicateKeyCount": 0,
+          "callsiteMismatchCount": 4,
+          "durationMs": 152
+        }
+      },
+      "local": {
+        "version": "0.1.2 (local)",
+        "exitCode": 1,
+        "wallMs": 625.56,
+        "summary": {
+          "totalFilesScanned": 54,
+          "totalKeysFound": 56,
+          "unusedCount": 0,
+          "missingCount": 2,
+          "mismatchCount": 0,
+          "dynamicCount": 0,
+          "unresolvedCount": 0,
+          "emptyValueCount": 0,
+          "duplicateKeyCount": 0,
+          "callsiteMismatchCount": 6,
+          "keyCollisionCount": 0,
+          "parseErrorCount": 0,
+          "invalidIcuSyntaxCount": 0,
+          "durationMs": 102
+        }
+      }
+    },
+    {
+      "id": "twenty",
+      "name": "Twenty (packages/twenty-front)",
+      "repoUrl": "https://github.com/twentyhq/twenty",
+      "commitSha": "f39913cbaa0fc607d7009e6797be682e3e4f70dd",
+      "library": "@lingui/core + @lingui/react (v5.9.5, .po catalogs)",
+      "monorepo": true,
+      "status": "incompatible",
+      "incompatibilityReason": "Uses LinguiJS macros (t`...`, <Trans>, msg) and Gettext .po catalogs (35 .po files in packages/twenty-front/src/locales) compiled via lingui.config.ts rather than JSON locale files and hook/call key lookups.",
+      "localeFilesCount": 35,
+      "sourceFilesCount": 13383,
+      "baseline": null,
+      "local": null
+    }
+  ]
+}

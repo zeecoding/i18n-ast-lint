@@ -1,0 +1,86 @@
+{
+  "timestamp": "2026-12-07T11:53:11.733Z",
+  "node": "v22.23.2",
+  "results": [
+    {
+      "fileCount": 100,
+      "totalKeysFound": 300,
+      "scanMs": 48.23,
+      "flattenTwoLocalesMs": 5.43,
+      "analyzeMs": 7.47,
+      "scanPlusAnalyzeMs": 55.7,
+      "fixSampleMs": 24.34,
+      "prunedCount": 10,
+      "prunedBytes": 12812,
+      "heapUsedMB": 36.02,
+      "heapDeltaMB": 2.22,
+      "rssMB": 92.22,
+      "diagnosticsCount": 0
+    },
+    {
+      "fileCount": 500,
+      "totalKeysFound": 1500,
+      "scanMs": 108.5,
+      "flattenTwoLocalesMs": 7.46,
+      "analyzeMs": 28.66,
+      "scanPlusAnalyzeMs": 137.16,
+      "fixSampleMs": 84.32,
+      "prunedCount": 50,
+      "prunedBytes": 65823,
+      "heapUsedMB": 50.39,
+      "heapDeltaMB": 12.86,
+      "rssMB": 115.64,
+      "diagnosticsCount": 0
+    },
+    {
+      "fileCount": 1000,
+      "totalKeysFound": 3000,
+      "scanMs": 130.27,
+      "flattenTwoLocalesMs": 16.63,
+      "analyzeMs": 47.92,
+      "scanPlusAnalyzeMs": 178.19,
+      "fixSampleMs": 339.08,
+      "prunedCount": 100,
+      "prunedBytes": 132042,
+      "heapUsedMB": 75.42,
+      "heapDeltaMB": 22.18,
+      "rssMB": 138.34,
+      "diagnosticsCount": 0
+    },
+    {
+      "fileCount": 5000,
+      "totalKeysFound": 15000,
+      "scanMs": 441.39,
+      "flattenTwoLocalesMs": 99.45,
+      "analyzeMs": 292.03,
+      "scanPlusAnalyzeMs": 733.42,
+      "fixSampleMs": 10690.97,
+      "prunedCount": 500,
+      "prunedBytes": 685373,
+      "heapUsedMB": 229.87,
+      "heapDeltaMB": 153.95,
+      "rssMB": 397.41,
+      "diagnosticsCount": 0
+    }
+  ],
+  "typeAwareResults": [
+    {
+      "fileCount": 100,
+      "totalKeysFound": 200,
+      "typeAwareWallMs": 2585.44,
+      "diagnosticsCount": 0,
+      "heapUsedMB": 122.27,
+      "heapDeltaMB": 88.75,
+      "rssMB": 202.16
+    },
+    {
+      "fileCount": 500,
+      "totalKeysFound": 1000,
+      "typeAwareWallMs": 3191.12,
+      "diagnosticsCount": 0,
+      "heapUsedMB": 139.58,
+      "heapDeltaMB": 15.16,
+      "rssMB": 240.39
+    }
+  ]
+}

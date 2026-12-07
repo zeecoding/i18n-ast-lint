@@ -6,14 +6,15 @@ import {
   hasPluralVariantsInLocale,
   matchesIgnorePatterns,
   pruneUnusedKeys,
-  scanSource,
-  scanSourceFile,
+  scanSourceDetailed,
+  scanSourceFileDetailed,
   stripPluralSuffix,
   syncMissingKeys,
   type ExtractedKey,
   type LintConfig,
   type LintReport,
   type ScanOptions,
+  type SourceParseError,
   type SyncMissingEntry,
 } from "@locale-lint/core";
 import {
@@ -25,8 +26,10 @@ import {
 import {
   discoverWorkspaceFiles,
   resolveUnusedKeysForLocaleFile,
+  resolveUnusedTargetsForLocaleFile,
   type DiscoveredLocaleFile,
   type DiscoveredWorkspace,
+  type LocalUnusedTarget,
 } from "./fs-walker.js";
 import {
   formatGithubReport,
@@ -45,12 +48,14 @@ export {
   resolveConfig,
   discoverWorkspaceFiles,
   resolveUnusedKeysForLocaleFile,
+  resolveUnusedTargetsForLocaleFile,
   formatGithubReport,
   formatJsonReport,
   formatSarifReport,
   formatTerminalReport,
   type CliFlagOverrides,
   type DiscoveredLocaleFile,
+  type LocalUnusedTarget,
   type ReportFormat,
   type ReporterOptions,
 };
@@ -66,6 +71,7 @@ export interface RunFixFileChange {
   locale: string;
   namespace?: string;
   removedKeys: string[];
+  backupPath?: string;
   before: string;
   after: string;
 }
@@ -76,6 +82,9 @@ export interface RunFixResult {
   modifiedFiles: RunFixFileChange[];
   totalRemovedKeys: number;
   blockedByUnresolved: boolean;
+  blockedByParseErrors?: boolean;
+  blockedByThreshold?: boolean;
+  blockedReason?: string;
 }
 
 export interface RunSyncFileChange {
@@ -99,7 +108,7 @@ function scanWorkspaceSources(
   cwd: string,
   config: LintConfig,
   workspace: DiscoveredWorkspace
-): ExtractedKey[] {
+): { extractedKeys: ExtractedKey[]; parseErrors: SourceParseError[] } {
   const baseScanOptions: ScanOptions = {
     namespaceSeparator: config.namespaceSeparator,
     keySeparator: config.keySeparator,
@@ -119,23 +128,27 @@ function scanWorkspaceSources(
     : undefined;
 
   const extractedKeys: ExtractedKey[] = [];
+  const parseErrors: SourceParseError[] = [];
+
   for (const sf of workspace.sourceFiles) {
     if (programCtx) {
       const programSf = programCtx.getSourceFile(sf.absolutePath);
       if (programSf) {
-        extractedKeys.push(
-          ...scanSourceFile(programSf, sf.filePath, {
-            ...baseScanOptions,
-            typeResolver: programCtx.resolver,
-          })
-        );
+        const res = scanSourceFileDetailed(programSf, sf.filePath, {
+          ...baseScanOptions,
+          typeResolver: programCtx.resolver,
+        });
+        extractedKeys.push(...res.keys);
+        parseErrors.push(...res.parseErrors);
         continue;
       }
     }
-    extractedKeys.push(...scanSource(sf.content, sf.filePath, baseScanOptions));
+    const res = scanSourceDetailed(sf.content, sf.filePath, baseScanOptions);
+    extractedKeys.push(...res.keys);
+    parseErrors.push(...res.parseErrors);
   }
 
-  return extractedKeys;
+  return { extractedKeys, parseErrors };
 }
 
 /**
@@ -150,13 +163,19 @@ export async function runCheck(
   const startTime = Date.now();
   const config = await resolveConfig(cwd, overrides);
   const workspace = await discoverWorkspaceFiles(cwd, config);
-  const extractedKeys = scanWorkspaceSources(cwd, config, workspace);
+  const { extractedKeys, parseErrors } = scanWorkspaceSources(
+    cwd,
+    config,
+    workspace
+  );
 
   const durationMs = Math.max(1, Date.now() - startTime);
   const report = analyzeProject(extractedKeys, workspace.localeMap, config, {
     totalFilesScanned: workspace.sourceFiles.length,
     durationMs,
     localeFilePaths: workspace.localeFilePaths,
+    localeFileUnits: workspace.localeFileUnits,
+    parseErrors,
   });
 
   const hasErrors = report.diagnostics.some((d) => d.severity === "error");
@@ -173,84 +192,191 @@ export async function runCheck(
 
 /**
  * Runs dead-key pruning across all locale files in `cwd`.
- * - Strips each file's namespace prefix before calling `pruneUnusedKeys()` on namespaced locale files.
- * - Safety Guard: If any unscoped `UNRESOLVED_KEY` expression exists (e.g. `t(dynamicUnknownVar)` with no namespace bound),
- *   refuses to prune unless `overrides.force` is true so active keys are never accidentally deleted.
+ * - Safety Guards (overridable only with explicit `force: true`):
+ *   1. Refuses to prune if any source file has syntax parse errors or if 0 source files were scanned.
+ *   2. Refuses to prune if any unscoped `UNRESOLVED_KEY` expression exists.
+ *   3. Refuses to prune if planned deletions exceed `maxDeletions` or `maxDeletionRatio` (default 0.8 when >= 10 keys).
  */
 export async function runFix(
   cwd: string,
-  overrides?: CliFlagOverrides & { dryRun?: boolean; force?: boolean }
+  overrides?: CliFlagOverrides & {
+    dryRun?: boolean;
+    force?: boolean;
+    backup?: boolean;
+    maxDeletions?: number;
+  }
 ): Promise<RunFixResult> {
   const startTime = Date.now();
   const config = await resolveConfig(cwd, overrides);
   const workspace = await discoverWorkspaceFiles(cwd, config);
-  const extractedKeys = scanWorkspaceSources(cwd, config, workspace);
+  const { extractedKeys, parseErrors } = scanWorkspaceSources(
+    cwd,
+    config,
+    workspace
+  );
 
   const durationMs = Math.max(1, Date.now() - startTime);
   const report = analyzeProject(extractedKeys, workspace.localeMap, config, {
     totalFilesScanned: workspace.sourceFiles.length,
     durationMs,
     localeFilePaths: workspace.localeFilePaths,
+    localeFileUnits: workspace.localeFileUnits,
+    parseErrors,
   });
 
-  const hasUnscopedUnresolved = extractedKeys.some(
-    (k) => k.isUnresolved && !k.isDynamicPrefix
-  );
+  if (!overrides?.force) {
+    if (workspace.sourceFiles.length === 0) {
+      return {
+        config,
+        report,
+        modifiedFiles: [],
+        totalRemovedKeys: 0,
+        blockedByUnresolved: false,
+        blockedByParseErrors: true,
+        blockedReason:
+          "No source files were discovered in configured srcDir; refusing to prune all locale keys without --force.",
+      };
+    }
 
-  if (hasUnscopedUnresolved && !overrides?.force) {
-    return {
-      config,
-      report,
-      modifiedFiles: [],
-      totalRemovedKeys: 0,
-      blockedByUnresolved: true,
-    };
+    if (parseErrors.length > 0) {
+      return {
+        config,
+        report,
+        modifiedFiles: [],
+        totalRemovedKeys: 0,
+        blockedByUnresolved: false,
+        blockedByParseErrors: true,
+        blockedReason: `Found ${parseErrors.length} source syntax parse error(s); partial AST scan could cause unsafe deletions. Fix syntax errors or pass --force.`,
+      };
+    }
+
+    const hasUnscopedUnresolved = extractedKeys.some(
+      (k) => k.isUnresolved && !k.isDynamicPrefix
+    );
+    if (hasUnscopedUnresolved) {
+      return {
+        config,
+        report,
+        modifiedFiles: [],
+        totalRemovedKeys: 0,
+        blockedByUnresolved: true,
+        blockedReason:
+          "Unresolved dynamic translation call(s) could not be statically analyzed.",
+      };
+    }
   }
 
   // Group UNUSED_KEY diagnostics by locale
-  const unusedByLocale = new Map<string, string[]>();
+  const unusedByLocale = new Map<
+    string,
+    Array<{ key: string; jsonPath?: Array<string | number>; filePath?: string }>
+  >();
   for (const diag of report.diagnostics) {
     if (diag.type === "UNUSED_KEY" && diag.locale) {
       const list = unusedByLocale.get(diag.locale) ?? [];
-      list.push(diag.key);
+      list.push({
+        key: diag.key,
+        jsonPath: diag.jsonPath,
+        filePath: diag.location?.filePath,
+      });
       unusedByLocale.set(diag.locale, list);
+    }
+  }
+
+  // Compute planned edits upfront so threshold checks execute before any disk writes
+  const plannedEdits: Array<{
+    localeFile: DiscoveredLocaleFile;
+    targets: LocalUnusedTarget[];
+    after: string;
+  }> = [];
+  let totalPlannedDeletes = 0;
+  let totalLocaleEntries = 0;
+
+  for (const lf of workspace.localeFiles) {
+    totalLocaleEntries +=
+      lf.flattened?.allEntries?.length ??
+      Object.keys(lf.flattened?.entries ?? {}).length;
+
+    const localeUnused = unusedByLocale.get(lf.locale);
+    if (!localeUnused || localeUnused.length === 0) continue;
+
+    const targets = resolveUnusedTargetsForLocaleFile(
+      localeUnused,
+      lf,
+      config.keySeparator
+    );
+    if (targets.length === 0) continue;
+
+    const after = pruneUnusedKeys(
+      lf.rawContent,
+      targets.map((t) => t.target),
+      config.keySeparator
+    );
+
+    if (after !== lf.rawContent) {
+      plannedEdits.push({ localeFile: lf, targets, after });
+      totalPlannedDeletes += targets.length;
+    }
+  }
+
+  if (!overrides?.force && totalPlannedDeletes > 0) {
+    const maxDeletions = overrides?.maxDeletions ?? config.maxDeletions;
+    if (maxDeletions !== undefined && totalPlannedDeletes > maxDeletions) {
+      return {
+        config,
+        report,
+        modifiedFiles: [],
+        totalRemovedKeys: 0,
+        blockedByUnresolved: false,
+        blockedByThreshold: true,
+        blockedReason: `Planned pruning of ${totalPlannedDeletes} key(s) exceeds maxDeletions limit (${maxDeletions}). Pass --force to override.`,
+      };
+    }
+
+    const maxRatio = config.maxDeletionRatio ?? 0.8;
+    if (
+      totalLocaleEntries >= 10 &&
+      totalPlannedDeletes / totalLocaleEntries > maxRatio
+    ) {
+      const pct = Math.round((totalPlannedDeletes / totalLocaleEntries) * 100);
+      return {
+        config,
+        report,
+        modifiedFiles: [],
+        totalRemovedKeys: 0,
+        blockedByUnresolved: false,
+        blockedByThreshold: true,
+        blockedReason: `Safety threshold exceeded: ${totalPlannedDeletes} of ${totalLocaleEntries} entries (${pct}%) would be deleted (limit ${Math.round(maxRatio * 100)}%). Verify --src / framework patterns or pass --force.`,
+      };
     }
   }
 
   const modifiedFiles: RunFixFileChange[] = [];
   let totalRemovedKeys = 0;
 
-  for (const localeFile of workspace.localeFiles) {
-    const localeUnused = unusedByLocale.get(localeFile.locale);
-    if (!localeUnused || localeUnused.length === 0) continue;
+  for (const edit of plannedEdits) {
+    const { localeFile, targets, after } = edit;
+    let backupPath: string | undefined;
 
-    const localUnusedKeys = resolveUnusedKeysForLocaleFile(
-      localeUnused,
-      localeFile,
-      config.keySeparator
-    );
-    if (localUnusedKeys.length === 0) continue;
-
-    const after = pruneUnusedKeys(
-      localeFile.rawContent,
-      localUnusedKeys,
-      config.keySeparator
-    );
-
-    if (after !== localeFile.rawContent) {
-      if (!overrides?.dryRun) {
-        await writeFile(localeFile.absolutePath, after, "utf8");
+    if (!overrides?.dryRun) {
+      if (overrides?.backup) {
+        const bakAbs = `${localeFile.absolutePath}.bak`;
+        await writeFile(bakAbs, localeFile.rawContent, "utf8");
+        backupPath = `${localeFile.filePath}.bak`;
       }
-      modifiedFiles.push({
-        filePath: localeFile.filePath,
-        locale: localeFile.locale,
-        namespace: localeFile.namespace,
-        removedKeys: localUnusedKeys,
-        before: localeFile.rawContent,
-        after,
-      });
-      totalRemovedKeys += localUnusedKeys.length;
+      await writeFile(localeFile.absolutePath, after, "utf8");
     }
+
+    modifiedFiles.push({
+      filePath: localeFile.filePath,
+      locale: localeFile.locale,
+      namespace: localeFile.namespace,
+      removedKeys: targets.map((t) => t.key),
+      ...(backupPath ? { backupPath } : {}),
+      before: localeFile.rawContent,
+      after,
+    });
+    totalRemovedKeys += targets.length;
   }
 
   return {
@@ -264,8 +390,6 @@ export async function runFix(
 
 /**
  * Format-preserving synchronization of missing keys from the base locale into all target locales.
- * Supports flat (`locales/en.json`) and namespaced (`public/locales/en/auth.json`) layouts,
- * creating missing target namespace JSON files automatically when needed.
  */
 export async function runSync(
   cwd: string,
@@ -302,10 +426,12 @@ export async function runSync(
   let totalAddedKeys = 0;
 
   for (const baseFile of baseFiles) {
-    const baseFlattened = flattenLocale(baseFile.rawContent, {
-      keySeparator: config.keySeparator,
-      filePath: baseFile.filePath,
-    });
+    const baseFlattened =
+      baseFile.flattened ??
+      flattenLocale(baseFile.rawContent, {
+        keySeparator: config.keySeparator,
+        filePath: baseFile.filePath,
+      });
 
     for (const targetLocale of targetLocales) {
       const existingTarget = workspace.localeFiles.find(
@@ -335,26 +461,42 @@ export async function runSync(
         targetAbsPath = resolve(cwd, targetRelPath);
       }
 
-      const targetFlattened = flattenLocale(targetRawBefore, {
-        keySeparator: config.keySeparator,
-        filePath: targetRelPath,
-      });
+      const targetFlattened =
+        existingTarget?.flattened ??
+        flattenLocale(targetRawBefore, {
+          keySeparator: config.keySeparator,
+          filePath: targetRelPath,
+        });
 
       const missingEntries: SyncMissingEntry[] = [];
-      for (const [localKey, baseEntry] of Object.entries(baseFlattened.entries)) {
+      const baseRecords =
+        baseFlattened.allEntries ??
+        Object.entries(baseFlattened.entries).map(([k, e]) => ({
+          ...e,
+          key: k,
+          pathId: JSON.stringify(e.jsonPath),
+        }));
+
+      for (const baseEntry of baseRecords) {
+        const localKey = baseEntry.key;
         const fullKey = baseFile.namespace
           ? `${baseFile.namespace}${config.keySeparator}${localKey}`
           : localKey;
-        if (matchesIgnorePatterns(fullKey, config.ignoreKeys)) {
+        if (matchesIgnorePatterns(fullKey, config.ignoreKeys, config.keySeparator)) {
           continue;
         }
-        if (Object.prototype.hasOwnProperty.call(targetFlattened.values, localKey)) {
+        if (
+          Object.prototype.hasOwnProperty.call(targetFlattened.values, localKey)
+        ) {
           continue;
         }
         const pluralBase = stripPluralSuffix(localKey);
         if (
           pluralBase &&
-          !Object.prototype.hasOwnProperty.call(baseFlattened.values, pluralBase) &&
+          !Object.prototype.hasOwnProperty.call(
+            baseFlattened.values,
+            pluralBase
+          ) &&
           hasPluralVariantsInLocale(pluralBase, targetFlattened.values)
         ) {
           continue;

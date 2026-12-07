@@ -26,6 +26,8 @@ interface CheckCliOptions {
 interface FixCliOptions {
   dryRun?: boolean;
   force?: boolean;
+  backup?: boolean;
+  maxDeletions?: number;
   json?: boolean;
   config?: string;
   locales?: string;
@@ -110,7 +112,9 @@ export async function runCli(argv = process.argv): Promise<number> {
   cli
     .command("fix", "Format-preserving removal of unused keys from locale JSON files")
     .option("--dry-run", "Preview unused keys that would be removed without writing files")
-    .option("--force", "Prune unused keys even when unresolved dynamic t(expr) calls exist")
+    .option("--force", "Prune unused keys even when safety guards trigger")
+    .option("--backup", "Create .bak backups before modifying locale files")
+    .option("--max-deletions <count>", "Maximum number of keys allowed to be pruned")
     .option("--json", "Output JSON summary of pruned keys and files")
     .option("--config <path>", "Path to i18n-ast-lint config file (.json, .mjs, .js)")
     .option("--locales <dir>", "Path to locales directory")
@@ -120,6 +124,17 @@ export async function runCli(argv = process.argv): Promise<number> {
     .option("--tsconfig <path>", "Path to tsconfig.json (used with --type-aware)")
     .action((options: FixCliOptions) => {
       actionPromise = (async () => {
+        let parsedMaxDeletions: number | undefined;
+        if (options.maxDeletions !== undefined) {
+          const num = Number(options.maxDeletions);
+          if (!Number.isInteger(num) || num < 0) {
+            throw new ConfigError(
+              `Invalid --max-deletions "${options.maxDeletions}". Expected a non-negative integer.`
+            );
+          }
+          parsedMaxDeletions = num;
+        }
+
         const result = await runFix(process.cwd(), {
           configPath: options.config,
           localesDir: options.locales,
@@ -129,9 +144,15 @@ export async function runCli(argv = process.argv): Promise<number> {
           tsconfigPath: options.tsconfig,
           dryRun: options.dryRun,
           force: options.force,
+          backup: options.backup,
+          maxDeletions: parsedMaxDeletions,
         });
 
-        if (result.blockedByUnresolved) {
+        if (
+          result.blockedByUnresolved ||
+          result.blockedByParseErrors ||
+          result.blockedByThreshold
+        ) {
           const unresolved = result.report.diagnostics.filter(
             (d) => d.type === "UNRESOLVED_KEY"
           );
@@ -139,7 +160,10 @@ export async function runCli(argv = process.argv): Promise<number> {
             process.stdout.write(
               `${JSON.stringify(
                 {
-                  blockedByUnresolved: true,
+                  blockedByUnresolved: result.blockedByUnresolved,
+                  blockedByParseErrors: Boolean(result.blockedByParseErrors),
+                  blockedByThreshold: Boolean(result.blockedByThreshold),
+                  blockedReason: result.blockedReason,
                   unresolvedCalls: unresolved,
                   totalRemovedKeys: 0,
                   modifiedFiles: [],
@@ -148,7 +172,7 @@ export async function runCli(argv = process.argv): Promise<number> {
                 2
               )}\n`
             );
-          } else {
+          } else if (result.blockedByUnresolved) {
             process.stderr.write(
               `Aborted fix: found ${unresolved.length} unresolved dynamic translation call(s) that could not be statically analyzed:\n`
             );
@@ -161,6 +185,8 @@ export async function runCli(argv = process.argv): Promise<number> {
             process.stderr.write(
               `Pass --force to prune unused keys anyway, or use a template prefix like t(\`prefix.\${key}\`).\n`
             );
+          } else {
+            process.stderr.write(`Aborted fix: ${result.blockedReason}\n`);
           }
           exitCode = 1;
           return;
@@ -172,12 +198,15 @@ export async function runCli(argv = process.argv): Promise<number> {
               {
                 dryRun: Boolean(options.dryRun),
                 blockedByUnresolved: false,
+                blockedByParseErrors: false,
+                blockedByThreshold: false,
                 totalRemovedKeys: result.totalRemovedKeys,
                 modifiedFiles: result.modifiedFiles.map((f) => ({
                   filePath: f.filePath,
                   locale: f.locale,
                   namespace: f.namespace,
                   removedKeys: f.removedKeys,
+                  ...(f.backupPath ? { backupPath: f.backupPath } : {}),
                 })),
               },
               null,
@@ -194,6 +223,14 @@ export async function runCli(argv = process.argv): Promise<number> {
           for (const file of result.modifiedFiles) {
             process.stdout.write(
               `  - ${file.filePath} (${file.removedKeys.length} key(s): ${file.removedKeys.join(", ")})\n`
+            );
+            if (file.backupPath) {
+              process.stdout.write(`    Backup saved: ${file.backupPath}\n`);
+            }
+          }
+          if (!options.dryRun && !options.backup) {
+            process.stdout.write(
+              `Tip: review changes with "git diff" or restore with "git checkout -- ${result.config.localesDir}".\n`
             );
           }
         }
@@ -274,6 +311,11 @@ export async function runCli(argv = process.argv): Promise<number> {
 
     if (!cli.matchedCommand) {
       if (!cli.options.help && !cli.options.version) {
+        if (cli.args.length > 0) {
+          throw new ConfigError(
+            `Unknown command "${cli.args[0]}". Run "i18n-ast-lint --help" to see available commands.`
+          );
+        }
         // Default to running `check` if invoked with no subcommand
         const result = await runCheck(process.cwd());
         process.stdout.write(`${formatTerminalReport(result.report)}\n`);

@@ -1,0 +1,1945 @@
+{
+  "target": "librechat",
+  "exitCode": 1,
+  "wallMs": 8364.02,
+  "stderr": "",
+  "report": {
+    "summary": {
+      "totalFilesScanned": 1563,
+      "totalKeysFound": 4781,
+      "unusedCount": 0,
+      "missingCount": 157235,
+      "mismatchCount": 68,
+      "dynamicCount": 0,
+      "unresolvedCount": 344,
+      "emptyValueCount": 1,
+      "duplicateKeyCount": 0,
+      "callsiteMismatchCount": 0,
+      "keyCollisionCount": 0,
+      "parseErrorCount": 0,
+      "invalidIcuSyntaxCount": 2,
+      "durationMs": 4599
+    },
+    "diagnosticCountsByType": {
+      "UNRESOLVED_KEY": 344,
+      "INVALID_ICU_SYNTAX": 2,
+      "EMPTY_VALUE": 1,
+      "MISSING_KEY": 157235,
+      "INTERPOLATION_MISMATCH": 68
+    },
+    "totalDiagnostics": 157650,
+    "samplesByType": {
+      "UNRESOLVED_KEY": [
+        {
+          "type": "UNRESOLVED_KEY",
+          "severity": "warning",
+          "key": "key as TranslationKeys",
+          "message": "Unresolved dynamic translation argument \"key as TranslationKeys\"; protected namespace prefix \"translation.*\".",
+          "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "src/Providers/MessagePartsHostContext.tsx",
+            "line": 161,
+            "column": 43
+          }
+        },
+        {
+          "type": "UNRESOLVED_KEY",
+          "severity": "warning",
+          "key": "categoryData.label as TranslationKeys",
+          "message": "Unresolved dynamic translation argument \"categoryData.label as TranslationKeys\"; protected namespace prefix \"translation.*\".",
+          "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "src/components/Agents/AgentGrid.tsx",
+            "line": 272,
+            "column": 20
+          }
+        },
+        {
+          "type": "UNRESOLVED_KEY",
+          "severity": "warning",
+          "key": "emptyState.key",
+          "message": "Unresolved dynamic translation argument \"emptyState.key\"; protected namespace prefix \"translation.*\".",
+          "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "src/components/Agents/AgentGrid.tsx",
+            "line": 391,
+            "column": 24
+          }
+        },
+        {
+          "type": "UNRESOLVED_KEY",
+          "severity": "warning",
+          "key": "emptyState.key",
+          "message": "Unresolved dynamic translation argument \"emptyState.key\"; protected namespace prefix \"translation.*\".",
+          "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "src/components/Agents/AgentGrid.tsx",
+            "line": 401,
+            "column": 50
+          }
+        },
+        {
+          "type": "UNRESOLVED_KEY",
+          "severity": "warning",
+          "key": "label as TranslationKeys",
+          "message": "Unresolved dynamic translation argument \"label as TranslationKeys\"; protected namespace prefix \"translation.*\".",
+          "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "src/components/Agents/Category.tsx",
+            "line": 19,
+            "column": 28
+          }
+        },
+        {
+          "type": "UNRESOLVED_KEY",
+          "severity": "warning",
+          "key": "category.label as TranslationKeys",
+          "message": "Unresolved dynamic translation argument \"category.label as TranslationKeys\"; protected namespace prefix \"translation.*\".",
+          "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "src/components/Agents/CategoryTabs.tsx",
+            "line": 44,
+            "column": 23
+          }
+        },
+        {
+          "type": "UNRESOLVED_KEY",
+          "severity": "warning",
+          "key": "option.labelKey",
+          "message": "Unresolved dynamic translation argument \"option.labelKey\"; protected namespace prefix \"translation.*\".",
+          "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "src/components/Agents/SortDropdown.tsx",
+            "line": 35,
+            "column": 21
+          }
+        },
+        {
+          "type": "UNRESOLVED_KEY",
+          "severity": "warning",
+          "key": "kind.label.key",
+          "message": "Unresolved dynamic translation argument \"kind.label.key\"; protected namespace prefix \"translation.*\".",
+          "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "src/components/Artifacts/ArtifactButton.tsx",
+            "line": 164,
+            "column": 49
+          }
+        },
+        {
+          "type": "UNRESOLVED_KEY",
+          "severity": "warning",
+          "key": "openAction",
+          "message": "Unresolved dynamic translation argument \"openAction\"; protected namespace prefix \"translation.*\".",
+          "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "src/components/Artifacts/ArtifactButton.tsx",
+            "line": 180,
+            "column": 66
+          }
+        },
+        {
+          "type": "UNRESOLVED_KEY",
+          "severity": "warning",
+          "key": "error",
+          "message": "Unresolved dynamic translation argument \"error\"; protected namespace prefix \"translation.*\".",
+          "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "src/components/Auth/AuthLayout.tsx",
+            "line": 83,
+            "column": 35
+          }
+        }
+      ],
+      "INVALID_ICU_SYNTAX": [
+        {
+          "type": "INVALID_ICU_SYNTAX",
+          "severity": "warning",
+          "key": "translation.com_ui_capabilities_count",
+          "locale": "de",
+          "jsonPath": [
+            "translation",
+            "com_ui_capabilities_count"
+          ],
+          "message": "Invalid interpolation/ICU syntax in \"translation.com_ui_capabilities_count\" (de): Unmatched '}' brace at index 5.",
+          "suggestion": "Fix unbalanced braces, escape literal braces with '{' or \\{, or add the missing 'other' branch.",
+          "confidence": "high",
+          "location": {
+            "filePath": "src/locales/de/translation.json",
+            "line": 973,
+            "column": 3
+          }
+        },
+        {
+          "type": "INVALID_ICU_SYNTAX",
+          "severity": "warning",
+          "key": "translation.com_sources_more_sources",
+          "locale": "he",
+          "jsonPath": [
+            "translation",
+            "com_sources_more_sources"
+          ],
+          "message": "Invalid interpolation/ICU syntax in \"translation.com_sources_more_sources\" (he): Unmatched '}' brace at index 2.",
+          "suggestion": "Fix unbalanced braces, escape literal braces with '{' or \\{, or add the missing 'other' branch.",
+          "confidence": "high",
+          "location": {
+            "filePath": "src/locales/he/translation.json",
+            "line": 697,
+            "column": 3
+          }
+        }
+      ],
+      "EMPTY_VALUE": [
+        {
+          "type": "EMPTY_VALUE",
+          "severity": "warning",
+          "key": "translation.com_ui_feedback_tag_one",
+          "locale": "lv",
+          "jsonPath": [
+            "translation",
+            "com_ui_feedback_tag_one"
+          ],
+          "message": "Key \"translation.com_ui_feedback_tag_one\" in locale \"lv\" has an empty translation value.",
+          "suggestion": "Provide a non-empty translation string for \"translation.com_ui_feedback_tag_one\" in \"lv\".",
+          "confidence": "high",
+          "location": {
+            "filePath": "src/locales/lv/translation.json",
+            "line": 1216,
+            "column": 3
+          }
+        }
+      ],
+      "MISSING_KEY": [
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "translation.com_ui_playground_no_messages",
+          "locale": "en",
+          "message": "Key \"translation.com_ui_playground_no_messages\" is referenced in source code but missing from base locale \"en\".",
+          "suggestion": "Add \"translation.com_ui_playground_no_messages\" to your \"en\" locale file(s).",
+          "confidence": "high",
+          "location": {
+            "filePath": "src/components/Chat/Playground/Orphan.tsx",
+            "line": 18,
+            "column": 24
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "translation.com_ui_agent_actions",
+          "locale": "ar",
+          "jsonPath": [
+            "translation",
+            "com_ui_agent_actions"
+          ],
+          "message": "Key \"translation.com_ui_agent_actions\" is present in base locale \"en\" but missing in \"ar\".",
+          "suggestion": "Run \"i18n-ast-lint sync\" or add \"translation.com_ui_agent_actions\" to \"ar\".",
+          "confidence": "high",
+          "location": {
+            "filePath": "src/locales/en/translation.json",
+            "line": 2,
+            "column": 3
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "translation.com_ui_chat_target_failed",
+          "locale": "ar",
+          "jsonPath": [
+            "translation",
+            "com_ui_chat_target_failed"
+          ],
+          "message": "Key \"translation.com_ui_chat_target_failed\" is present in base locale \"en\" but missing in \"ar\".",
+          "suggestion": "Run \"i18n-ast-lint sync\" or add \"translation.com_ui_chat_target_failed\" to \"ar\".",
+          "confidence": "high",
+          "location": {
+            "filePath": "src/locales/en/translation.json",
+            "line": 3,
+            "column": 3
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "translation.com_ui_edit_mcp_server_name",
+          "locale": "ar",
+          "jsonPath": [
+            "translation",
+            "com_ui_edit_mcp_server_name"
+          ],
+          "message": "Key \"translation.com_ui_edit_mcp_server_name\" is present in base locale \"en\" but missing in \"ar\".",
+          "suggestion": "Run \"i18n-ast-lint sync\" or add \"translation.com_ui_edit_mcp_server_name\" to \"ar\".",
+          "confidence": "high",
+          "location": {
+            "filePath": "src/locales/en/translation.json",
+            "line": 4,
+            "column": 3
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "translation.com_ui_mcp_auth_info",
+          "locale": "ar",
+          "jsonPath": [
+            "translation",
+            "com_ui_mcp_auth_info"
+          ],
+          "message": "Key \"translation.com_ui_mcp_auth_info\" is present in base locale \"en\" but missing in \"ar\".",
+          "suggestion": "Run \"i18n-ast-lint sync\" or add \"translation.com_ui_mcp_auth_info\" to \"ar\".",
+          "confidence": "high",
+          "location": {
+            "filePath": "src/locales/en/translation.json",
+            "line": 5,
+            "column": 3
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "translation.com_ui_mcp_auth_method",
+          "locale": "ar",
+          "jsonPath": [
+            "translation",
+            "com_ui_mcp_auth_method"
+          ],
+          "message": "Key \"translation.com_ui_mcp_auth_method\" is present in base locale \"en\" but missing in \"ar\".",
+          "suggestion": "Run \"i18n-ast-lint sync\" or add \"translation.com_ui_mcp_auth_method\" to \"ar\".",
+          "confidence": "high",
+          "location": {
+            "filePath": "src/locales/en/translation.json",
+            "line": 6,
+            "column": 3
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "translation.com_ui_mcp_back",
+          "locale": "ar",
+          "jsonPath": [
+            "translation",
+            "com_ui_mcp_back"
+          ],
+          "message": "Key \"translation.com_ui_mcp_back\" is present in base locale \"en\" but missing in \"ar\".",
+          "suggestion": "Run \"i18n-ast-lint sync\" or add \"translation.com_ui_mcp_back\" to \"ar\".",
+          "confidence": "high",
+          "location": {
+            "filePath": "src/locales/en/translation.json",
+            "line": 7,
+            "column": 3
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "translation.com_ui_mcp_connection",
+          "locale": "ar",
+          "jsonPath": [
+            "translation",
+            "com_ui_mcp_connection"
+          ],
+          "message": "Key \"translation.com_ui_mcp_connection\" is present in base locale \"en\" but missing in \"ar\".",
+          "suggestion": "Run \"i18n-ast-lint sync\" or add \"translation.com_ui_mcp_connection\" to \"ar\".",
+          "confidence": "high",
+          "location": {
+            "filePath": "src/locales/en/translation.json",
+            "line": 8,
+            "column": 3
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "translation.com_ui_mcp_leave_desc",
+          "locale": "ar",
+          "jsonPath": [
+            "translation",
+            "com_ui_mcp_leave_desc"
+          ],
+          "message": "Key \"translation.com_ui_mcp_leave_desc\" is present in base locale \"en\" but missing in \"ar\".",
+          "suggestion": "Run \"i18n-ast-lint sync\" or add \"translation.com_ui_mcp_leave_desc\" to \"ar\".",
+          "confidence": "high",
+          "location": {
+            "filePath": "src/locales/en/translation.json",
+            "line": 9,
+            "column": 3
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "translation.com_ui_mcp_new",
+          "locale": "ar",
+          "jsonPath": [
+            "translation",
+            "com_ui_mcp_new"
+          ],
+          "message": "Key \"translation.com_ui_mcp_new\" is present in base locale \"en\" but missing in \"ar\".",
+          "suggestion": "Run \"i18n-ast-lint sync\" or add \"translation.com_ui_mcp_new\" to \"ar\".",
+          "confidence": "high",
+          "location": {
+            "filePath": "src/locales/en/translation.json",
+            "line": 10,
+            "column": 3
+          }
+        }
+      ],
+      "INTERPOLATION_MISMATCH": [
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "translation.com_ui_delete_confirm_prompt_version_var",
+          "locale": "ar",
+          "jsonPath": [
+            "translation",
+            "com_ui_delete_confirm_prompt_version_var"
+          ],
+          "message": "Interpolation mismatch for \"translation.com_ui_delete_confirm_prompt_version_var\" in locale \"ar\": expected [0, 1] (from \"en\") but found [0].",
+          "suggestion": "Align placeholders in \"ar\" for \"translation.com_ui_delete_confirm_prompt_version_var\" to [0, 1].",
+          "confidence": "high",
+          "expectedVars": [
+            "0",
+            "1"
+          ],
+          "actualVars": [
+            "0"
+          ],
+          "location": {
+            "filePath": "src/locales/ar/translation.json",
+            "line": 506,
+            "column": 3
+          }
+        },
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "translation.com_ui_delete_confirm_prompt_version_var",
+          "locale": "ca",
+          "jsonPath": [
+            "translation",
+            "com_ui_delete_confirm_prompt_version_var"
+          ],
+          "message": "Interpolation mismatch for \"translation.com_ui_delete_confirm_prompt_version_var\" in locale \"ca\": expected [0, 1] (from \"en\") but found [0].",
+          "suggestion": "Align placeholders in \"ca\" for \"translation.com_ui_delete_confirm_prompt_version_var\" to [0, 1].",
+          "confidence": "high",
+          "expectedVars": [
+            "0",
+            "1"
+          ],
+          "actualVars": [
+            "0"
+          ],
+          "location": {
+            "filePath": "src/locales/ca/translation.json",
+            "line": 956,
+            "column": 3
+          }
+        },
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "translation.com_ui_delete_confirm_prompt_version_var",
+          "locale": "cs",
+          "jsonPath": [
+            "translation",
+            "com_ui_delete_confirm_prompt_version_var"
+          ],
+          "message": "Interpolation mismatch for \"translation.com_ui_delete_confirm_prompt_version_var\" in locale \"cs\": expected [0, 1] (from \"en\") but found [0].",
+          "suggestion": "Align placeholders in \"cs\" for \"translation.com_ui_delete_confirm_prompt_version_var\" to [0, 1].",
+          "confidence": "high",
+          "expectedVars": [
+            "0",
+            "1"
+          ],
+          "actualVars": [
+            "0"
+          ],
+          "location": {
+            "filePath": "src/locales/cs/translation.json",
+            "line": 459,
+            "column": 3
+          }
+        },
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "translation.com_ui_delete_confirm_prompt_version_var",
+          "locale": "da",
+          "jsonPath": [
+            "translation",
+            "com_ui_delete_confirm_prompt_version_var"
+          ],
+          "message": "Interpolation mismatch for \"translation.com_ui_delete_confirm_prompt_version_var\" in locale \"da\": expected [0, 1] (from \"en\") but found [0].",
+          "suggestion": "Align placeholders in \"da\" for \"translation.com_ui_delete_confirm_prompt_version_var\" to [0, 1].",
+          "confidence": "high",
+          "expectedVars": [
+            "0",
+            "1"
+          ],
+          "actualVars": [
+            "0"
+          ],
+          "location": {
+            "filePath": "src/locales/da/translation.json",
+            "line": 599,
+            "column": 3
+          }
+        },
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "translation.com_ui_delete_confirm_prompt_version_var",
+          "locale": "de",
+          "jsonPath": [
+            "translation",
+            "com_ui_delete_confirm_prompt_version_var"
+          ],
+          "message": "Interpolation mismatch for \"translation.com_ui_delete_confirm_prompt_version_var\" in locale \"de\": expected [0, 1] (from \"en\") but found [0].",
+          "suggestion": "Align placeholders in \"de\" for \"translation.com_ui_delete_confirm_prompt_version_var\" to [0, 1].",
+          "confidence": "high",
+          "expectedVars": [
+            "0",
+            "1"
+          ],
+          "actualVars": [
+            "0"
+          ],
+          "location": {
+            "filePath": "src/locales/de/translation.json",
+            "line": 1122,
+            "column": 3
+          }
+        },
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "translation.com_ui_mcp_authenticated_success",
+          "locale": "de",
+          "jsonPath": [
+            "translation",
+            "com_ui_mcp_authenticated_success"
+          ],
+          "message": "Interpolation mismatch for \"translation.com_ui_mcp_authenticated_success\" in locale \"de\": expected [] (from \"en\") but found [0].",
+          "suggestion": "Align placeholders in \"de\" for \"translation.com_ui_mcp_authenticated_success\" to [].",
+          "confidence": "high",
+          "expectedVars": [],
+          "actualVars": [
+            "0"
+          ],
+          "location": {
+            "filePath": "src/locales/de/translation.json",
+            "line": 1442,
+            "column": 3
+          }
+        },
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "translation.com_ui_mcp_initialized_success",
+          "locale": "de",
+          "jsonPath": [
+            "translation",
+            "com_ui_mcp_initialized_success"
+          ],
+          "message": "Interpolation mismatch for \"translation.com_ui_mcp_initialized_success\" in locale \"de\": expected [] (from \"en\") but found [0].",
+          "suggestion": "Align placeholders in \"de\" for \"translation.com_ui_mcp_initialized_success\" to [].",
+          "confidence": "high",
+          "expectedVars": [],
+          "actualVars": [
+            "0"
+          ],
+          "location": {
+            "filePath": "src/locales/de/translation.json",
+            "line": 1457,
+            "column": 3
+          }
+        },
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "translation.com_ui_mcp_missing_custom_user_vars",
+          "locale": "de",
+          "jsonPath": [
+            "translation",
+            "com_ui_mcp_missing_custom_user_vars"
+          ],
+          "message": "Interpolation mismatch for \"translation.com_ui_mcp_missing_custom_user_vars\" in locale \"de\": expected [1] (from \"en\") but found [0, 1].",
+          "suggestion": "Align placeholders in \"de\" for \"translation.com_ui_mcp_missing_custom_user_vars\" to [1].",
+          "confidence": "high",
+          "expectedVars": [
+            "1"
+          ],
+          "actualVars": [
+            "0",
+            "1"
+          ],
+          "location": {
+            "filePath": "src/locales/de/translation.json",
+            "line": 1462,
+            "column": 3
+          }
+        },
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "translation.com_ui_mcp_reauthentication_required",
+          "locale": "de",
+          "jsonPath": [
+            "translation",
+            "com_ui_mcp_reauthentication_required"
+          ],
+          "message": "Interpolation mismatch for \"translation.com_ui_mcp_reauthentication_required\" in locale \"de\": expected [] (from \"en\") but found [0].",
+          "suggestion": "Align placeholders in \"de\" for \"translation.com_ui_mcp_reauthentication_required\" to [].",
+          "confidence": "high",
+          "expectedVars": [],
+          "actualVars": [
+            "0"
+          ],
+          "location": {
+            "filePath": "src/locales/de/translation.json",
+            "line": 1472,
+            "column": 3
+          }
+        },
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "translation.com_ui_prompt_delete_confirm",
+          "locale": "de",
+          "jsonPath": [
+            "translation",
+            "com_ui_prompt_delete_confirm"
+          ],
+          "message": "Interpolation mismatch for \"translation.com_ui_prompt_delete_confirm\" in locale \"de\": expected [] (from \"en\") but found [0].",
+          "suggestion": "Align placeholders in \"de\" for \"translation.com_ui_prompt_delete_confirm\" to [].",
+          "confidence": "high",
+          "expectedVars": [],
+          "actualVars": [
+            "0"
+          ],
+          "location": {
+            "filePath": "src/locales/de/translation.json",
+            "line": 1670,
+            "column": 3
+          }
+        }
+      ]
+    },
+    "sampleDiagnostics": [
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "key as TranslationKeys",
+        "message": "Unresolved dynamic translation argument \"key as TranslationKeys\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/Providers/MessagePartsHostContext.tsx",
+          "line": 161,
+          "column": 43
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "categoryData.label as TranslationKeys",
+        "message": "Unresolved dynamic translation argument \"categoryData.label as TranslationKeys\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Agents/AgentGrid.tsx",
+          "line": 272,
+          "column": 20
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "emptyState.key",
+        "message": "Unresolved dynamic translation argument \"emptyState.key\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Agents/AgentGrid.tsx",
+          "line": 391,
+          "column": 24
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "emptyState.key",
+        "message": "Unresolved dynamic translation argument \"emptyState.key\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Agents/AgentGrid.tsx",
+          "line": 401,
+          "column": 50
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "label as TranslationKeys",
+        "message": "Unresolved dynamic translation argument \"label as TranslationKeys\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Agents/Category.tsx",
+          "line": 19,
+          "column": 28
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "category.label as TranslationKeys",
+        "message": "Unresolved dynamic translation argument \"category.label as TranslationKeys\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Agents/CategoryTabs.tsx",
+          "line": 44,
+          "column": 23
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "option.labelKey",
+        "message": "Unresolved dynamic translation argument \"option.labelKey\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Agents/SortDropdown.tsx",
+          "line": 35,
+          "column": 21
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "kind.label.key",
+        "message": "Unresolved dynamic translation argument \"kind.label.key\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Artifacts/ArtifactButton.tsx",
+          "line": 164,
+          "column": 49
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "openAction",
+        "message": "Unresolved dynamic translation argument \"openAction\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Artifacts/ArtifactButton.tsx",
+          "line": 180,
+          "column": 66
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "error",
+        "message": "Unresolved dynamic translation argument \"error\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Auth/AuthLayout.tsx",
+          "line": 83,
+          "column": 35
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "consentKey(privacyPolicyUrl, termsOfServiceUrl)",
+        "message": "Unresolved dynamic translation argument \"consentKey(privacyPolicyUrl, termsOfServiceUrl)\" cannot be analyzed statically. Use --force with fix to prune anyway.",
+        "suggestion": "Replace with a literal, union-typed variable, template prefix like `prefix.${var}`, or add // i18n-ast-lint-protect.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Auth/LegalConsent.tsx",
+          "line": 45,
+          "column": 18
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "oauthErrorKey",
+        "message": "Unresolved dynamic translation argument \"oauthErrorKey\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Auth/Login.tsx",
+          "line": 59,
+          "column": 27
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "getLoginError(error)",
+        "message": "Unresolved dynamic translation argument \"getLoginError(error)\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Auth/Login.tsx",
+          "line": 172,
+          "column": 49
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "label",
+        "message": "Unresolved dynamic translation argument \"label\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Auth/Registration.tsx",
+          "line": 77,
+          "column": 33
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "messageKey",
+        "message": "Unresolved dynamic translation argument \"messageKey\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Auth/VerifyEmail.tsx",
+          "line": 67,
+          "column": 30
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "sourceLabels[trigger]",
+        "message": "Unresolved dynamic translation argument \"sourceLabels[trigger]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Automations/Create.tsx",
+          "line": 131,
+          "column": 62
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "eventLabels[type]",
+        "message": "Unresolved dynamic translation argument \"eventLabels[type]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Automations/Page.tsx",
+          "line": 215,
+          "column": 54
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "sourceLabels[kind as keyof typeof sourceLabels]",
+        "message": "Unresolved dynamic translation argument \"sourceLabels[kind as keyof typeof sourceLabels]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Automations/Page.tsx",
+          "line": 272,
+          "column": 32
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "COMPACT_LABEL[display]",
+        "message": "Unresolved dynamic translation argument \"COMPACT_LABEL[display]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Balance/Summary.tsx",
+          "line": 124,
+          "column": 27
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "channelErrorLabel(apps.error, 'com_ui_slack_apps_error')",
+        "message": "Unresolved dynamic translation argument \"channelErrorLabel(apps.error, 'com_ui_slack_apps_error')\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Channels/Apps.tsx",
+          "line": 188,
+          "column": 29
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "label[field]",
+        "message": "Unresolved dynamic translation argument \"label[field]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Channels/Apps.tsx",
+          "line": 290,
+          "column": 41
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "channelErrorLabel(save.error, 'com_ui_slack_apps_error')",
+        "message": "Unresolved dynamic translation argument \"channelErrorLabel(save.error, 'com_ui_slack_apps_error')\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Channels/Apps.tsx",
+          "line": 328,
+          "column": 29
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "channelErrorLabel(remove.error, 'com_ui_slack_apps_remove_error')",
+        "message": "Unresolved dynamic translation argument \"channelErrorLabel(remove.error, 'com_ui_slack_apps_remove_error')\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Channels/Apps.tsx",
+          "line": 504,
+          "column": 29
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "key",
+        "message": "Unresolved dynamic translation argument \"key\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Channels/Configuration.tsx",
+          "line": 113,
+          "column": 53
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "key",
+        "message": "Unresolved dynamic translation argument \"key\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Channels/Configuration.tsx",
+          "line": 114,
+          "column": 71
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "copy.title",
+        "message": "Unresolved dynamic translation argument \"copy.title\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Channels/Link.tsx",
+          "line": 211,
+          "column": 27
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "copy.description",
+        "message": "Unresolved dynamic translation argument \"copy.description\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Channels/Link.tsx",
+          "line": 213,
+          "column": 78
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "linkErrorKeys[error]",
+        "message": "Unresolved dynamic translation argument \"linkErrorKeys[error]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Channels/Link.tsx",
+          "line": 248,
+          "column": 56
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "linkErrorKeys[revoke.data.error.code]",
+        "message": "Unresolved dynamic translation argument \"linkErrorKeys[revoke.data.error.code]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Channels/Links.tsx",
+          "line": 72,
+          "column": 28
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "states[link.state]",
+        "message": "Unresolved dynamic translation argument \"states[link.state]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Channels/Links.tsx",
+          "line": 99,
+          "column": 39
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "states[link.state]",
+        "message": "Unresolved dynamic translation argument \"states[link.state]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Channels/Links.tsx",
+          "line": 126,
+          "column": 27
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "label",
+        "message": "Unresolved dynamic translation argument \"label\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Channels/Loading.tsx",
+          "line": 11,
+          "column": 23
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "workspaceStatusLabel(workspace, first?.configured)",
+        "message": "Unresolved dynamic translation argument \"workspaceStatusLabel(workspace, first?.configured)\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Channels/Workspaces.tsx",
+          "line": 290,
+          "column": 23
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "channelErrorLabel(\r\n                      retire.error ?? status.error,\r\n                      'com_ui_slack_workspaces_error',\r\n                    )",
+        "message": "Unresolved dynamic translation argument \"channelErrorLabel(\r\n                      retire.error ?? status.error,\r\n                      'com_ui_slack_workspaces_error',\r\n                    )\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Channels/Workspaces.tsx",
+          "line": 417,
+          "column": 21
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "channelErrorLabel(\r\n                          cancel.error ?? connect.error,\r\n                          'com_ui_slack_workspaces_error',\r\n                        )",
+        "message": "Unresolved dynamic translation argument \"channelErrorLabel(\r\n                          cancel.error ?? connect.error,\r\n                          'com_ui_slack_workspaces_error',\r\n                        )\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Channels/Workspaces.tsx",
+          "line": 480,
+          "column": 25
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "confirmAction",
+        "message": "Unresolved dynamic translation argument \"confirmAction\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Channels/Workspaces.tsx",
+          "line": 526,
+          "column": 27
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "confirmLabel",
+        "message": "Unresolved dynamic translation argument \"confirmLabel\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Channels/Workspaces.tsx",
+          "line": 528,
+          "column": 70
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "confirmAction",
+        "message": "Unresolved dynamic translation argument \"confirmAction\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Channels/Workspaces.tsx",
+          "line": 547,
+          "column": 25
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "STATUS_KEYS[row.status]",
+        "message": "Unresolved dynamic translation argument \"STATUS_KEYS[row.status]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/BackgroundTasks/Card.tsx",
+          "line": 89,
+          "column": 27
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "STATUS_KEYS.stopping",
+        "message": "Unresolved dynamic translation argument \"STATUS_KEYS.stopping\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/BackgroundTasks/Card.tsx",
+          "line": 92,
+          "column": 59
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "DELIVERY_KEYS[row.delivery]",
+        "message": "Unresolved dynamic translation argument \"DELIVERY_KEYS[row.delivery]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/BackgroundTasks/Card.tsx",
+          "line": 98,
+          "column": 27
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "duration.announcedKey",
+        "message": "Unresolved dynamic translation argument \"duration.announcedKey\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/BackgroundTasks/Card.tsx",
+          "line": 104,
+          "column": 38
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "duration.key",
+        "message": "Unresolved dynamic translation argument \"duration.key\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/BackgroundTasks/Card.tsx",
+          "line": 106,
+          "column": 27
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "targetFailureKey(target)",
+        "message": "Unresolved dynamic translation argument \"targetFailureKey(target)\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Input/ChatForm.tsx",
+          "line": 910,
+          "column": 21
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "modeOptions[selected].label",
+        "message": "Unresolved dynamic translation argument \"modeOptions[selected].label\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Input/CodeApprovalMenu.tsx",
+          "line": 122,
+          "column": 15
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "modeOptions[selected].label",
+        "message": "Unresolved dynamic translation argument \"modeOptions[selected].label\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Input/CodeApprovalMenu.tsx",
+          "line": 134,
+          "column": 21
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "label",
+        "message": "Unresolved dynamic translation argument \"label\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Input/CodeApprovalMenu.tsx",
+          "line": 164,
+          "column": 82
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "description",
+        "message": "Unresolved dynamic translation argument \"description\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Input/CodeApprovalMenu.tsx",
+          "line": 165,
+          "column": 70
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "phraseKey as TranslationKeys",
+        "message": "Unresolved dynamic translation argument \"phraseKey as TranslationKeys\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Input/CodeWorkspaceMenu.tsx",
+          "line": 60,
+          "column": 50
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "transitionErrorKey(error)",
+        "message": "Unresolved dynamic translation argument \"transitionErrorKey(error)\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Input/CodeWorkspaceMenu.tsx",
+          "line": 69,
+          "column": 45
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "option.labelKey",
+        "message": "Unresolved dynamic translation argument \"option.labelKey\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Input/Composer/Catalog.tsx",
+          "line": 274,
+          "column": 25
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "TITLE[current]",
+        "message": "Unresolved dynamic translation argument \"TITLE[current]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Input/Composer/Catalog.tsx",
+          "line": 314,
+          "column": 27
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "SEARCH[current]",
+        "message": "Unresolved dynamic translation argument \"SEARCH[current]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Input/Composer/Catalog.tsx",
+          "line": 315,
+          "column": 33
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "FILTER[current]",
+        "message": "Unresolved dynamic translation argument \"FILTER[current]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Input/Composer/Catalog.tsx",
+          "line": 318,
+          "column": 33
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "fileLabel('source', file.source)",
+        "message": "Unresolved dynamic translation argument \"fileLabel('source', file.source)\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Input/Files/Table/Actions.tsx",
+          "line": 133,
+          "column": 55
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "fileLabel('context', file.context)",
+        "message": "Unresolved dynamic translation argument \"fileLabel('context', file.context)\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Input/Files/Table/Actions.tsx",
+          "line": 134,
+          "column": 55
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "fileLabel(group, value)",
+        "message": "Unresolved dynamic translation argument \"fileLabel(group, value)\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Input/Files/Table/Controls.tsx",
+          "line": 103,
+          "column": 51
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "placeholder",
+        "message": "Unresolved dynamic translation argument \"placeholder\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Input/Mention.tsx",
+          "line": 86,
+          "column": 29
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "kind.label.key",
+        "message": "Unresolved dynamic translation argument \"kind.label.key\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Messages/Content/Parts/ArtifactRow.tsx",
+          "line": 77,
+          "column": 48
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "reason",
+        "message": "Unresolved dynamic translation argument \"reason\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Messages/DeleteDialog.tsx",
+          "line": 108,
+          "column": 37
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "playgroundReason(data.reason)",
+        "message": "Unresolved dynamic translation argument \"playgroundReason(data.reason)\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Playground/Bar.tsx",
+          "line": 25,
+          "column": 42
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "playgroundReason(data.reason)",
+        "message": "Unresolved dynamic translation argument \"playgroundReason(data.reason)\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Playground/Bar.tsx",
+          "line": 42,
+          "column": 44
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "playgroundReason(refusalCode)",
+        "message": "Unresolved dynamic translation argument \"playgroundReason(refusalCode)\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Playground/Gap.tsx",
+          "line": 62,
+          "column": 43
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "playgroundReason(code)",
+        "message": "Unresolved dynamic translation argument \"playgroundReason(code)\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Playground/Gap.tsx",
+          "line": 101,
+          "column": 39
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "view.openKey",
+        "message": "Unresolved dynamic translation argument \"view.openKey\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/PullRequest/Card.tsx",
+          "line": 34,
+          "column": 30
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "view.labelKey",
+        "message": "Unresolved dynamic translation argument \"view.labelKey\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/PullRequest/Card.tsx",
+          "line": 42,
+          "column": 21
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "view.stateKey",
+        "message": "Unresolved dynamic translation argument \"view.stateKey\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/PullRequest/Card.tsx",
+          "line": 78,
+          "column": 54
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "view.checksKey",
+        "message": "Unresolved dynamic translation argument \"view.checksKey\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/PullRequest/Card.tsx",
+          "line": 81,
+          "column": 55
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "view.labelKey",
+        "message": "Unresolved dynamic translation argument \"view.labelKey\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/PullRequest/menu.tsx",
+          "line": 47,
+          "column": 23
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "duration.announcedKey",
+        "message": "Unresolved dynamic translation argument \"duration.announcedKey\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Session/Elapsed.tsx",
+          "line": 45,
+          "column": 28
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "duration.key",
+        "message": "Unresolved dynamic translation argument \"duration.key\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Session/Elapsed.tsx",
+          "line": 47,
+          "column": 17
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "delivery",
+        "message": "Unresolved dynamic translation argument \"delivery\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Session/Files.tsx",
+          "line": 23,
+          "column": 30
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "STATUS_KEYS[row.status]",
+        "message": "Unresolved dynamic translation argument \"STATUS_KEYS[row.status]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Session/Row.tsx",
+          "line": 139,
+          "column": 68
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "STATUS_KEYS.stopping",
+        "message": "Unresolved dynamic translation argument \"STATUS_KEYS.stopping\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Session/Row.tsx",
+          "line": 141,
+          "column": 57
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "DELIVERY_KEYS[row.delivery]",
+        "message": "Unresolved dynamic translation argument \"DELIVERY_KEYS[row.delivery]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Session/Row.tsx",
+          "line": 155,
+          "column": 23
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "ROLE_LABELS[message.role]",
+        "message": "Unresolved dynamic translation argument \"ROLE_LABELS[message.role]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Trace/Conversation.tsx",
+          "line": 56,
+          "column": 22
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "title",
+        "message": "Unresolved dynamic translation argument \"title\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Trace/Inspector.tsx",
+          "line": 32,
+          "column": 19
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "field.label",
+        "message": "Unresolved dynamic translation argument \"field.label\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Trace/Inspector.tsx",
+          "line": 37,
+          "column": 59
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "label",
+        "message": "Unresolved dynamic translation argument \"label\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Trace/Inspector.tsx",
+          "line": 57,
+          "column": 19
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "STATUS_LABEL.running",
+        "message": "Unresolved dynamic translation argument \"STATUS_LABEL.running\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Trace/Inspector.tsx",
+          "line": 308,
+          "column": 56
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "appearance.label",
+        "message": "Unresolved dynamic translation argument \"appearance.label\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Trace/Inspector.tsx",
+          "line": 397,
+          "column": 23
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "STATUS_LABEL[record.status]",
+        "message": "Unresolved dynamic translation argument \"STATUS_LABEL[record.status]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Trace/Inspector.tsx",
+          "line": 410,
+          "column": 23
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "STATUS_LABEL.running",
+        "message": "Unresolved dynamic translation argument \"STATUS_LABEL.running\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Trace/Ledger.tsx",
+          "line": 472,
+          "column": 64
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "STATUS_LABEL[record.status]",
+        "message": "Unresolved dynamic translation argument \"STATUS_LABEL[record.status]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Trace/Ledger.tsx",
+          "line": 475,
+          "column": 36
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "appearance.label",
+        "message": "Unresolved dynamic translation argument \"appearance.label\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Trace/Ledger.tsx",
+          "line": 495,
+          "column": 35
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "item.label",
+        "message": "Unresolved dynamic translation argument \"item.label\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Trace/Summary.tsx",
+          "line": 80,
+          "column": 65
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "appearanceOf(record).label",
+        "message": "Unresolved dynamic translation argument \"appearanceOf(record).label\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Trace/Viewer.tsx",
+          "line": 244,
+          "column": 18
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "STATUS_LABEL[record.status]",
+        "message": "Unresolved dynamic translation argument \"STATUS_LABEL[record.status]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Trace/Viewer.tsx",
+          "line": 245,
+          "column": 18
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "errorMessageKey(recordsQuery.error)",
+        "message": "Unresolved dynamic translation argument \"errorMessageKey(recordsQuery.error)\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Trace/Viewer.tsx",
+          "line": 392,
+          "column": 35
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "errorMessageKey(recordsQuery.error)",
+        "message": "Unresolved dynamic translation argument \"errorMessageKey(recordsQuery.error)\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Trace/Viewer.tsx",
+          "line": 559,
+          "column": 33
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "pauses[watch.paused]",
+        "message": "Unresolved dynamic translation argument \"pauses[watch.paused]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Chat/Watching.tsx",
+          "line": 115,
+          "column": 54
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "statusKeys[status]",
+        "message": "Unresolved dynamic translation argument \"statusKeys[status]\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Code/Setup.tsx",
+          "line": 154,
+          "column": 17
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "selected?.label",
+        "message": "Unresolved dynamic translation argument \"selected?.label\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Conversations/ChatFilterMenu.tsx",
+          "line": 300,
+          "column": 60
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "option.label",
+        "message": "Unresolved dynamic translation argument \"option.label\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Conversations/ChatFilterMenu.tsx",
+          "line": 306,
+          "column": 29
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "option.label",
+        "message": "Unresolved dynamic translation argument \"option.label\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Conversations/ChatFilterMenu.tsx",
+          "line": 604,
+          "column": 25
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "statusOption.label",
+        "message": "Unresolved dynamic translation argument \"statusOption.label\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Conversations/ChatFilterMenu.tsx",
+          "line": 991,
+          "column": 42
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "option.label",
+        "message": "Unresolved dynamic translation argument \"option.label\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Conversations/ChatFilterMenu.tsx",
+          "line": 1001,
+          "column": 33
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "SORT_OPTIONS[sort.field].label",
+        "message": "Unresolved dynamic translation argument \"SORT_OPTIONS[sort.field].label\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Conversations/ChatFilterMenu.tsx",
+          "line": 1013,
+          "column": 27
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "SORT_OPTIONS[field].label",
+        "message": "Unresolved dynamic translation argument \"SORT_OPTIONS[field].label\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Conversations/ChatFilterMenu.tsx",
+          "line": 1024,
+          "column": 33
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "groupName as TranslationKeys",
+        "message": "Unresolved dynamic translation argument \"groupName as TranslationKeys\"; protected namespace prefix \"translation.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "src/components/Conversations/Conversations.tsx",
+          "line": 193,
+          "column": 34
+        }
+      }
+    ],
+    "truncatedDiagnostics": true
+  }
+}

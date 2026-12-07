@@ -4,7 +4,9 @@ import { glob } from "tinyglobby";
 import {
   LocaleParseError,
   flattenLocale,
+  type FlattenedLocale,
   type LintConfig,
+  type LocaleFileUnit,
   type LocaleMap,
 } from "@locale-lint/core";
 
@@ -20,6 +22,7 @@ export interface DiscoveredLocaleFile {
   filePath: string;           // Relative POSIX path from cwd
   absolutePath: string;
   rawContent: string;
+  flattened?: FlattenedLocale;
 }
 
 export interface DiscoveredWorkspace {
@@ -27,6 +30,7 @@ export interface DiscoveredWorkspace {
   localeFiles: DiscoveredLocaleFile[];
   localeMap: LocaleMap;
   localeFilePaths: Record<string, string>;
+  localeFileUnits: Record<string, LocaleFileUnit[]>;
   inferredDefaultNamespace?: string;
 }
 
@@ -41,11 +45,28 @@ const SOURCE_IGNORE_PATTERNS = [
   "**/*.spec.{ts,tsx,js,jsx}",
 ];
 
+const FILE_READ_BATCH_SIZE = 64;
+
+async function readFilesBatched(
+  paths: readonly string[]
+): Promise<string[]> {
+  const results = new Array<string>(paths.length);
+  for (let i = 0; i < paths.length; i += FILE_READ_BATCH_SIZE) {
+    const end = Math.min(i + FILE_READ_BATCH_SIZE, paths.length);
+    const chunk = paths.slice(i, end);
+    const contents = await Promise.all(chunk.map((p) => readFile(p, "utf8")));
+    for (let j = 0; j < contents.length; j++) {
+      results[i + j] = contents[j]!;
+    }
+  }
+  return results;
+}
+
 /**
  * Discovers all source files and locale JSON files in the project.
- * Tracks `{ locale, namespace?, filePath, rawContent }` for every locale file
+ * Tracks `{ locale, namespace?, filePath, rawContent, flattened }` for every locale file
  * so namespaced directories (e.g. `public/locales/en/auth.json`) work seamlessly
- * for both `check` and `fix`.
+ * for `check`, `fix`, and `sync` without losing per-file line numbers or duplicate keys.
  */
 export async function discoverWorkspaceFiles(
   cwd: string,
@@ -54,7 +75,7 @@ export async function discoverWorkspaceFiles(
   // 1. Discover source files across all configured srcDirs
   const sourcePatterns = config.srcDir.map((dir) => {
     const clean = toPosixPath(dir).replace(/\/+$/, "");
-    return `${clean}/**/*.{ts,tsx,js,jsx}`;
+    return `${clean}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}`;
   });
 
   const matchedSources = await glob(sourcePatterns, {
@@ -64,17 +85,14 @@ export async function discoverWorkspaceFiles(
   });
   matchedSources.sort();
 
-  const sourceFiles: DiscoveredSourceFile[] = [];
-  for (const rel of matchedSources) {
-    const posixRel = toPosixPath(rel);
-    const abs = resolve(cwd, posixRel);
-    const content = await readFile(abs, "utf8");
-    sourceFiles.push({
-      filePath: posixRel,
-      absolutePath: abs,
-      content,
-    });
-  }
+  const sourceAbsPaths = matchedSources.map((rel) => resolve(cwd, toPosixPath(rel)));
+  const sourceContents = await readFilesBatched(sourceAbsPaths);
+
+  const sourceFiles: DiscoveredSourceFile[] = matchedSources.map((rel, idx) => ({
+    filePath: toPosixPath(rel),
+    absolutePath: sourceAbsPaths[idx]!,
+    content: sourceContents[idx]!,
+  }));
 
   // 2. Discover locale JSON files inside config.localesDir
   const localesRootAbs = resolve(cwd, config.localesDir);
@@ -84,19 +102,25 @@ export async function discoverWorkspaceFiles(
   });
   matchedLocales.sort();
 
+  const localeAbsPaths = matchedLocales.map((rel) =>
+    resolve(localesRootAbs, toPosixPath(rel))
+  );
+  const localeRawContents = await readFilesBatched(localeAbsPaths);
+
   const localeFiles: DiscoveredLocaleFile[] = [];
 
-  for (const relInsideLocales of matchedLocales) {
+  for (let i = 0; i < matchedLocales.length; i++) {
+    const relInsideLocales = matchedLocales[i]!;
     const posixInside = toPosixPath(relInsideLocales);
     const segments = posixInside.split("/").filter(Boolean);
     if (segments.length === 0) continue;
 
-    const abs = resolve(localesRootAbs, posixInside);
+    const abs = localeAbsPaths[i]!;
     const relFromCwd = toPosixPath(relative(cwd, abs));
-    const rawContent = await readFile(abs, "utf8");
+    const rawContent = localeRawContents[i]!;
 
-    // Validate JSON upfront using flattenLocale so malformed JSON throws LocaleParseError with exact filePath
-    flattenLocale(rawContent, {
+    // Validate JSON upfront and retain the FlattenedLocale so diff.ts doesn't re-flatten
+    const flattened = flattenLocale(rawContent, {
       keySeparator: config.keySeparator,
       filePath: relFromCwd,
     });
@@ -110,6 +134,7 @@ export async function discoverWorkspaceFiles(
         filePath: relFromCwd,
         absolutePath: abs,
         rawContent,
+        flattened,
       });
     } else {
       // Namespaced locale file: e.g. public/locales/en/auth.json or public/locales/en/dashboard/header.json
@@ -125,11 +150,12 @@ export async function discoverWorkspaceFiles(
         filePath: relFromCwd,
         absolutePath: abs,
         rawContent,
+        flattened,
       });
     }
   }
 
-  // 3. Build unified LocaleMap per locale code
+  // 3. Build per-locale unit lists & compatibility LocaleMap
   const byLocale = new Map<string, DiscoveredLocaleFile[]>();
   for (const lf of localeFiles) {
     const list = byLocale.get(lf.locale) ?? [];
@@ -139,13 +165,21 @@ export async function discoverWorkspaceFiles(
 
   const localeMap: LocaleMap = {};
   const localeFilePaths: Record<string, string> = {};
+  const localeFileUnits: Record<string, LocaleFileUnit[]> = {};
 
   for (const [locale, files] of byLocale.entries()) {
+    localeFileUnits[locale] = files.map((f) => ({
+      locale: f.locale,
+      namespace: f.namespace,
+      filePath: f.filePath,
+      rawContent: f.rawContent,
+      flattened: f.flattened,
+    }));
+
     if (files.length === 1 && !files[0]!.namespace) {
       localeMap[locale] = files[0]!.rawContent;
       localeFilePaths[locale] = files[0]!.filePath;
     } else {
-      // Combine namespaced JSON objects under their namespace keys
       const mergedRoot: Record<string, unknown> = {};
       for (const f of files) {
         let parsed: unknown;
@@ -186,6 +220,7 @@ export async function discoverWorkspaceFiles(
     localeFiles,
     localeMap,
     localeFilePaths,
+    localeFileUnits,
     inferredDefaultNamespace,
   };
 }
@@ -210,7 +245,6 @@ function inferDefaultNamespace(
     return undefined;
   }
 
-  // 1. Check if source files explicitly define `defaultNS = 'ns1'` or `defaultNS: 'ns1'`
   const defaultNsRegex = /\bdefaultNS\s*[:=]\s*["'`]([a-zA-Z0-9_.-]+)["'`]/;
   for (const sf of sourceFiles) {
     const match = defaultNsRegex.exec(sf.content);
@@ -219,7 +253,6 @@ function inferDefaultNamespace(
     }
   }
 
-  // 2. Standard i18next / next-i18next default namespaces
   if (namespaces.has("translation")) {
     return "translation";
   }
@@ -257,6 +290,70 @@ export function resolveUnusedKeysForLocaleFile(
   }
 
   return localKeys;
+}
+
+export interface LocalUnusedTarget {
+  key: string;
+  target: string | Array<string | number>;
+}
+
+/**
+ * Maps `UNUSED_KEY` diagnostics for a locale onto a specific `DiscoveredLocaleFile`,
+ * preserving exact `jsonPath` tuples (stripping namespace path segments) so colliding keys
+ * are pruned unambiguously.
+ */
+export function resolveUnusedTargetsForLocaleFile(
+  unusedDiagnosticsForLocale: ReadonlyArray<{
+    key: string;
+    jsonPath?: Array<string | number>;
+    filePath?: string;
+  }>,
+  localeFile: DiscoveredLocaleFile,
+  keySeparator = "."
+): LocalUnusedTarget[] {
+  const nsSegments = localeFile.namespace
+    ? localeFile.namespace.split(keySeparator)
+    : [];
+  const prefix = localeFile.namespace
+    ? `${localeFile.namespace}${keySeparator}`
+    : "";
+
+  const targets: LocalUnusedTarget[] = [];
+
+  for (const diag of unusedDiagnosticsForLocale) {
+    if (diag.filePath && diag.filePath !== localeFile.filePath) {
+      continue;
+    }
+
+    let localKey = diag.key;
+    if (prefix) {
+      if (!diag.key.startsWith(prefix) || diag.key.length <= prefix.length) {
+        continue;
+      }
+      localKey = diag.key.slice(prefix.length);
+    }
+
+    if (diag.jsonPath && diag.jsonPath.length > nsSegments.length) {
+      let matchesNs = true;
+      for (let i = 0; i < nsSegments.length; i++) {
+        if (String(diag.jsonPath[i]) !== nsSegments[i]) {
+          matchesNs = false;
+          break;
+        }
+      }
+      if (matchesNs) {
+        targets.push({
+          key: localKey,
+          target: diag.jsonPath.slice(nsSegments.length),
+        });
+        continue;
+      }
+    }
+
+    targets.push({ key: localKey, target: localKey });
+  }
+
+  return targets;
 }
 
 function setNestedNamespaceObject(

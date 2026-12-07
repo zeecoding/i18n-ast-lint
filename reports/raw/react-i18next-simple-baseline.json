@@ -1,0 +1,26 @@
+{
+  "target": "react-i18next-simple",
+  "exitCode": 0,
+  "wallMs": 536.25,
+  "stderr": "",
+  "report": {
+    "summary": {
+      "totalFilesScanned": 4,
+      "totalKeysFound": 4,
+      "unusedCount": 0,
+      "missingCount": 0,
+      "mismatchCount": 0,
+      "dynamicCount": 0,
+      "unresolvedCount": 0,
+      "emptyValueCount": 0,
+      "duplicateKeyCount": 0,
+      "callsiteMismatchCount": 0,
+      "durationMs": 37
+    },
+    "diagnosticCountsByType": {},
+    "totalDiagnostics": 0,
+    "samplesByType": {},
+    "sampleDiagnostics": [],
+    "truncatedDiagnostics": false
+  }
+}

@@ -107,6 +107,8 @@ export async function resolveConfig(
       fileConfig.maxUnionExpansion ?? DEFAULT_LINT_CONFIG.maxUnionExpansion,
     customHooks: fileConfig.customHooks ?? DEFAULT_LINT_CONFIG.customHooks,
     customFunctions: fileConfig.customFunctions ?? DEFAULT_LINT_CONFIG.customFunctions,
+    maxDeletions: fileConfig.maxDeletions,
+    maxDeletionRatio: fileConfig.maxDeletionRatio,
     failOn: {
       unused: fileConfig.failOn?.unused ?? DEFAULT_LINT_CONFIG.failOn.unused,
       missing: fileConfig.failOn?.missing ?? DEFAULT_LINT_CONFIG.failOn.missing,
@@ -120,6 +122,13 @@ export async function resolveConfig(
       callsiteInterpolation:
         fileConfig.failOn?.callsiteInterpolation ??
         DEFAULT_LINT_CONFIG.failOn.callsiteInterpolation,
+      keyCollision:
+        fileConfig.failOn?.keyCollision ?? DEFAULT_LINT_CONFIG.failOn.keyCollision,
+      parseError:
+        fileConfig.failOn?.parseError ?? DEFAULT_LINT_CONFIG.failOn.parseError,
+      invalidIcuSyntax:
+        fileConfig.failOn?.invalidIcuSyntax ??
+        DEFAULT_LINT_CONFIG.failOn.invalidIcuSyntax,
     },
   };
 }
@@ -277,5 +286,25 @@ function validateConfigObject(
       !obj.customFunctions.every((s) => typeof s === "string"))
   ) {
     throw new ConfigError(`Invalid "customFunctions" in ${filePath}: expected string[].`);
+  }
+  if (
+    obj.maxDeletions !== undefined &&
+    (typeof obj.maxDeletions !== "number" ||
+      !Number.isInteger(obj.maxDeletions) ||
+      obj.maxDeletions < 0)
+  ) {
+    throw new ConfigError(
+      `Invalid "maxDeletions" in ${filePath}: expected non-negative integer.`
+    );
+  }
+  if (
+    obj.maxDeletionRatio !== undefined &&
+    (typeof obj.maxDeletionRatio !== "number" ||
+      obj.maxDeletionRatio <= 0 ||
+      obj.maxDeletionRatio > 1)
+  ) {
+    throw new ConfigError(
+      `Invalid "maxDeletionRatio" in ${filePath}: expected number in (0, 1].`
+    );
   }
 }

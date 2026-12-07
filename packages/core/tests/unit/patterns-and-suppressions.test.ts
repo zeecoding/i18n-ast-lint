@@ -194,4 +194,30 @@ describe("Phase 2: Real-World AST Patterns & Inline Escape Hatches", () => {
       billing: { codes: { err_1: "Card declined" } },
     });
   });
+
+  it("7. preserves underscore/dash dynamic template prefixes like booking_${status} without appending a spurious dot", () => {
+    const code = `
+      import { useTranslation } from "react-i18next";
+      export function Booking({ status }: { status: string }) {
+        const { t } = useTranslation("common");
+        return <span>{t(\`booking_\${status}\`)}</span>;
+      }
+    `;
+    const extracted = scanSource(code, "src/Booking.tsx");
+    expect(extracted[0]?.key).toBe("common.booking_");
+    expect(extracted[0]?.isDynamicPrefix).toBe(true);
+
+    const report = analyzeProject(extracted, {
+      en: JSON.stringify({
+        common: {
+          booking_confirmed: "Confirmed",
+          booking_cancelled: "Cancelled",
+          dead_key: "Unused",
+        },
+      }),
+    });
+    expect(
+      report.diagnostics.filter((d) => d.type === "UNUSED_KEY").map((d) => d.key)
+    ).toEqual(["common.dead_key"]);
+  });
 });
