@@ -50,32 +50,38 @@ jobs:
       - run: pnpm test:perf
       - run: pnpm audit:pkg
 
+  
   publish-npm:
     needs: verify
     runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: pnpm/action-setup@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
-          registry-url: "https://registry.npmjs.org"
+
+      # Trusted Publishing requires npm >= 11.5.1
+      - name: Upgrade npm
+        run: |
+          npm install --global npm@^11.5.1
+          npm --version
+
       - run: pnpm install --frozen-lockfile
+
       - run: pnpm build
+
       - name: Publish i18n-ast-lint to npm
         working-directory: packages/cli
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -z "$NODE_AUTH_TOKEN" ]; then
-            echo "Error: NPM_TOKEN secret is not configured." >&2
-            exit 1
-          fi
-          npm publish --access public --provenance
+        run: npm publish --access public
+
 
   publish-github-packages:
     needs: verify
