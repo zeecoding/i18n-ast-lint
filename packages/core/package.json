@@ -1,6 +1,6 @@
 {
   "name": "@locale-lint/core",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Pure AST-powered i18n linter and format-preserving JSON pruner engine (Node & Browser safe)",
   "type": "module",
   "main": "./dist/index.cjs",

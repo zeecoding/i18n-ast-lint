@@ -29,6 +29,17 @@
 
 - **Target `< 1s` for 500 keys:** Met with `3.9x` headroom (`254.97 ms` median, `379.82 ms` p95). Scaling is now `O(N)` flat across 10–500 deletions.
 
+### Stabilization Pass Follow-Up: Removing Redundant Initial `parseTree()` (`flattenLocaleWithTree` AST Reuse)
+
+Reusing the unmodified AST from `flattenLocaleWithTree()` inside `pruneUnusedKeys()` (while preserving the final post-edit `parseTree()` validation) further reduced latency on the exact same `720,863 B` (`9,900` keys) fixture with byte-for-byte identical outputs:
+
+| Keys Deleted | Original `0.1.2` Median (ms) | Batch v1 (Double Parse) Median (ms) | Batch v2 (AST Reuse) Median (ms) | Batch v2 Min / p95 (ms) | Total Speedup vs `0.1.2` |
+| ---: | ---: | ---: | ---: | ---: | :---: |
+| **10** | 1,286.85 | 246.12 | **64.82** | 58.66 / 79.45 | **19.85x** |
+| **50** | 4,572.70 | 279.65 | **54.83** | 48.29 / 56.10 | **83.40x** |
+| **100** | 2,809.88 | 233.29 | **53.74** | 49.79 / 93.87 | **52.29x** |
+| **500** | 26,183.66 | 254.97 | **72.21** | 64.07 / 85.50 | **362.60x** |
+
 ---
 
 ## 3. `--type-aware` Phase Profiling & Optimization (`packages/cli/src/type-resolver.ts`)

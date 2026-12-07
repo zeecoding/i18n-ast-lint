@@ -74,6 +74,7 @@ export interface RunCheckResult {
   config: LintConfig;
   report: LintReport;
   exitCode: 0 | 1;
+  formattedReport?: string;
   profile?: TypeAwareProfile;
 }
 
@@ -145,7 +146,8 @@ function scanWorkspaceSources(
       )
     : undefined;
 
-  const scanStart = performance.now();
+  const enableProfile = Boolean(typeResolverOptions?.profile);
+  const scanStart = enableProfile ? performance.now() : 0;
   const extractedKeys: ExtractedKey[] = [];
   const parseErrors: SourceParseError[] = [];
 
@@ -166,7 +168,7 @@ function scanWorkspaceSources(
     extractedKeys.push(...res.keys);
     parseErrors.push(...res.parseErrors);
   }
-  const astScanMs = performance.now() - scanStart;
+  const astScanMs = enableProfile ? performance.now() - scanStart : 0;
 
   return { extractedKeys, parseErrors, programCtx, astScanMs };
 }
@@ -182,23 +184,36 @@ export async function runCheck(
     ci?: boolean;
     profile?: boolean;
     narrowRoots?: boolean;
+    reportFormat?: ReportFormat;
   }
 ): Promise<RunCheckResult> {
-  const totalStart = performance.now();
+  const enableProfile = Boolean(overrides?.profile);
+  const totalStart = enableProfile ? performance.now() : 0;
   const startTime = Date.now();
+
+  const discoveryStart = enableProfile ? performance.now() : 0;
   const config = await resolveConfig(cwd, overrides);
   const workspace = await discoverWorkspaceFiles(cwd, config);
-  const { extractedKeys, parseErrors, programCtx, astScanMs } =
+  const workspaceDiscoveryMs = enableProfile
+    ? performance.now() - discoveryStart
+    : 0;
+
+  const { extractedKeys, parseErrors, programCtx, astScanMs: rawAstScanMs } =
     scanWorkspaceSources(
       cwd,
       config,
       workspace,
-      overrides?.narrowRoots !== undefined
-        ? { narrowRoots: overrides.narrowRoots }
+      overrides?.narrowRoots !== undefined || enableProfile
+        ? {
+            ...(overrides?.narrowRoots !== undefined
+              ? { narrowRoots: overrides.narrowRoots }
+              : {}),
+            profile: enableProfile,
+          }
         : undefined
     );
 
-  const localeStart = performance.now();
+  const localeStart = enableProfile ? performance.now() : 0;
   const durationMs = Math.max(1, Date.now() - startTime);
   const report = analyzeProject(extractedKeys, workspace.localeMap, config, {
     totalFilesScanned: workspace.sourceFiles.length,
@@ -207,23 +222,46 @@ export async function runCheck(
     localeFileUnits: workspace.localeFileUnits,
     parseErrors,
   });
-  const localeAnalysisMs = performance.now() - localeStart;
+  const localeAnalysisMs = enableProfile ? performance.now() - localeStart : 0;
 
   const hasErrors = report.diagnostics.some((d) => d.severity === "error");
   const hasWarningsInCi =
     Boolean(overrides?.ci) &&
     report.diagnostics.some((d) => d.severity === "warning");
 
+  let formattedReport: string | undefined;
+  let reportGenMs: number | undefined;
+  if (overrides?.reportFormat) {
+    const fmtStart = enableProfile ? performance.now() : 0;
+    if (overrides.reportFormat === "json") {
+      formattedReport = formatJsonReport(report);
+    } else if (overrides.reportFormat === "github") {
+      formattedReport = formatGithubReport(report);
+    } else if (overrides.reportFormat === "sarif") {
+      formattedReport = formatSarifReport(report);
+    } else {
+      formattedReport = formatTerminalReport(report, { ci: overrides.ci });
+    }
+    if (enableProfile) {
+      reportGenMs = +(performance.now() - fmtStart).toFixed(2);
+    }
+  }
+
   let profile: TypeAwareProfile | undefined;
-  if (overrides?.profile && programCtx) {
+  if (enableProfile && programCtx) {
     const baseProfile = programCtx.getProfile();
+    const exclusiveAstScanMs = Math.max(
+      0,
+      rawAstScanMs - baseProfile.typeQueryMs
+    );
     const totalMs = performance.now() - totalStart;
     const mem = process.memoryUsage();
     profile = {
       ...baseProfile,
-      astScanMs: +astScanMs.toFixed(2),
+      workspaceDiscoveryMs: +workspaceDiscoveryMs.toFixed(2),
+      astScanMs: +exclusiveAstScanMs.toFixed(2),
       localeAnalysisMs: +localeAnalysisMs.toFixed(2),
-      reportGenMs: 0,
+      ...(reportGenMs !== undefined ? { reportGenMs } : {}),
       totalMs: +totalMs.toFixed(2),
       heapUsedBytes: mem.heapUsed,
       rssBytes: mem.rss,
@@ -234,6 +272,7 @@ export async function runCheck(
     config,
     report,
     exitCode: hasErrors || hasWarningsInCi ? 1 : 0,
+    ...(formattedReport !== undefined ? { formattedReport } : {}),
     ...(profile ? { profile } : {}),
   };
 }

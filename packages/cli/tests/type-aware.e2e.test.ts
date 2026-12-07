@@ -379,7 +379,176 @@ describe("Phase 1 (Tier B): --type-aware Full ts.Program Cross-File Resolution",
     expect(fullRes.report.diagnostics).toEqual([]);
     expect(narrowRes.exitCode).toBe(0);
     expect(narrowRes.profile).toBeDefined();
+    expect(narrowRes.profile!.timingMode).toBe("exclusive");
+    expect(narrowRes.profile!.reportGenMs).toBeUndefined();
     expect(narrowRes.profile!.typeQueryCount).toBeGreaterThan(0);
     expect(narrowRes.profile!.cacheHits).toBeGreaterThan(0);
   }, 20_000);
+
+  it("isolates multiple referenced projects with conflicting @/* paths, different moduleResolution, cross-project imports, ambient .d.ts, and measures reportGenMs accurately", async () => {
+    const repoDir = await createTempFixture("multi-project-refs");
+    await mkdir(join(repoDir, "packages", "shared", "src"), { recursive: true });
+    await mkdir(join(repoDir, "packages", "app-a", "src"), { recursive: true });
+    await mkdir(join(repoDir, "packages", "app-b", "src"), { recursive: true });
+    await mkdir(join(repoDir, "locales"), { recursive: true });
+
+    // Solution-style root tsconfig referencing 3 projects
+    await writeFile(
+      join(repoDir, "tsconfig.json"),
+      JSON.stringify({
+        files: [],
+        references: [
+          { path: "./packages/shared" },
+          { path: "./packages/app-a" },
+          { path: "./packages/app-b" },
+        ],
+      })
+    );
+
+    // Shared package exporting a cross-project union type
+    await writeFile(
+      join(repoDir, "packages", "shared", "tsconfig.json"),
+      JSON.stringify({
+        compilerOptions: {
+          composite: true,
+          target: "ES2022",
+          module: "ESNext",
+          moduleResolution: "Bundler",
+          strict: true,
+        },
+        include: ["src"],
+      })
+    );
+    await writeFile(
+      join(repoDir, "packages", "shared", "src", "statuses.ts"),
+      `export type SharedStatus = "ready" | "paused";\n`
+    );
+
+    // App A: moduleResolution Bundler + `@/*` mapped to app-a/src/* + project-specific ambient .d.ts
+    await writeFile(
+      join(repoDir, "packages", "app-a", "tsconfig.json"),
+      JSON.stringify({
+        compilerOptions: {
+          target: "ES2022",
+          module: "ESNext",
+          moduleResolution: "Bundler",
+          jsx: "react-jsx",
+          strict: true,
+          baseUrl: ".",
+          paths: {
+            "@/*": ["src/*"],
+          },
+        },
+        include: ["src"],
+        references: [{ path: "../shared" }],
+      })
+    );
+    await writeFile(
+      join(repoDir, "packages", "app-a", "src", "env.d.ts"),
+      `declare type AppAAmbient = "banner" | "modal";\n`
+    );
+    await writeFile(
+      join(repoDir, "packages", "app-a", "src", "kinds.ts"),
+      `export type LocalKind = "alpha" | "beta";\n`
+    );
+    await writeFile(
+      join(repoDir, "packages", "app-a", "src", "ViewA.tsx"),
+      `
+      import type { LocalKind } from "@/kinds";
+      import type { SharedStatus } from "../../shared/src/statuses";
+
+      declare function t(key: string): string;
+
+      export function ViewA({ k, s, a }: { k: LocalKind; s: SharedStatus; a: AppAAmbient }) {
+        return (
+          <div>
+            <span>{t(\`a.\${k}\`)}</span>
+            <span>{t(\`shared.\${s}\`)}</span>
+            <span>{t(\`ambient.\${a}\`)}</span>
+          </div>
+        );
+      }
+      `
+    );
+
+    // App B: moduleResolution Node16 + conflicting `@/*` mapped to app-b/src/* (same alias, different target!)
+    await writeFile(
+      join(repoDir, "packages", "app-b", "tsconfig.json"),
+      JSON.stringify({
+        compilerOptions: {
+          target: "ES2022",
+          module: "Node16",
+          moduleResolution: "Node16",
+          jsx: "react-jsx",
+          strict: true,
+          baseUrl: ".",
+          paths: {
+            "@/*": ["src/*"],
+          },
+        },
+        include: ["src"],
+      })
+    );
+    await writeFile(
+      join(repoDir, "packages", "app-b", "src", "kinds.ts"),
+      `export type LocalKind = "gamma" | "delta";\n`
+    );
+    await writeFile(
+      join(repoDir, "packages", "app-b", "src", "ViewB.tsx"),
+      `
+      import type { LocalKind } from "@/kinds.js";
+
+      declare function t(key: string): string;
+
+      export function ViewB({ k }: { k: LocalKind }) {
+        return <span>{t(\`b.\${k}\`)}</span>;
+      }
+      `
+    );
+
+    await writeFile(
+      join(repoDir, "locales", "en.json"),
+      JSON.stringify(
+        {
+          a: { alpha: "Alpha", beta: "Beta" },
+          b: { gamma: "Gamma", delta: "Delta" },
+          shared: { ready: "Ready", paused: "Paused" },
+          ambient: { banner: "Banner", modal: "Modal" },
+          unused_extra: "Dead",
+        },
+        null,
+        2
+      )
+    );
+
+    const narrowRes = await runCheck(repoDir, {
+      srcDir: ["packages/app-a/src", "packages/app-b/src"],
+      typeAware: true,
+      profile: true,
+      narrowRoots: true,
+      reportFormat: "json",
+    });
+    const fullRes = await runCheck(repoDir, {
+      srcDir: ["packages/app-a/src", "packages/app-b/src"],
+      typeAware: true,
+      profile: true,
+      narrowRoots: false,
+    });
+
+    expect(narrowRes.report.diagnostics.map((d) => ({ type: d.type, key: d.key }))).toEqual([
+      { type: "UNUSED_KEY", key: "unused_extra" },
+    ]);
+    expect(fullRes.report.diagnostics.map((d) => ({ type: d.type, key: d.key }))).toEqual([
+      { type: "UNUSED_KEY", key: "unused_extra" },
+    ]);
+    expect(narrowRes.profile).toBeDefined();
+    expect(narrowRes.profile!.projectProgramCount).toBe(2);
+    expect(narrowRes.profile!.timingMode).toBe("exclusive");
+    expect(narrowRes.profile!.createProgramMs).toBeGreaterThan(0);
+    expect(narrowRes.profile!.reportGenMs).toBeTypeOf("number");
+    expect(narrowRes.profile!.reportGenMs).toBeGreaterThanOrEqual(0);
+    expect(narrowRes.formattedReport).toBeDefined();
+    expect(JSON.parse(narrowRes.formattedReport!).summary.unusedCount).toBe(1);
+    expect(fullRes.profile!.reportGenMs).toBeUndefined();
+  }, 30_000);
 });

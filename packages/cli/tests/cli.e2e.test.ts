@@ -104,7 +104,7 @@ describe("CLI End-to-End Suite (Issues #35 & #43, Namespaced Pruning, Exit Codes
     const initialCheck = await execCli(["check", "--ci"], repoDir);
     expect(initialCheck.exitCode).toBe(1);
     expect(initialCheck.stdout).not.toContain("\x1b[");
-    expect(initialCheck.stdout).toContain("i18n-ast-lint v0.1.2");
+    expect(initialCheck.stdout).toContain("i18n-ast-lint v0.1.3");
     expect(initialCheck.stdout).toContain("auth.unused_legacy");
 
     // 2. `check --json` outputs valid JSON report and still exits 1 on error diagnostics

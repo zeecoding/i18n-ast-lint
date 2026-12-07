@@ -92,3 +92,23 @@
 3. **P1 Type-Aware Profiling & Optimization**: Instrument 10 lifecycle phases, evaluate narrower root files + `skipLibCheck`, add program-scoped `WeakMap` expression cache, and verify 0 accuracy loss.
 4. **P1 Synthetic & Real-World Validation**: Multi-run benchmarks (`median`, `p95`, `min`, `max`, heap/RSS) and programmatic accuracy tallying across OSS repos (including verifying `cal.com` FP elimination).
 5. **P1 Packaging & Release Readiness**: Clean tarball install, browser-safety verification, playground `tsc --noEmit`, updated docs, and all final reports — keeping version at `0.1.2`.
+
+---
+
+## 4. Stabilization Pass Addendum (Starting Commit: `7c4c08f`)
+
+Five remaining release-readiness gaps identified after `7c4c08f` were audited and resolved:
+
+1. **CI Test Execution Flakiness (`vitest.config.ts`, `vitest.perf.config.ts`, `package.json`, `.github/workflows/ci.yml`)** — **Fixed**:
+   - Excluded `packages/**/tests/benchmarks/**/*.test.ts` from default `pnpm test`, bounded worker concurrency (`minForks: 1, maxForks: 4`), and added `pnpm test:perf` (`vitest.perf.config.ts`, `fileParallelism: false`) + `pnpm test:all`.
+   - Default `pnpm test` (14/14 files, 92/92 tests) and isolated `pnpm test:perf` (1/1 file, 420 ms `< 500 ms`) now both run cleanly and deterministically in CI without deleting or weakening any assertion.
+2. **Unsafe CI Auto-Publish Workflow (`.github/workflows/ci.yml`, `.github/workflows/release.yml`)** — **Fixed**:
+   - Removed `packages: write` and `npm publish --ignore-scripts || true` from `ci.yml` (`permissions: contents: read` only).
+   - Added dedicated tag-triggered `.github/workflows/release.yml` (`v*.*.*`) that validates tag semver against both `packages/core/package.json` and `packages/cli/package.json`, runs full verification, and publishes `i18n-ast-lint` to npm (`NPM_TOKEN`, `--access public --provenance`) and `@zeecoding/i18n-ast-lint` to GitHub Packages (`GITHUB_TOKEN`) in separate jobs without swallowing errors.
+3. **TypeScript Project-Reference Option Merging (`packages/cli/src/type-resolver.ts`)** — **Fixed**:
+   - Replaced conditional single-program option merging with isolated per-project `ts.Program` instances for referenced projects (preserving each project's `paths`, `baseUrl`, `moduleResolution`, `jsx`, and `.d.ts` files, normalizing Windows paths, and resolving cross-project `.ts` sources without requiring `tsc -b`).
+   - Preserved single-tsconfig and root fallback behavior; documented remaining composite pre-built-only `.d.ts` limitation.
+4. **Hardcoded `reportGenMs: 0` & Overlapping Profile Timings (`packages/cli/src/type-resolver.ts`, `packages/cli/src/index.ts`)** — **Fixed**:
+   - Added `timingMode: "exclusive"`, gated `performance.now()` instrumentation behind `profile: true` (zero overhead when disabled), subtracted `typeQueryMs` from `astScanMs`, added `workspaceDiscoveryMs` and `projectProgramCount`, and measured actual report formatting into `reportGenMs` when `reportFormat` is requested (omitted when not formatting).
+5. **Redundant Initial JSON Parse in Fixer (`packages/core/src/locales/flattener.ts`, `packages/core/src/engine/fixer.ts`)** — **Fixed**:
+   - Added internal `flattenLocaleWithTree()` helper so `pruneUnusedKeys` reuses the initial `jsonc-parser` AST of the unmodified `rawJson` (while still re-parsing modified output for final JSON validation). Reduced 500-key median latency on the 720 KB fixture from `254.97 ms` to `72.21 ms`.

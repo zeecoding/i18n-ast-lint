@@ -187,4 +187,33 @@ describe("pruneUnusedKeys", () => {
     expect(parsed.ns_0?.key_3).toBe("Value 0_3 for large fixture benchmark");
     expect(elapsedMs).toBeLessThan(1000);
   });
+
+  it("reuses the initial parsed AST safely across repeated mutations without stale offsets and still rejects malformed JSON", () => {
+    expect(() => pruneUnusedKeys('{ "a": "1", }', ["a"])).toThrow();
+
+    const input = [
+      "{",
+      '  "a.b": "literal",',
+      '  "a": {',
+      '    "b": "nested",',
+      '    "c": "keep"',
+      "  },",
+      '  "list": [',
+      '    { "dead": "1", "live": "2" },',
+      '    { "dead": "3" }',
+      "  ]",
+      "}",
+      "",
+    ].join("\n");
+
+    const pass1 = pruneUnusedKeys(input, [["a.b"], ["list", 0, "dead"], ["list", 1, "dead"]]);
+    expect(JSON.parse(pass1)).toEqual({
+      a: { b: "nested", c: "keep" },
+      list: [{ live: "2" }],
+    });
+
+    // Running a second prune on the mutated output must parse fresh offsets cleanly
+    const pass2 = pruneUnusedKeys(pass1, ["a.b", ["list", 0, "live"]]);
+    expect(pass2).toBe(["{", '  "a": {', '    "c": "keep"', "  }", "}", ""].join("\n"));
+  });
 });

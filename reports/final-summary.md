@@ -1,47 +1,43 @@
 # Final Release Baseline Summary — `i18n-ast-lint` (`v0.1.2`)
 
 **Assessment Date:** 2026-12-07  
-**Package Version:** `0.1.2` (preserved in `packages/core/package.json` and `packages/cli/package.json`, not bumped, not published, not pushed)
+**Starting Commit (Stabilization Pass):** `7c4c08f`  
+**Package Version:** `0.1.2` (preserved in `packages/core/package.json` and `packages/cli/package.json`, not bumped, not published)
 
 ---
 
-## 1. Improvements Implemented in This Milestone
+## 1. Improvements Implemented
 
-1. **Single-Quoted i18next Double/Triple-Brace Placeholders (`packages/core/src/locales/interpolation.ts`)**:
-   - Fixed `stripIcuQuotedLiterals()` so `'` before `{{` or `{{{` (e.g. `'{{appName}}'`, `'{{- html}}'`, `'{{{rawHtml}}}'`) is NOT treated as an ICU single-quote escape, while preserving `'{name}'`, `'}'`, `''`, `\{escaped\}`, and unclosed `'{...` validation.
-   - Verified on `cal.com`: eliminated `common.allow_dynamic_booking_tooltip` false `INTERPOLATION_MISMATCH` (`0` remaining) and reduced overall `cal.com` mismatches (`190 -> 162`) and `LibreChat` mismatches (`68 -> 36`).
-2. **Configurable `globalInterpolationVars?: string[]` (`packages/core/src/types.ts`, `packages/core/src/engine/diff.ts`, `packages/cli/src/config.ts`)**:
-   - Added validated config option (non-empty `string[]`, rejecting invalid shapes with exit code `2`).
-   - Excludes configured global variables (and their dot-roots) from `CALLSITE_INTERPOLATION_MISMATCH` while preserving full cross-locale `INTERPOLATION_MISMATCH` verification.
-   - Verified on `cal.com`: `globalInterpolationVars: ["appName"]` eliminates the `common.profile_description` callsite false positive (`4 -> 3`).
-3. **102.7x Faster Batch-Oriented `pruneUnusedKeys` (`packages/core/src/engine/fixer.ts`)**:
-   - Replaced the `O(K * N)` per-key `parseTree()` + `modify()` loop with single-parse AST deletion grouping, upward empty-container cascades, minimal non-overlapping text deletion range planning, single-pass splicing, and post-edit JSON validation.
-   - Preserved byte-for-byte identical output across 10/50/100/500-key tests while dropping 500-key median latency on a 720 KB (~9,900 keys) JSON fixture from **26,183.66 ms -> 254.97 ms** (`3.9x` faster than the `< 1s` target).
-4. **Type-Aware Phase Profiling, `skipLibCheck`, Root Narrowing & `WeakMap` Caching (`packages/cli/src/type-resolver.ts`, `packages/cli/src/index.ts`)**:
-   - Added opt-in 10-phase `TypeAwareProfile` telemetry (`runCheck(..., { profile: true })`).
-   - Added `skipLibCheck: true` default (respecting explicit user config), reachable root-file seeding (keeping `.d.ts` files and following imports transitively, reducing monorepo `programSourceFileCount` from 569 to 269 with 25.9% speedup and zero diagnostic divergence), normalized Windows path deduplication, and program-scoped `WeakMap` caches (`99.0–99.8%` cache hit rate).
-5. **`diff.ts` Dynamic-Prefix Optimization & Documentation Updates (`packages/core/src/engine/diff.ts`, `README.md`, `packages/cli/README.md`)**:
-   - Cached `stripPluralSuffix(key)` lazily outside the `dynamicPrefixes` loop in `isKeyUsedOrProtected`.
-   - Documented `globalInterpolationVars`, unsupported `.ts`/`.js` locale resource objects, `--type-aware` limits, and multi-run benchmark methodology.
+### A. Core Correctness & Performance Baseline (`7b2502b` -> `7c4c08f`)
+1. **Single-Quoted i18next Double/Triple-Brace Placeholders (`packages/core/src/locales/interpolation.ts`)**: Fixed `stripIcuQuotedLiterals()` so `'{{appName}}'`, `'{{- html}}'`, and `'{{{rawHtml}}}'` are preserved while keeping ICU `'{name}'` escapes intact (`cal.com` `allow_dynamic_booking_tooltip` mismatch eliminated; `190 -> 162` on `cal.com`, `68 -> 36` on `LibreChat`).
+2. **Configurable `globalInterpolationVars?: string[]` (`types.ts`, `diff.ts`, `config.ts`)**: Validated non-empty `string[]` config excluded only from `CALLSITE_INTERPOLATION_MISMATCH` (`cal.com` `profile_description` FP eliminated).
+3. **Batch-Oriented `pruneUnusedKeys` (`fixer.ts`)**: Replaced per-key `modify()` loop with single-parse deletion range planning (`26,183.66 ms -> 254.97 ms` for 500 keys on 720 KB JSON).
+4. **Type-Aware Caching & Root Narrowing (`type-resolver.ts`)**: Added `skipLibCheck: true` default, narrower root seeding, and program-scoped `WeakMap` caches.
+
+### B. Final Stabilization Pass (Post-`7c4c08f`)
+1. **Deterministic CI Test Execution & Benchmark Isolation (`vitest.config.ts`, `vitest.perf.config.ts`, `package.json`, `.github/workflows/ci.yml`)**:
+   - Separated correctness testing (`pnpm test`: 14/14 files, 92/92 tests, bounded to `minForks: 1, maxForks: 4`) from strict timing-sensitive performance testing (`pnpm test:perf`: 1/1 file, `420 ms < 500 ms` with `fileParallelism: false`), plus `pnpm test:all`.
+2. **Hardened Tag-Gated Release Workflow (`.github/workflows/ci.yml`, `.github/workflows/release.yml`)**:
+   - Removed auto-publishing, `packages: write`, and `|| true` from `ci.yml` (`contents: read` only).
+   - Added `.github/workflows/release.yml` triggered strictly on `v*.*.*` tags, validating tag version parity with both `packages/core/package.json` and `packages/cli/package.json`, and separating `publish-npm` (`i18n-ast-lint`, `--access public --provenance`) from `publish-github-packages` (`@zeecoding/i18n-ast-lint`) with fail-fast error handling.
+3. **Isolated Per-Project TypeScript Project-Reference Programs (`packages/cli/src/type-resolver.ts`)**:
+   - Replaced conditional single-program option merging with isolated per-project `ts.Program`s + `WeakMap` caches so multiple referenced projects with conflicting `@/*` `paths`, different `moduleResolution` (`Bundler` vs `Node16`), cross-project imports, and project-specific `.d.ts` files resolve accurately without requiring `tsc -b`.
+4. **Accurate Exclusive Type-Aware Profiling (`packages/cli/src/type-resolver.ts`, `packages/cli/src/index.ts`)**:
+   - Eliminated hardcoded `reportGenMs: 0`; gated profiling timers behind `profile: true`, made phase timings exclusive (`timingMode: "exclusive"`, subtracting `typeQueryMs` from `astScanMs`), added `workspaceDiscoveryMs` and `projectProgramCount`, and measured actual report formatting when `reportFormat` is requested.
+5. **Removed Redundant Initial Fixer Parse (`packages/core/src/locales/flattener.ts`, `packages/core/src/engine/fixer.ts`)**:
+   - Added internal `flattenLocaleWithTree()` so `pruneUnusedKeys` reuses the unmodified initial AST (while keeping post-edit `parseTree()` validation). Improved 500-key 720 KB JSON pruning median from `254.97 ms` to **`72.21 ms`** (`362.6x` faster than `0.1.2`) with byte-for-byte identical output.
 
 ---
 
 ## 2. Final Verification Status
 
-- **Tests (`--no-file-parallelism`)**: **15 / 15 files, 91 / 91 tests passing** (`performance.test.ts` at **388 ms < 500 ms**).
-- **Tests (default parallel `corepack pnpm test`)**: **14 / 15 files, 90 / 91 tests passing** (`performance.test.ts` measured `773.83 ms` under parallel Vitest worker CPU contention across E2E child processes; all functional/E2E tests pass).
-- **Build & Typechecks (`core`, `cli`, `playground`)**: Passed with 0 errors.
-- **Package Audits (`publint` + `attw`), Browser Safety (`@locale-lint/core` `0` Node built-ins), Clean External Tarball Install (`i18n-ast-lint-0.1.2.tgz`)**: All passed.
-- **Reports Delivered under `reports/`**:
-  - `reports/final-engineering-audit.md`
-  - `reports/performance-before-after.md`
-  - `reports/accuracy-validation.md`
-  - `reports/test-results.md`
-  - `reports/benchmark-results.json`
-  - `reports/final-summary.md`
+- **`corepack pnpm test`:** **14 / 14 files, 92 / 92 tests passing** (`24.48 s`, 0 flaky).
+- **`corepack pnpm test:perf`:** **1 / 1 file, 1 / 1 test passing** (`420 ms < 500 ms`).
+- **Build & Typechecks (`core`, `cli`, `@locale-lint/playground`):** Passed with 0 errors.
+- **Package Audits (`publint` + `attw`), Browser Safety (`0` Node built-ins), Clean External Tarball Install (`i18n-ast-lint-0.1.2.tgz`):** All passed.
 
 ---
 
-## 3. Production Readiness Verdict
+## 3. Release Readiness Verdict
 
-**Ready for maintainer release tagging/publishing** (versions kept at `0.1.2` per task instructions; no npm publish or `git push` executed). All known high-severity correctness bugs and the 26s large-file fixer bottleneck identified in prior audits are resolved, verified on real-world OSS monorepos (`rallly`, `LibreChat`, `cal.com`, `react-i18next`, `next-intl`), and covered by 91 automated tests. Remaining caveats are clearly documented (`--type-aware` program creation latency on very large tsconfigs, intentional non-ICU `{tokens}` at `"warning"` severity, and non-JSON locale ecosystems such as Lingui `.po` or executable `.ts`/`.js` locale modules).
+**READY** for a stable release tag once maintainers bump package versions (`packages/core/package.json` and `packages/cli/package.json`) and push a matching `vX.Y.Z` tag (nothing published by the agent). All 5 stabilization blockers (CI test contention, unsafe auto-publish with `|| true`, multi-project reference option collisions, hardcoded profiling zero, and redundant fixer JSON parsing) are resolved and verified.

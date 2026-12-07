@@ -12,6 +12,8 @@
   "scripts": {
     "build": "corepack pnpm --filter @locale-lint/core run build && corepack pnpm --filter i18n-ast-lint run build",
     "test": "vitest run",
+    "test:perf": "vitest run --config vitest.perf.config.ts",
+    "test:all": "corepack pnpm run test && corepack pnpm run test:perf",
     "bench": "vitest bench",
     "typecheck": "corepack pnpm --filter @locale-lint/core run typecheck && corepack pnpm --filter i18n-ast-lint run typecheck",
     "audit:pkg": "corepack pnpm --filter @locale-lint/core run audit:pkg && corepack pnpm --filter i18n-ast-lint run audit:pkg"

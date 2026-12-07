@@ -69,6 +69,18 @@ export function flattenLocale(
   rawJson: string,
   options?: FlattenOptions
 ): FlattenedLocale {
+  return flattenLocaleWithTree(rawJson, options).flattened;
+}
+
+/**
+ * Internal helper returning both the flattened locale representation and the parsed
+ * `jsonc-parser` root AST node for the unmodified `rawJson` so callers like `pruneUnusedKeys`
+ * avoid parsing the same document twice.
+ */
+export function flattenLocaleWithTree(
+  rawJson: string,
+  options?: FlattenOptions
+): { flattened: FlattenedLocale; root: JsonNode } {
   const keySeparator = options?.keySeparator ?? ".";
   const errors: ParseError[] = [];
   const root = parseTree(rawJson, errors, {
@@ -251,11 +263,14 @@ export function flattenLocale(
   }
 
   return {
-    values,
-    entries,
-    duplicates,
-    allEntries,
-    collisions,
+    flattened: {
+      values,
+      entries,
+      duplicates,
+      allEntries,
+      collisions,
+    },
+    root,
   };
 }
 

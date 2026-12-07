@@ -71,3 +71,5 @@ Computed directly from `reports/raw/accuracy-ledger.json` (zero manual arithmeti
   - **False Negatives Found in Sampled Runs (`FN`):** **`0`** (after fixing `createTranslator` and nested/callsite extraction in `next-intl-playground`)
 - **Total Diagnostics Emitted Across All 7 Runs:** `195,313`
 - **Unverified Diagnostics (Not Extrapolated):** `195,288` (primarily upstream cross-locale missing translation backlogs across 44 locales in `LibreChat` and `cal.com`).
+
+> **Stabilization Pass Note (`7c4c08f` -> working tree):** Diagnostic semantics for JSON locales and AST extraction were preserved unchanged; the only semantic improvement is isolating multiple TypeScript project references into per-project `ts.Program`s under `--type-aware`, preventing cross-project `paths`/`moduleResolution` collisions.

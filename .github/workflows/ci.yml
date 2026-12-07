@@ -8,37 +8,22 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 22
           cache: pnpm
-          registry-url: "https://npm.pkg.github.com"
-          scope: "@zeecoding"
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm typecheck
+      - run: pnpm --filter @locale-lint/playground run typecheck
       - run: pnpm test
+      - run: pnpm test:perf
       - run: pnpm audit:pkg
       - run: pnpm --filter @locale-lint/playground run build
-      - name: Publish to GitHub Packages
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        working-directory: packages/cli
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          node -e '
-            const fs = require("fs");
-            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-            pkg.name = "@zeecoding/i18n-ast-lint";
-            pkg.publishConfig = { registry: "https://npm.pkg.github.com" };
-            fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2));
-          '
-          npm publish --ignore-scripts || true

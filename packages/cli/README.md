@@ -190,7 +190,8 @@ Automatic pruning (`i18n-ast-lint fix`) refuses to delete any keys unless `--for
 - **Global default interpolation variables**: Use `"globalInterpolationVars": ["appName"]` in config to exempt globally injected variables from `CALLSITE_INTERPOLATION_MISMATCH` without weakening cross-locale `INTERPOLATION_MISMATCH` checks.
 - **Non-JSON locale ecosystems**: Lingui `.po` catalogs, TypeScript/JavaScript key-value locale resource exports (`.ts`/`.js`), `.yaml`, `.arb`, and `.vue` / `.svelte` SFC templates are intentionally unsupported.
 - **Intentional non-ICU `{tokens}`**: Messages containing spaces inside single braces (e.g., `"{Event type title}"`) emit `"warning"`-level `INVALID_ICU_SYNTAX` diagnostics; keep `failOn.invalidIcuSyntax: false` (the default) if your project uses that convention.
-- **Parallel Vitest contention**: The 500-file `< 500ms` latency assertion in `performance.test.ts` passes at ~407ms standalone (~100ms median in compiled Node benchmarks), though running all 15 Vitest test files concurrently under heavy CPU contention can inflate timing measurements.
+- **TypeScript project references (`--type-aware`)**: Solution-style `tsconfig.json` `references` are compiled as isolated per-project `ts.Program` instances so conflicting `paths`, `baseUrl`, `moduleResolution`, and `.d.ts` files do not collide; composite projects that expose only built `.d.ts` outputs (without source files on disk) still require `tsc -b` first.
+- **Performance test isolation**: `pnpm test` runs all correctness, unit, regression, fuzz, and E2E suites deterministically; `pnpm test:perf` runs the strict 500-file `< 500ms` benchmark test in isolation (`vitest.perf.config.ts`).
 
 ---
 
@@ -248,15 +249,19 @@ if (report.summary.unusedCount > 0 && !report.summary.unresolvedCount) {
 
 ---
 
-## Contributing
+## Contributing & Release Workflow
 
 ```bash
 corepack pnpm install
 corepack pnpm build
 corepack pnpm typecheck
-corepack pnpm test
-corepack pnpm audit:pkg
+corepack pnpm test        # Correctness, unit, regression, fuzz, and CLI E2E suites
+corepack pnpm test:perf   # Isolated 500-file < 500ms performance threshold test
+corepack pnpm audit:pkg   # publint + @arethetypeswrong/cli
 ```
+
+- **CI (`.github/workflows/ci.yml`)**: Runs on pushes and pull requests to `main` with read-only permissions (`contents: read`). Never publishes packages.
+- **Releases (`.github/workflows/release.yml`)**: Triggered explicitly by semantic version tags (`v*.*.*`). Validates that the tag matches both `packages/core/package.json` and `packages/cli/package.json`, runs the full verification suite, and publishes `i18n-ast-lint` to npm (`NPM_TOKEN`) and `@zeecoding/i18n-ast-lint` to GitHub Packages (`GITHUB_TOKEN`) in separate jobs without swallowing publish errors.
 
 ## License
 

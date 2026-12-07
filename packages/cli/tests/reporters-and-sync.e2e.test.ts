@@ -249,7 +249,7 @@ describe("Phase 4: CLI sync Command & CI Reporters (--format github | sarif)", (
     expect(sarif.$schema).toContain("sarif-2.1.0");
     const run = sarif.runs[0]!;
     expect(run.tool.driver.name).toBe("i18n-ast-lint");
-    expect(run.tool.driver.version).toBe("0.1.2");
+    expect(run.tool.driver.version).toBe("0.1.3");
     expect(run.tool.driver.rules.length).toBeGreaterThanOrEqual(8);
     expect(run.results.some((r) => r.ruleId === "INTERPOLATION_MISMATCH" && r.level === "error")).toBe(true);
     expect(run.results.some((r) => r.ruleId === "CALLSITE_INTERPOLATION_MISMATCH" && r.level === "warning")).toBe(true);

@@ -8,13 +8,24 @@ export default defineConfig({
     },
   },
   test: {
-    include: [
-      "packages/**/tests/**/*.test.ts",
+    include: ["packages/**/tests/**/*.test.ts"],
+    exclude: [
+      "**/node_modules/**",
+      "**/dist/**",
+      "packages/**/tests/benchmarks/**/*.test.ts",
     ],
     benchmark: {
-      include: [
-        "packages/**/tests/**/*.bench.ts",
-      ],
+      include: ["packages/**/tests/**/*.bench.ts"],
+    },
+    poolOptions: {
+      threads: {
+        minThreads: 1,
+        maxThreads: 4,
+      },
+      forks: {
+        minForks: 1,
+        maxForks: 4,
+      },
     },
     globals: false,
     environment: "node",

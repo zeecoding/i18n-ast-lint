@@ -5,7 +5,7 @@ import {
   type Node as JsonNode,
   type ParseError,
 } from "jsonc-parser";
-import { flattenLocale } from "../locales/flattener.js";
+import { flattenLocaleWithTree } from "../locales/flattener.js";
 
 interface TextDeleteRange {
   start: number;
@@ -32,7 +32,8 @@ export function pruneUnusedKeys(
     return rawJson;
   }
 
-  const flattened = flattenLocale(rawJson, { keySeparator });
+  // Parse the original document once and reuse its AST for path resolution and offset planning.
+  const { flattened, root } = flattenLocaleWithTree(rawJson, { keySeparator });
   const collidingKeys = new Set(
     flattened.collisions?.map((c) => c.key) ?? []
   );
@@ -68,15 +69,6 @@ export function pruneUnusedKeys(
   }
 
   if (targetPaths.length === 0) {
-    return rawJson;
-  }
-
-  const treeErrors: ParseError[] = [];
-  const root = parseTree(rawJson, treeErrors, {
-    allowTrailingComma: false,
-    disallowComments: true,
-  });
-  if (treeErrors.length > 0 || !root || root.type !== "object") {
     return rawJson;
   }
 
