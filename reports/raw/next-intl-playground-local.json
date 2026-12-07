@@ -1,7 +1,7 @@
 {
   "target": "next-intl-playground",
   "exitCode": 1,
-  "wallMs": 625.56,
+  "wallMs": 3890.4,
   "stderr": "",
   "report": {
     "summary": {
@@ -18,7 +18,7 @@
       "keyCollisionCount": 0,
       "parseErrorCount": 0,
       "invalidIcuSyntaxCount": 0,
-      "durationMs": 102
+      "durationMs": 799
     },
     "diagnosticCountsByType": {
       "MISSING_KEY": 2,

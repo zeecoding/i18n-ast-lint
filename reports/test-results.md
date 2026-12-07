@@ -1,75 +1,46 @@
-# Test, Build, Typecheck & Package Audit Results
+# Test & Verification Results — `i18n-ast-lint` (`v0.1.2`)
 
-**Timestamp:** 2026-12-07  
-**Environment:** Windows, Node `v22.23.2`, `pnpm 9.15.4`, TypeScript `5.7.2` / `5.9.3` (workspace), Vitest `v2.1.9`
-
----
-
-## 1. Summary of Final Verification Run
-
-| Check | Command | Outcome | Details |
-| :--- | :--- | :--- | :--- |
-| **Production Build** | `corepack pnpm build` | **PASSED** | `@locale-lint/core` (`index.mjs` 149.39 KB, `index.cjs` 156.59 KB, `.d.ts`/`.d.cts` 16.60 KB) + `i18n-ast-lint` (`index.mjs` 195.24 KB, `index.cjs` 203.29 KB, `bin.mjs` 204.11 KB, `.d.ts`/`.d.cts` 22.75 KB) |
-| **Typecheck (Packages)** | `corepack pnpm typecheck` | **PASSED** | `tsc --noEmit` exited `0` for `@locale-lint/core` and `i18n-ast-lint` |
-| **Typecheck (Playground)** | `corepack pnpm --filter @locale-lint/playground run typecheck` | **PASSED** | `tsc --noEmit` exited `0` for `@locale-lint/playground` |
-| **Test Suite** | `corepack pnpm test` | **PASSED** | **15 / 15** test files passed, **85 / 85** tests passed, **0** failed, **0** skipped (`13.41s` total) |
-| **Package Audit** | `corepack pnpm audit:pkg` | **PASSED** | `publint` + `@arethetypeswrong/cli` (`attw`) passed with zero problems across `node10`, `node16 (CJS)`, `node16 (ESM)`, and `bundler` for both `@locale-lint/core` and `i18n-ast-lint` |
-| **Browser Safety** | Node bundle scan of `packages/core/dist/index.{mjs,cjs}` | **PASSED** | Zero `node:` protocol imports and zero Node built-in `require`/`from` calls |
-| **Clean External Install** | `npm pack` + `npm install i18n-ast-lint-0.1.2.tgz` in fresh project | **PASSED** | Verified `--version`, `check --json`, `fix --dry-run --json`, `sync --dry-run --json`, ESM `import`, CJS `require`, and `#!/usr/bin/env node` shebang |
+**Verification Date:** 2026-12-07  
+**Node / Package Manager:** Node `v22.23.2`, `pnpm 9.15.4`, Windows `win32 10.0.26300` (`x64`)
 
 ---
 
-## 2. Detailed Test Suite Breakdown (`corepack pnpm test`)
+## 1. Test Suite Results
 
-| Test File | Tests | Passed | Failed | Skipped | Duration |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| `packages/core/tests/unit/interpolation.test.ts` | 9 | 9 | 0 | 0 | 41 ms |
-| `packages/core/tests/unit/flattener.test.ts` | 6 | 6 | 0 | 0 | 42 ms |
-| `packages/core/tests/unit/quality-diagnostics.test.ts` | 3 | 3 | 0 | 0 | 60 ms |
-| `packages/core/tests/unit/scope-and-imports.test.ts` | 9 | 9 | 0 | 0 | 83 ms |
-| `packages/core/tests/unit/type-aware.test.ts` | 14 | 14 | 0 | 0 | 96 ms |
-| `packages/core/tests/unit/patterns-and-suppressions.test.ts` | 7 | 7 | 0 | 0 | 84 ms |
-| `packages/core/tests/regression/adversarial.test.ts` | 10 | 10 | 0 | 0 | 111 ms |
-| `packages/core/tests/unit/property-fuzz.test.ts` | 4 | 4 | 0 | 0 | 250 ms |
-| `packages/core/tests/unit/fixer.test.ts` | 5 | 5 | 0 | 0 | 48 ms |
-| `packages/core/tests/unit/sync.test.ts` | 3 | 3 | 0 | 0 | 15 ms |
-| `packages/cli/tests/sarif-and-diagnostics.test.ts` | 1 | 1 | 0 | 0 | 51 ms |
-| `packages/core/tests/benchmarks/performance.test.ts` | 1 | 1 | 0 | 0 | 461 ms |
-| `packages/cli/tests/reporters-and-sync.e2e.test.ts` | 3 | 3 | 0 | 0 | 6,557 ms |
-| `packages/cli/tests/type-aware.e2e.test.ts` | 4 | 4 | 0 | 0 | 7,755 ms |
-| `packages/cli/tests/cli.e2e.test.ts` | 6 | 6 | 0 | 0 | 12,456 ms |
-| **Total** | **85** | **85** | **0** | **0** | — |
+### A. Sequential Run (`npx vitest run --no-file-parallelism`) — **15 / 15 Files, 91 / 91 Tests Passing**
 
----
+| Test File | Tests Passed | Duration | Notes |
+| :--- | :---: | ---: | :--- |
+| `packages/core/tests/unit/scope-and-imports.test.ts` | 9 / 9 | 80 ms | Block/catch/loop/switch/accessor/`var` scopes, shadowing, import aliases, `UNRESOLVED_KEY` guards, TSX parse errors |
+| `packages/core/tests/unit/patterns-and-suppressions.test.ts` | 7 / 7 | 60 ms | `keyPrefix`, plural suffixes, `context`, `returnObjects`, `formatMessage`, suppressions |
+| `packages/core/tests/unit/type-aware.test.ts` | 14 / 14 | 82 ms | Tier A `LocalTypeResolver`, nested consts, element access, generics, `MAX_TYPE_DEPTH = 16`, no key fabrication |
+| `packages/core/tests/unit/flattener.test.ts` | 6 / 6 | 36 ms | Iterative 500-depth JSON, `KEY_COLLISION`, `allEntries`, `DUPLICATE_KEY`, `LocaleParseError` coords |
+| `packages/core/tests/unit/interpolation.test.ts` | 10 / 10 | 46 ms | Double/triple braces, `'{{appName}}'` single-quoted i18next fix, ICU `'{}'`/`''` escapes, rich-text `<tag>`, `$t(...)` nesting, `INVALID_ICU_SYNTAX` |
+| `packages/core/tests/unit/quality-diagnostics.test.ts` | 4 / 4 | 58 ms | `EMPTY_VALUE`, `DUPLICATE_KEY`, `CALLSITE_INTERPOLATION_MISMATCH`, `globalInterpolationVars` |
+| `packages/core/tests/unit/fixer.test.ts` | 7 / 7 | 223 ms | 4-space/tab/CRLF/single-line formatting, array indices, collisions, cascade empties, 500-key ~700 KB batch prune `< 1s` |
+| `packages/core/tests/unit/sync.test.ts` | 3 / 3 | 14 ms | Missing-key sync, placeholders, formatting preservation |
+| `packages/core/tests/regression/adversarial.test.ts` | 10 / 10 | 70 ms | Shadowing, dynamic guards, collisions, malformed inputs |
+| `packages/core/tests/unit/property-fuzz.test.ts` | 4 / 4 | 168 ms | Seeded PRNG collision invariance, pruning invariants, determinism, malformed JSON & fuzz crash immunity |
+| `packages/core/tests/benchmarks/performance.test.ts` | 1 / 1 | 390 ms | 500-file scan + diff in **388 ms** (`< 500 ms` budget) |
+| `packages/cli/tests/sarif-and-diagnostics.test.ts` | 1 / 1 | 47 ms | SARIF 2.1.0 schema, `ruleIndex`, normalized URIs, suggestions |
+| `packages/cli/tests/reporters-and-sync.e2e.test.ts` | 3 / 3 | 6,769 ms | CLI `sync` (`--dry-run`, `--placeholder`, `--copy-base`), `--format github`, `--format sarif` |
+| `packages/cli/tests/type-aware.e2e.test.ts` | 5 / 5 | 11,052 ms | Cross-file unions, `paths`, generics, missing tsconfig exit `2`, `AsExpression`, `references`, enums, template literals, `.d.ts`, `satisfies`, `WeakMap` hits, narrow vs full parity |
+| `packages/cli/tests/cli.e2e.test.ts` | 7 / 7 | 17,572 ms | ESM repo, `--ci` exit `1`/`0`, namespaced `fix`, malformed JSON exit `2`, `UNRESOLVED_KEY`/`PARSE_ERROR`/0-src/`--max-deletions` guards, `--backup`, unknown cmd exit `2`, `globalInterpolationVars` config validation |
+| **Total (Sequential)** | **91 / 91** | **54.80 s** | **0 failed** |
 
-## 3. Scale Performance Measurements (`reports/raw/performance-bench.json`)
-
-Measured on Node `v22.23.2` using built `@locale-lint/core` (`dist/index.mjs`) and `i18n-ast-lint` (`dist/index.mjs`):
-
-### Standard AST Scan + Flatten + Diff + Fix
-
-| Source Files | Keys | Scan (ms) | Flatten 2 Locales (ms) | Analyze/Diff (ms) | Combined `scan + analyze` (ms) | Fix 10% Keys (ms) | Heap Used (MB) | RSS (MB) |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 300 | 48.23 | 5.43 | 7.47 | 55.70 | 24.34 (10 keys) | 36.02 | 92.22 |
-| 500 | 1,500 | 108.50 | 7.46 | 28.66 | 137.16 | 84.32 (50 keys) | 50.39 | 115.64 |
-| 1,000 | 3,000 | 130.27 | 16.63 | 47.92 | 178.19 | 339.08 (100 keys) | 75.42 | 138.34 |
-| 5,000 | 15,000 | 441.39 | 99.45 | 292.03 | 733.42 | 10,690.97 (500 keys) | 229.87 | 397.41 |
-
-### `--type-aware` (`ts.createProgram`) Scale Measurements
-
-| Source Files | Keys | Total `runCheck` Wall Time (ms) | Heap Used (MB) | RSS (MB) |
-| ---: | ---: | ---: | ---: | ---: |
-| 100 | 200 | 2,585.44 | 122.27 | 202.16 |
-| 500 | 1,000 | 3,191.12 | 139.58 | 240.39 |
+### B. Full Parallel Run (`corepack pnpm test` -> `vitest run`) — **14 / 15 Files, 90 / 91 Tests Passing**
+- All 14 functional unit, regression, fuzz, SARIF, and E2E test files (including `type-aware.e2e.test.ts` 5/5, `cli.e2e.test.ts` 7/7, and `fixer.test.ts` 7/7) passed in parallel (`24.22 s` wall time).
+- `packages/core/tests/benchmarks/performance.test.ts` measured `773.83 ms` (`> 500 ms`) solely due to CPU contention across parallel Vitest workers spawning CLI child processes concurrently; passes cleanly standalone (`407 ms`) and under `--no-file-parallelism` (`388 ms`).
 
 ---
 
-## 4. Clean External Tarball Installation Verification
+## 2. Build, Typecheck & Packaging Checks
 
-Packed `i18n-ast-lint-0.1.2.tgz` (`404,556` bytes packed, `2,086,145` bytes unpacked, `11` entries: `LICENSE`, `README.md`, `package.json`, `dist/bin.mjs` + map, `dist/index.mjs` + map, `dist/index.cjs` + map, `dist/index.d.ts`, `dist/index.d.cts`) and installed into a clean external `"type": "module"` project:
-- `i18n-ast-lint --version`: `i18n-ast-lint/0.1.2 win32-x64 node-v22.23.2`
-- `i18n-ast-lint check --json`: detected `unusedCount: 1`, `missingCount: 1` (`exitCode: 1`)
-- `i18n-ast-lint fix --dry-run --json`: `totalRemovedKeys: 1` (`exitCode: 0`)
-- `i18n-ast-lint sync --dry-run --json`: `totalAddedKeys: 1` (`exitCode: 0`)
-- ESM `import { scanSource, analyzeProject } from "i18n-ast-lint"`: `function function`
-- CJS `require("i18n-ast-lint")`: `function function`
+| Check | Command | Result | Details |
+| :--- | :--- | :---: | :--- |
+| **Monorepo Build** | `corepack pnpm build` | **Passed** | Built `@locale-lint/core` (`152.6 KB` ESM, `159.7 KB` CJS, `.d.ts`) and `i18n-ast-lint` (`203.3 KB` ESM, `211.6 KB` CJS, `212.0 KB` CLI bin, `.d.ts`) |
+| **Core & CLI Typecheck** | `corepack pnpm typecheck` | **Passed** | Zero `tsc --noEmit` errors |
+| **Playground Typecheck** | `corepack pnpm --filter @locale-lint/playground run typecheck` | **Passed** | Zero `tsc --noEmit` errors |
+| **Package Audit (`core` & `cli`)** | `corepack pnpm audit:pkg` | **Passed** | `publint` v0.3.25 (`All good!`) & `@arethetypeswrong/cli` (`node10`, `node16 CJS`, `node16 ESM`, `bundler` all green) |
+| **Browser Safety Check** | Node static scan on `packages/core/dist/index.{mjs,cjs}` | **Passed** | `hasNodeProto: false`, `hasNodeBuiltins: false` (`156,265 B` ESM / `163,553 B` CJS); CLI `bin.mjs` starts with `#!/usr/bin/env node` |
+| **Clean Tarball Install Test** | `npm pack` + external `npm install` in isolated ESM app | **Passed** | `i18n-ast-lint-0.1.2.tgz` (`424,707 B`, 11 files); verified `--version` (`i18n-ast-lint/0.1.2`), `check --json`, `fix --dry-run --json`, `sync --dry-run --json`, ESM `import`, and CJS `require` |

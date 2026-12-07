@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-07T12:05:15.184Z",
+  "generatedAt": "2026-12-07T13:12:03.759Z",
   "nodeVersion": "v22.23.2",
   "results": [
     {
       "id": "rallly",
       "name": "Rallly (apps/web)",
       "repoUrl": "https://github.com/lukevella/rallly",
-      "commitSha": "a694196fc4a0fc142dfafa93237ee8762f9f6aa2",
+      "commitSha": "07231a87625bd99122ee7770b3dbd92f40873974",
       "library": "react-i18next + i18next-icu",
       "monorepo": true,
-      "sourceDirBytes": 3705401,
+      "sourceDirBytes": 3707060,
       "localeFilesCount": 19,
       "scanConfig": {
         "src": "src",
@@ -20,7 +20,7 @@
       "baseline": {
         "version": "0.1.2 (npm)",
         "exitCode": 1,
-        "wallMs": 4662.74,
+        "wallMs": 14633.95,
         "summary": {
           "totalFilesScanned": 844,
           "totalKeysFound": 2088,
@@ -32,13 +32,13 @@
           "emptyValueCount": 0,
           "duplicateKeyCount": 0,
           "callsiteMismatchCount": 0,
-          "durationMs": 3020
+          "durationMs": 10832
         }
       },
       "local": {
         "version": "0.1.2 (local)",
         "exitCode": 1,
-        "wallMs": 3616.1,
+        "wallMs": 11100.13,
         "summary": {
           "totalFilesScanned": 844,
           "totalKeysFound": 2088,
@@ -53,7 +53,7 @@
           "keyCollisionCount": 0,
           "parseErrorCount": 0,
           "invalidIcuSyntaxCount": 0,
-          "durationMs": 2159
+          "durationMs": 7161
         }
       }
     },
@@ -78,7 +78,7 @@
       "baseline": {
         "version": "0.1.2 (npm)",
         "exitCode": 1,
-        "wallMs": 12276.11,
+        "wallMs": 28921.64,
         "summary": {
           "totalFilesScanned": 1563,
           "totalKeysFound": 4756,
@@ -90,19 +90,19 @@
           "emptyValueCount": 1,
           "duplicateKeyCount": 0,
           "callsiteMismatchCount": 0,
-          "durationMs": 9129
+          "durationMs": 19826
         }
       },
       "local": {
         "version": "0.1.2 (local)",
         "exitCode": 1,
-        "wallMs": 8364.02,
+        "wallMs": 21978.76,
         "summary": {
           "totalFilesScanned": 1563,
           "totalKeysFound": 4781,
           "unusedCount": 0,
           "missingCount": 157235,
-          "mismatchCount": 68,
+          "mismatchCount": 36,
           "dynamicCount": 0,
           "unresolvedCount": 344,
           "emptyValueCount": 1,
@@ -111,7 +111,7 @@
           "keyCollisionCount": 0,
           "parseErrorCount": 0,
           "invalidIcuSyntaxCount": 2,
-          "durationMs": 4599
+          "durationMs": 12359
         }
       }
     },
@@ -136,7 +136,7 @@
       "baseline": {
         "version": "0.1.2 (npm)",
         "exitCode": 1,
-        "wallMs": 15775.59,
+        "wallMs": 31801.57,
         "summary": {
           "totalFilesScanned": 2125,
           "totalKeysFound": 2969,
@@ -148,19 +148,19 @@
           "emptyValueCount": 1,
           "duplicateKeyCount": 0,
           "callsiteMismatchCount": 4,
-          "durationMs": 12078
+          "durationMs": 23132
         }
       },
       "local": {
         "version": "0.1.2 (local)",
         "exitCode": 1,
-        "wallMs": 7350.37,
+        "wallMs": 24712.52,
         "summary": {
           "totalFilesScanned": 2129,
           "totalKeysFound": 2991,
           "unusedCount": 0,
           "missingCount": 37006,
-          "mismatchCount": 193,
+          "mismatchCount": 162,
           "dynamicCount": 15,
           "unresolvedCount": 171,
           "emptyValueCount": 1,
@@ -168,9 +168,15 @@
           "callsiteMismatchCount": 4,
           "keyCollisionCount": 0,
           "parseErrorCount": 0,
-          "invalidIcuSyntaxCount": 23,
-          "durationMs": 5183
+          "invalidIcuSyntaxCount": 22,
+          "durationMs": 16887
         }
+      },
+      "calcomVerification": {
+        "allowDynamicBookingTooltipInterpMismatches": 0,
+        "beforeGlobalVarsCallsiteMismatchCount": 4,
+        "afterGlobalVarsCallsiteMismatchCount": 3,
+        "afterGlobalVarsWallMs": 25370.56
       }
     },
     {
@@ -191,7 +197,7 @@
       "baseline": {
         "version": "0.1.2 (npm)",
         "exitCode": 0,
-        "wallMs": 536.25,
+        "wallMs": 3011.8,
         "summary": {
           "totalFilesScanned": 4,
           "totalKeysFound": 4,
@@ -203,13 +209,13 @@
           "emptyValueCount": 0,
           "duplicateKeyCount": 0,
           "callsiteMismatchCount": 0,
-          "durationMs": 37
+          "durationMs": 217
         }
       },
       "local": {
         "version": "0.1.2 (local)",
         "exitCode": 0,
-        "wallMs": 579.19,
+        "wallMs": 3303.97,
         "summary": {
           "totalFilesScanned": 4,
           "totalKeysFound": 4,
@@ -224,7 +230,7 @@
           "keyCollisionCount": 0,
           "parseErrorCount": 0,
           "invalidIcuSyntaxCount": 0,
-          "durationMs": 35
+          "durationMs": 221
         }
       }
     },
@@ -246,7 +252,7 @@
       "baseline": {
         "version": "0.1.2 (npm)",
         "exitCode": 0,
-        "wallMs": 516.99,
+        "wallMs": 3236.26,
         "summary": {
           "totalFilesScanned": 7,
           "totalKeysFound": 7,
@@ -258,13 +264,13 @@
           "emptyValueCount": 0,
           "duplicateKeyCount": 0,
           "callsiteMismatchCount": 0,
-          "durationMs": 39
+          "durationMs": 322
         }
       },
       "local": {
         "version": "0.1.2 (local)",
         "exitCode": 0,
-        "wallMs": 594.76,
+        "wallMs": 3540.25,
         "summary": {
           "totalFilesScanned": 7,
           "totalKeysFound": 7,
@@ -279,7 +285,7 @@
           "keyCollisionCount": 0,
           "parseErrorCount": 0,
           "invalidIcuSyntaxCount": 0,
-          "durationMs": 42
+          "durationMs": 295
         }
       }
     },
@@ -301,7 +307,7 @@
       "baseline": {
         "version": "0.1.2 (npm)",
         "exitCode": 0,
-        "wallMs": 615.16,
+        "wallMs": 3383.37,
         "summary": {
           "totalFilesScanned": 20,
           "totalKeysFound": 20,
@@ -313,13 +319,13 @@
           "emptyValueCount": 0,
           "duplicateKeyCount": 0,
           "callsiteMismatchCount": 0,
-          "durationMs": 83
+          "durationMs": 498
         }
       },
       "local": {
         "version": "0.1.2 (local)",
         "exitCode": 0,
-        "wallMs": 566.51,
+        "wallMs": 3343.01,
         "summary": {
           "totalFilesScanned": 20,
           "totalKeysFound": 20,
@@ -334,7 +340,7 @@
           "keyCollisionCount": 0,
           "parseErrorCount": 0,
           "invalidIcuSyntaxCount": 0,
-          "durationMs": 54
+          "durationMs": 390
         }
       }
     },
@@ -356,7 +362,7 @@
       "baseline": {
         "version": "0.1.2 (npm)",
         "exitCode": 1,
-        "wallMs": 629.73,
+        "wallMs": 3675.89,
         "summary": {
           "totalFilesScanned": 54,
           "totalKeysFound": 56,
@@ -368,13 +374,13 @@
           "emptyValueCount": 0,
           "duplicateKeyCount": 0,
           "callsiteMismatchCount": 4,
-          "durationMs": 152
+          "durationMs": 994
         }
       },
       "local": {
         "version": "0.1.2 (local)",
         "exitCode": 1,
-        "wallMs": 625.56,
+        "wallMs": 3890.4,
         "summary": {
           "totalFilesScanned": 54,
           "totalKeysFound": 56,
@@ -389,23 +395,9 @@
           "keyCollisionCount": 0,
           "parseErrorCount": 0,
           "invalidIcuSyntaxCount": 0,
-          "durationMs": 102
+          "durationMs": 799
         }
       }
-    },
-    {
-      "id": "twenty",
-      "name": "Twenty (packages/twenty-front)",
-      "repoUrl": "https://github.com/twentyhq/twenty",
-      "commitSha": "f39913cbaa0fc607d7009e6797be682e3e4f70dd",
-      "library": "@lingui/core + @lingui/react (v5.9.5, .po catalogs)",
-      "monorepo": true,
-      "status": "incompatible",
-      "incompatibilityReason": "Uses LinguiJS macros (t`...`, <Trans>, msg) and Gettext .po catalogs (35 .po files in packages/twenty-front/src/locales) compiled via lingui.config.ts rather than JSON locale files and hook/call key lookups.",
-      "localeFilesCount": 35,
-      "sourceFilesCount": 13383,
-      "baseline": null,
-      "local": null
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "target": "rallly",
   "exitCode": 1,
-  "wallMs": 3616.1,
+  "wallMs": 11100.13,
   "stderr": "",
   "report": {
     "summary": {
@@ -18,7 +18,7 @@
       "keyCollisionCount": 0,
       "parseErrorCount": 0,
       "invalidIcuSyntaxCount": 0,
-      "durationMs": 2159
+      "durationMs": 7161
     },
     "diagnosticCountsByType": {
       "UNUSED_KEY": 108,

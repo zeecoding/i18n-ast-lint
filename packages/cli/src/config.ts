@@ -107,6 +107,9 @@ export async function resolveConfig(
       fileConfig.maxUnionExpansion ?? DEFAULT_LINT_CONFIG.maxUnionExpansion,
     customHooks: fileConfig.customHooks ?? DEFAULT_LINT_CONFIG.customHooks,
     customFunctions: fileConfig.customFunctions ?? DEFAULT_LINT_CONFIG.customFunctions,
+    globalInterpolationVars:
+      fileConfig.globalInterpolationVars ??
+      DEFAULT_LINT_CONFIG.globalInterpolationVars,
     maxDeletions: fileConfig.maxDeletions,
     maxDeletionRatio: fileConfig.maxDeletionRatio,
     failOn: {
@@ -286,6 +289,17 @@ function validateConfigObject(
       !obj.customFunctions.every((s) => typeof s === "string"))
   ) {
     throw new ConfigError(`Invalid "customFunctions" in ${filePath}: expected string[].`);
+  }
+  if (
+    obj.globalInterpolationVars !== undefined &&
+    (!Array.isArray(obj.globalInterpolationVars) ||
+      !obj.globalInterpolationVars.every(
+        (s) => typeof s === "string" && s.trim().length > 0
+      ))
+  ) {
+    throw new ConfigError(
+      `Invalid "globalInterpolationVars" in ${filePath}: expected string[] of non-empty variable names.`
+    );
   }
   if (
     obj.maxDeletions !== undefined &&

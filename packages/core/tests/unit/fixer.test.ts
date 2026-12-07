@@ -126,4 +126,65 @@ describe("pruneUnusedKeys", () => {
       },
     });
   });
+
+  it("handles single-line JSON, deleting first/middle/last/contiguous/alternating keys, and cascading empty nested containers", () => {
+    const singleLine = '{"a":"1","b":"2","c":"3","d":"4","e":"5"}';
+    expect(pruneUnusedKeys(singleLine, ["a", "c", "d", "e"])).toBe('{"b":"2"}');
+    expect(pruneUnusedKeys(singleLine, ["a", "b", "c", "d", "e"])).toBe("{}");
+
+    const cascaded = JSON.stringify(
+      {
+        keep: "ok",
+        deep: {
+          arr: [{ x: "dead1" }, { y: "dead2" }],
+          nested: { z: "dead3" },
+        },
+        sibling: "stillHere",
+      },
+      null,
+      2
+    );
+    const prunedCascade = pruneUnusedKeys(cascaded, [
+      "deep.arr.0.x",
+      "deep.arr.1.y",
+      "deep.nested.z",
+      "deep", // parent + child both passed simultaneously
+      "nonexistent.path",
+      "keep", // first key
+      "keep", // duplicate input
+    ]);
+    expect(prunedCascade).toBe(
+      ["{", '  "sibling": "stillHere"', "}"].join("\n")
+    );
+  });
+
+  it("prunes 500 keys from a ~700 KB JSON file in well under 1 second while preserving all remaining entries", () => {
+    const root: Record<string, Record<string, string>> = {};
+    for (let ns = 0; ns < 250; ns++) {
+      const group: Record<string, string> = {};
+      for (let k = 0; k < 50; k++) {
+        group[`key_${k}`] = `Value ${ns}_${k} for large fixture benchmark`;
+      }
+      root[`ns_${ns}`] = group;
+    }
+    const rawJson = `${JSON.stringify(root, null, 2)}\n`;
+    expect(Buffer.byteLength(rawJson, "utf8")).toBeGreaterThan(680_000);
+
+    const targets: string[] = [];
+    for (let ns = 0; ns < 250; ns++) {
+      for (let k = 0; k < 2 && targets.length < 500; k++) {
+        targets.push(`ns_${ns}.key_${k}`);
+      }
+    }
+
+    const start = performance.now();
+    const output = pruneUnusedKeys(rawJson, targets);
+    const elapsedMs = performance.now() - start;
+
+    const parsed = JSON.parse(output) as Record<string, Record<string, string>>;
+    expect(Object.keys(parsed)).toHaveLength(250);
+    expect(parsed.ns_0?.key_0).toBeUndefined();
+    expect(parsed.ns_0?.key_3).toBe("Value 0_3 for large fixture benchmark");
+    expect(elapsedMs).toBeLessThan(1000);
+  });
 });

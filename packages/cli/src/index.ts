@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, posix, resolve } from "node:path";
+import { performance } from "node:perf_hooks";
 import {
   analyzeProject,
   flattenLocale,
@@ -39,7 +40,12 @@ import {
   type ReportFormat,
   type ReporterOptions,
 } from "./reporter.js";
-import { createProgramTypeResolver } from "./type-resolver.js";
+import {
+  createProgramTypeResolver,
+  type CreateTypeResolverOptions,
+  type ProgramTypeResolverContext,
+  type TypeAwareProfile,
+} from "./type-resolver.js";
 
 export * from "@locale-lint/core";
 export {
@@ -53,17 +59,22 @@ export {
   formatJsonReport,
   formatSarifReport,
   formatTerminalReport,
+  createProgramTypeResolver,
   type CliFlagOverrides,
+  type CreateTypeResolverOptions,
   type DiscoveredLocaleFile,
   type LocalUnusedTarget,
+  type ProgramTypeResolverContext,
   type ReportFormat,
   type ReporterOptions,
+  type TypeAwareProfile,
 };
 
 export interface RunCheckResult {
   config: LintConfig;
   report: LintReport;
   exitCode: 0 | 1;
+  profile?: TypeAwareProfile;
 }
 
 export interface RunFixFileChange {
@@ -107,8 +118,14 @@ export interface RunSyncResult {
 function scanWorkspaceSources(
   cwd: string,
   config: LintConfig,
-  workspace: DiscoveredWorkspace
-): { extractedKeys: ExtractedKey[]; parseErrors: SourceParseError[] } {
+  workspace: DiscoveredWorkspace,
+  typeResolverOptions?: CreateTypeResolverOptions
+): {
+  extractedKeys: ExtractedKey[];
+  parseErrors: SourceParseError[];
+  programCtx?: ProgramTypeResolverContext;
+  astScanMs: number;
+} {
   const baseScanOptions: ScanOptions = {
     namespaceSeparator: config.namespaceSeparator,
     keySeparator: config.keySeparator,
@@ -123,10 +140,12 @@ function scanWorkspaceSources(
         cwd,
         workspace.sourceFiles.map((sf) => sf.absolutePath),
         config.tsconfigPath,
-        config.maxUnionExpansion
+        config.maxUnionExpansion,
+        typeResolverOptions
       )
     : undefined;
 
+  const scanStart = performance.now();
   const extractedKeys: ExtractedKey[] = [];
   const parseErrors: SourceParseError[] = [];
 
@@ -147,8 +166,9 @@ function scanWorkspaceSources(
     extractedKeys.push(...res.keys);
     parseErrors.push(...res.parseErrors);
   }
+  const astScanMs = performance.now() - scanStart;
 
-  return { extractedKeys, parseErrors };
+  return { extractedKeys, parseErrors, programCtx, astScanMs };
 }
 
 /**
@@ -158,17 +178,27 @@ function scanWorkspaceSources(
  */
 export async function runCheck(
   cwd: string,
-  overrides?: CliFlagOverrides & { ci?: boolean }
+  overrides?: CliFlagOverrides & {
+    ci?: boolean;
+    profile?: boolean;
+    narrowRoots?: boolean;
+  }
 ): Promise<RunCheckResult> {
+  const totalStart = performance.now();
   const startTime = Date.now();
   const config = await resolveConfig(cwd, overrides);
   const workspace = await discoverWorkspaceFiles(cwd, config);
-  const { extractedKeys, parseErrors } = scanWorkspaceSources(
-    cwd,
-    config,
-    workspace
-  );
+  const { extractedKeys, parseErrors, programCtx, astScanMs } =
+    scanWorkspaceSources(
+      cwd,
+      config,
+      workspace,
+      overrides?.narrowRoots !== undefined
+        ? { narrowRoots: overrides.narrowRoots }
+        : undefined
+    );
 
+  const localeStart = performance.now();
   const durationMs = Math.max(1, Date.now() - startTime);
   const report = analyzeProject(extractedKeys, workspace.localeMap, config, {
     totalFilesScanned: workspace.sourceFiles.length,
@@ -177,16 +207,34 @@ export async function runCheck(
     localeFileUnits: workspace.localeFileUnits,
     parseErrors,
   });
+  const localeAnalysisMs = performance.now() - localeStart;
 
   const hasErrors = report.diagnostics.some((d) => d.severity === "error");
   const hasWarningsInCi =
     Boolean(overrides?.ci) &&
     report.diagnostics.some((d) => d.severity === "warning");
 
+  let profile: TypeAwareProfile | undefined;
+  if (overrides?.profile && programCtx) {
+    const baseProfile = programCtx.getProfile();
+    const totalMs = performance.now() - totalStart;
+    const mem = process.memoryUsage();
+    profile = {
+      ...baseProfile,
+      astScanMs: +astScanMs.toFixed(2),
+      localeAnalysisMs: +localeAnalysisMs.toFixed(2),
+      reportGenMs: 0,
+      totalMs: +totalMs.toFixed(2),
+      heapUsedBytes: mem.heapUsed,
+      rssBytes: mem.rss,
+    };
+  }
+
   return {
     config,
     report,
     exitCode: hasErrors || hasWarningsInCi ? 1 : 0,
+    ...(profile ? { profile } : {}),
   };
 }
 

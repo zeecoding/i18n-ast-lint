@@ -14,7 +14,6 @@ import {
 import {
   flattenLocale,
   hasPluralVariantsInLocale,
-  isPluralVariantOfUsedKey,
   stripPluralSuffix,
 } from "../locales/flattener.js";
 import {
@@ -538,6 +537,11 @@ export function analyzeProject(
     }
 
     // 6. Call-site Interpolation Check against baseLocale placeholders
+    const globalVars = new Set(
+      (mergedConfig.globalInterpolationVars ?? [])
+        .map((v) => v.trim())
+        .filter(Boolean)
+    );
     let pluralBaseIndex: Map<string, string[]> | undefined;
     const getExpectedVarsCached = (lookupKey: string): string[] => {
       if (Object.prototype.hasOwnProperty.call(baseValues, lookupKey)) {
@@ -596,6 +600,9 @@ export function analyzeProject(
       const providedSet = new Set(item.providedVars);
       const missingVars = expectedVars.filter((v) => {
         const root = v.split(".")[0] ?? v;
+        if (globalVars.has(v) || globalVars.has(root)) {
+          return false;
+        }
         return !providedSet.has(v) && !providedSet.has(root);
       });
 
@@ -851,17 +858,34 @@ function isKeyUsedOrProtected(
   keySeparator: string
 ): boolean {
   if (usedKeys.has(key)) return true;
-  if (protectedContextKeys.has(key)) return true;
-  if (isPluralVariantOfUsedKey(key, usedKeys)) return true;
-  if (isPluralVariantOfUsedKey(key, protectedContextKeys)) return true;
+  if (protectedContextKeys.size > 0 && protectedContextKeys.has(key)) return true;
 
-  for (const prefix of dynamicPrefixes) {
-    if (key.startsWith(prefix)) {
-      return true;
+  let strippedKey: string | undefined | null = null;
+  const getStripped = (): string | undefined => {
+    if (strippedKey === null) {
+      strippedKey = stripPluralSuffix(key);
     }
-    const strippedKey = stripPluralSuffix(key);
-    if (strippedKey && strippedKey.startsWith(prefix)) {
-      return true;
+    return strippedKey;
+  };
+
+  if (usedKeys.size > 0) {
+    const base = getStripped();
+    if (base && usedKeys.has(base)) return true;
+  }
+  if (protectedContextKeys.size > 0) {
+    const base = getStripped();
+    if (base && protectedContextKeys.has(base)) return true;
+  }
+
+  if (dynamicPrefixes.length > 0) {
+    for (const prefix of dynamicPrefixes) {
+      if (key.startsWith(prefix)) {
+        return true;
+      }
+      const base = getStripped();
+      if (base && base.startsWith(prefix)) {
+        return true;
+      }
     }
   }
 
@@ -906,6 +930,8 @@ function mergeConfig(partial?: Partial<LintConfig>): LintConfig {
       partial?.maxUnionExpansion ?? DEFAULT_LINT_CONFIG.maxUnionExpansion,
     customHooks: partial?.customHooks ?? DEFAULT_LINT_CONFIG.customHooks,
     customFunctions: partial?.customFunctions ?? DEFAULT_LINT_CONFIG.customFunctions,
+    globalInterpolationVars:
+      partial?.globalInterpolationVars ?? DEFAULT_LINT_CONFIG.globalInterpolationVars,
     maxDeletions: partial?.maxDeletions,
     maxDeletionRatio: partial?.maxDeletionRatio,
     failOn: {

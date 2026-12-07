@@ -26,6 +26,7 @@ export interface LintConfig {
   maxUnionExpansion?: number;         // Max Cartesian union expansion size (default: 64)
   customHooks?: string[];             // Custom translation hooks (e.g. ["useAppTranslation"])
   customFunctions?: string[];         // Custom translation call names (e.g. ["translate"])
+  globalInterpolationVars?: string[]; // Globally injected placeholders excluded from callsite checks
   maxDeletions?: number;              // Optional hard cap on keys removed per fix run
   maxDeletionRatio?: number;          // Optional max deletion ratio (0..1, default: 0.8 when >=10 keys)
   failOn: {
@@ -52,6 +53,7 @@ export const DEFAULT_LINT_CONFIG: LintConfig = {
   maxUnionExpansion: 64,
   customHooks: [],
   customFunctions: [],
+  globalInterpolationVars: [],
   failOn: {
     unused: true,
     missing: true,

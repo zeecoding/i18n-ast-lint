@@ -1,0 +1,424 @@
+{
+  "timestamp": "2026-12-07T13:01:07.242Z",
+  "environment": {
+    "node": "v22.23.2",
+    "platform": "win32",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "cpuModel": "12th Gen Intel(R) Core(TM) i5-1245U",
+    "cpuCores": 12,
+    "totalMemoryGB": 15.83
+  },
+  "scaleResults": [
+    {
+      "fileCount": 100,
+      "totalKeysFound": 300,
+      "scan": {
+        "runs": 5,
+        "minMs": 16.01,
+        "medianMs": 27.15,
+        "p95Ms": 37.47,
+        "maxMs": 37.47
+      },
+      "flattenTwoLocales": {
+        "runs": 5,
+        "minMs": 2.51,
+        "medianMs": 3.27,
+        "p95Ms": 3.64,
+        "maxMs": 3.64
+      },
+      "diff": {
+        "runs": 5,
+        "minMs": 6.6,
+        "medianMs": 7.53,
+        "p95Ms": 10.25,
+        "maxMs": 10.25
+      },
+      "scanPlusDiff": {
+        "runs": 5,
+        "minMs": 23.47,
+        "medianMs": 34.68,
+        "p95Ms": 46.19,
+        "maxMs": 46.19
+      },
+      "heapUsedMB": 37.19,
+      "rssMB": 97.72
+    },
+    {
+      "fileCount": 500,
+      "totalKeysFound": 1500,
+      "scan": {
+        "runs": 5,
+        "minMs": 38.38,
+        "medianMs": 70.16,
+        "p95Ms": 82.51,
+        "maxMs": 82.51
+      },
+      "flattenTwoLocales": {
+        "runs": 5,
+        "minMs": 7.36,
+        "medianMs": 10.73,
+        "p95Ms": 11.13,
+        "maxMs": 11.13
+      },
+      "diff": {
+        "runs": 5,
+        "minMs": 29.89,
+        "medianMs": 33.58,
+        "p95Ms": 39.7,
+        "maxMs": 39.7
+      },
+      "scanPlusDiff": {
+        "runs": 5,
+        "minMs": 71.96,
+        "medianMs": 100.05,
+        "p95Ms": 120.61,
+        "maxMs": 120.61
+      },
+      "heapUsedMB": 49.39,
+      "rssMB": 117.38
+    },
+    {
+      "fileCount": 1000,
+      "totalKeysFound": 3000,
+      "scan": {
+        "runs": 5,
+        "minMs": 117.48,
+        "medianMs": 473.36,
+        "p95Ms": 477.57,
+        "maxMs": 477.57
+      },
+      "flattenTwoLocales": {
+        "runs": 5,
+        "minMs": 22.12,
+        "medianMs": 59.05,
+        "p95Ms": 72.87,
+        "maxMs": 72.87
+      },
+      "diff": {
+        "runs": 5,
+        "minMs": 147.33,
+        "medianMs": 217.65,
+        "p95Ms": 270.24,
+        "maxMs": 270.24
+      },
+      "scanPlusDiff": {
+        "runs": 5,
+        "minMs": 264.81,
+        "medianMs": 695.22,
+        "p95Ms": 745.97,
+        "maxMs": 745.97
+      },
+      "heapUsedMB": 76.12,
+      "rssMB": 160.6
+    },
+    {
+      "fileCount": 5000,
+      "totalKeysFound": 15000,
+      "scan": {
+        "runs": 5,
+        "minMs": 304.89,
+        "medianMs": 2392.93,
+        "p95Ms": 2949.12,
+        "maxMs": 2949.12
+      },
+      "flattenTwoLocales": {
+        "runs": 5,
+        "minMs": 136.6,
+        "medianMs": 474.1,
+        "p95Ms": 553.12,
+        "maxMs": 553.12
+      },
+      "diff": {
+        "runs": 5,
+        "minMs": 376.77,
+        "medianMs": 1327.42,
+        "p95Ms": 1463.57,
+        "maxMs": 1463.57
+      },
+      "scanPlusDiff": {
+        "runs": 5,
+        "minMs": 681.66,
+        "medianMs": 3856.5,
+        "p95Ms": 4367.49,
+        "maxMs": 4367.49
+      },
+      "heapUsedMB": 172.34,
+      "rssMB": 342.57
+    }
+  ],
+  "sync500Keys": {
+    "keyCount": 500,
+    "outputBytes": 15463,
+    "runs": 5,
+    "minMs": 183.7,
+    "medianMs": 200.37,
+    "p95Ms": 211.22,
+    "maxMs": 211.22
+  },
+  "fixer720KB": {
+    "byteSize": 720863,
+    "totalKeys": 9900,
+    "before": [
+      {
+        "keyCount": 10,
+        "runs": 5,
+        "minMs": 905.81,
+        "medianMs": 1286.85,
+        "p95Ms": 1344.67,
+        "maxMs": 1344.67,
+        "outputBytes": 720350
+      },
+      {
+        "keyCount": 50,
+        "runs": 5,
+        "minMs": 1422.56,
+        "medianMs": 4572.7,
+        "p95Ms": 5481.34,
+        "maxMs": 5481.34,
+        "outputBytes": 718254
+      },
+      {
+        "keyCount": 100,
+        "runs": 5,
+        "minMs": 2773.38,
+        "medianMs": 2809.88,
+        "p95Ms": 2850.71,
+        "maxMs": 2850.71,
+        "outputBytes": 715645
+      },
+      {
+        "keyCount": 500,
+        "runs": 3,
+        "minMs": 14582.33,
+        "medianMs": 26183.66,
+        "p95Ms": 32372.26,
+        "maxMs": 32372.26,
+        "outputBytes": 685777
+      }
+    ],
+    "after": [
+      {
+        "keyCount": 10,
+        "runs": 5,
+        "minMs": 228.34,
+        "medianMs": 246.12,
+        "p95Ms": 380.82,
+        "maxMs": 380.82,
+        "outputBytes": 720350
+      },
+      {
+        "keyCount": 50,
+        "runs": 5,
+        "minMs": 232.22,
+        "medianMs": 279.65,
+        "p95Ms": 333.42,
+        "maxMs": 333.42,
+        "outputBytes": 718254
+      },
+      {
+        "keyCount": 100,
+        "runs": 5,
+        "minMs": 148.23,
+        "medianMs": 233.29,
+        "p95Ms": 238.54,
+        "maxMs": 238.54,
+        "outputBytes": 715645
+      },
+      {
+        "keyCount": 500,
+        "runs": 3,
+        "minMs": 244.08,
+        "medianMs": 254.97,
+        "p95Ms": 379.82,
+        "maxMs": 379.82,
+        "outputBytes": 685777
+      }
+    ]
+  },
+  "typeAwareResults": [
+    {
+      "label": "100-files",
+      "narrow": {
+        "stats": {
+          "runs": 5,
+          "minMs": 1017.4,
+          "medianMs": 1314.5,
+          "p95Ms": 1357.19,
+          "maxMs": 1357.19
+        },
+        "lastProfile": {
+          "tsconfigDiscoveryMs": 0.09,
+          "tsconfigParseMs": 4.68,
+          "projectReferencesMs": 0,
+          "rootFileCollectionMs": 0.13,
+          "createProgramMs": 841.29,
+          "getTypeCheckerMs": 125.92,
+          "typeQueryMs": 13.53,
+          "astScanMs": 20.67,
+          "localeAnalysisMs": 3.19,
+          "reportGenMs": 0,
+          "totalMs": 1037.22,
+          "rootFileCount": 101,
+          "programSourceFileCount": 269,
+          "typeQueryCount": 100,
+          "cacheHits": 99,
+          "cacheMisses": 1,
+          "heapUsedBytes": 315791312,
+          "rssBytes": 570564608
+        }
+      },
+      "full": {
+        "stats": {
+          "runs": 5,
+          "minMs": 1081.58,
+          "medianMs": 1177.97,
+          "p95Ms": 1245.14,
+          "maxMs": 1245.14
+        },
+        "lastProfile": {
+          "tsconfigDiscoveryMs": 0.1,
+          "tsconfigParseMs": 3.97,
+          "projectReferencesMs": 0,
+          "rootFileCollectionMs": 0.15,
+          "createProgramMs": 1040.73,
+          "getTypeCheckerMs": 132.35,
+          "typeQueryMs": 13.99,
+          "astScanMs": 22.24,
+          "localeAnalysisMs": 3.35,
+          "reportGenMs": 0,
+          "totalMs": 1245.14,
+          "rootFileCount": 101,
+          "programSourceFileCount": 269,
+          "typeQueryCount": 100,
+          "cacheHits": 99,
+          "cacheMisses": 1,
+          "heapUsedBytes": 405091776,
+          "rssBytes": 577814528
+        }
+      }
+    },
+    {
+      "label": "500-files",
+      "narrow": {
+        "stats": {
+          "runs": 5,
+          "minMs": 1761.72,
+          "medianMs": 1821.14,
+          "p95Ms": 1966.67,
+          "maxMs": 1966.67
+        },
+        "lastProfile": {
+          "tsconfigDiscoveryMs": 0.17,
+          "tsconfigParseMs": 8.35,
+          "projectReferencesMs": 0,
+          "rootFileCollectionMs": 0.59,
+          "createProgramMs": 1497.28,
+          "getTypeCheckerMs": 134.7,
+          "typeQueryMs": 12.63,
+          "astScanMs": 36.28,
+          "localeAnalysisMs": 9.76,
+          "reportGenMs": 0,
+          "totalMs": 1896.84,
+          "rootFileCount": 501,
+          "programSourceFileCount": 669,
+          "typeQueryCount": 500,
+          "cacheHits": 499,
+          "cacheMisses": 1,
+          "heapUsedBytes": 442990192,
+          "rssBytes": 675045376
+        }
+      },
+      "full": {
+        "stats": {
+          "runs": 5,
+          "minMs": 1780.9,
+          "medianMs": 1846.09,
+          "p95Ms": 2103.11,
+          "maxMs": 2103.11
+        },
+        "lastProfile": {
+          "tsconfigDiscoveryMs": 0.15,
+          "tsconfigParseMs": 7.93,
+          "projectReferencesMs": 0,
+          "rootFileCollectionMs": 0.87,
+          "createProgramMs": 1410.73,
+          "getTypeCheckerMs": 139.43,
+          "typeQueryMs": 39.37,
+          "astScanMs": 60.08,
+          "localeAnalysisMs": 16.56,
+          "reportGenMs": 0,
+          "totalMs": 1813.6,
+          "rootFileCount": 501,
+          "programSourceFileCount": 669,
+          "typeQueryCount": 500,
+          "cacheHits": 499,
+          "cacheMisses": 1,
+          "heapUsedBytes": 152645112,
+          "rssBytes": 658796544
+        }
+      }
+    },
+    {
+      "label": "monorepo-100src-300other",
+      "narrow": {
+        "stats": {
+          "runs": 5,
+          "minMs": 1096.73,
+          "medianMs": 1143.75,
+          "p95Ms": 1266.54,
+          "maxMs": 1266.54
+        },
+        "lastProfile": {
+          "tsconfigDiscoveryMs": 0.1,
+          "tsconfigParseMs": 8.9,
+          "projectReferencesMs": 0,
+          "rootFileCollectionMs": 0.16,
+          "createProgramMs": 1000.89,
+          "getTypeCheckerMs": 134.37,
+          "typeQueryMs": 5.36,
+          "astScanMs": 8.54,
+          "localeAnalysisMs": 2.4,
+          "reportGenMs": 0,
+          "totalMs": 1206.97,
+          "rootFileCount": 101,
+          "programSourceFileCount": 269,
+          "typeQueryCount": 100,
+          "cacheHits": 99,
+          "cacheMisses": 1,
+          "heapUsedBytes": 407015656,
+          "rssBytes": 673554432
+        }
+      },
+      "full": {
+        "stats": {
+          "runs": 5,
+          "minMs": 1263.97,
+          "medianMs": 1544.09,
+          "p95Ms": 1606.24,
+          "maxMs": 1606.24
+        },
+        "lastProfile": {
+          "tsconfigDiscoveryMs": 0.11,
+          "tsconfigParseMs": 7.06,
+          "projectReferencesMs": 0,
+          "rootFileCollectionMs": 0.18,
+          "createProgramMs": 1350.47,
+          "getTypeCheckerMs": 132.02,
+          "typeQueryMs": 8.92,
+          "astScanMs": 13.98,
+          "localeAnalysisMs": 2.41,
+          "reportGenMs": 0,
+          "totalMs": 1548.54,
+          "rootFileCount": 401,
+          "programSourceFileCount": 569,
+          "typeQueryCount": 100,
+          "cacheHits": 99,
+          "cacheMisses": 1,
+          "heapUsedBytes": 494483584,
+          "rssBytes": 683360256
+        }
+      }
+    }
+  ]
+}

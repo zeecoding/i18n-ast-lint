@@ -1,28 +1,69 @@
 import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { performance } from "node:perf_hooks";
 import ts from "typescript";
 import type { ResolvedTypeValues, TypeResolver } from "@locale-lint/core";
 import { ConfigError } from "./config.js";
 
 const MAX_TYPE_DEPTH = 16;
 
+export interface TypeAwareProfile {
+  tsconfigDiscoveryMs: number;
+  tsconfigParseMs: number;
+  projectReferencesMs: number;
+  rootFileCollectionMs: number;
+  createProgramMs: number;
+  getTypeCheckerMs: number;
+  typeQueryMs: number;
+  astScanMs: number;
+  localeAnalysisMs: number;
+  reportGenMs: number;
+  totalMs: number;
+  rootFileCount: number;
+  programSourceFileCount: number;
+  typeQueryCount: number;
+  cacheHits: number;
+  cacheMisses: number;
+  heapUsedBytes: number;
+  rssBytes: number;
+}
+
+export interface CreateTypeResolverOptions {
+  narrowRoots?: boolean;
+}
+
 export interface ProgramTypeResolverContext {
   resolver: TypeResolver;
   getSourceFile: (absolutePath: string) => ts.SourceFile | undefined;
+  getProfile: () => TypeAwareProfile;
+}
+
+function cloneResolvedTypeValues(res: ResolvedTypeValues): ResolvedTypeValues {
+  return {
+    kind: res.kind,
+    ...(res.values !== undefined ? { values: [...res.values] } : {}),
+    ...(res.reason !== undefined ? { reason: res.reason } : {}),
+    ...(res.isExternalType !== undefined
+      ? { isExternalType: res.isExternalType }
+      : {}),
+  };
 }
 
 /**
  * Tier B cross-file TypeScript TypeChecker resolver (`ts.createProgram`).
- * Loads the project's `tsconfig.json` (including basic `references` support) and resolves
- * imported union types, path aliases, generic constraints, enums, conditional types,
+ * Loads the project's `tsconfig.json` (including `references` support), defaults `skipLibCheck: true`
+ * unless explicitly disabled, caches resolved expressions and top-level types in program-scoped `WeakMap`s,
+ * and resolves imported union types, path aliases, generic constraints, enums, conditional types,
  * template literal types, and cross-file `as const` key maps.
  */
 export function createProgramTypeResolver(
   cwd: string,
   extraSourcePaths: readonly string[],
   tsconfigPath?: string,
-  maxUnionExpansion = 64
+  maxUnionExpansion = 64,
+  options?: CreateTypeResolverOptions
 ): ProgramTypeResolverContext {
+  const discoveryStart = performance.now();
   let resolvedTsconfigPath: string | undefined;
 
   if (tsconfigPath) {
@@ -45,12 +86,17 @@ export function createProgramTypeResolver(
       );
     }
   }
+  const tsconfigDiscoveryMs = performance.now() - discoveryStart;
 
+  const parseStart = performance.now();
   const parsed = loadParsedTsConfig(resolvedTsconfigPath);
+  const tsconfigParseMs = performance.now() - parseStart;
+
   const collectedFileNames = new Set<string>(parsed.fileNames);
   let mergedOptions: ts.CompilerOptions = { ...parsed.options };
 
   // Support solution-style tsconfig.json using `references` when root config lists no files
+  const refsStart = performance.now();
   if (parsed.projectReferences && parsed.projectReferences.length > 0) {
     for (const ref of parsed.projectReferences) {
       const refTsconfig = ref.path.endsWith(".json")
@@ -73,37 +119,109 @@ export function createProgramTypeResolver(
       }
     }
   }
+  const projectReferencesMs = performance.now() - refsStart;
 
-  for (const extra of extraSourcePaths) {
-    collectedFileNames.add(extra);
+  const rootCollectionStart = performance.now();
+  const useNarrowRoots =
+    (options?.narrowRoots ?? true) && extraSourcePaths.length > 0;
+  const normalizedExtraPaths = extraSourcePaths.map((p) => p.replace(/\\/g, "/"));
+
+  let rootNames: string[];
+  if (useNarrowRoots) {
+    // Seed roots with discovered source files + ambient .d.ts files so TS follows only reachable imports
+    // instead of eagerly loading unrelated files from large monorepo tsconfigs.
+    const narrowSet = new Set<string>(normalizedExtraPaths);
+    for (const fn of collectedFileNames) {
+      if (fn.endsWith(".d.ts")) {
+        narrowSet.add(fn);
+      }
+    }
+    rootNames = Array.from(narrowSet);
+  } else {
+    for (const extra of normalizedExtraPaths) {
+      collectedFileNames.add(extra);
+    }
+    rootNames = Array.from(collectedFileNames);
   }
+  const rootFileCollectionMs = performance.now() - rootCollectionStart;
 
+  const createProgramStart = performance.now();
   const program = ts.createProgram({
-    rootNames: Array.from(collectedFileNames),
+    rootNames,
     options: {
       ...mergedOptions,
+      skipLibCheck: mergedOptions.skipLibCheck ?? true,
       noEmit: true,
     },
   });
+  const createProgramMs = performance.now() - createProgramStart;
 
+  const checkerStart = performance.now();
   const checker = program.getTypeChecker();
+  const getTypeCheckerMs = performance.now() - checkerStart;
+
+  // Program-scoped WeakMaps: never outlive `program` and always return cloned results
+  const exprCache = new WeakMap<ts.Expression, ResolvedTypeValues>();
+  const topTypeCache = new WeakMap<ts.Type, ResolvedTypeValues>();
+
+  let typeQueryMs = 0;
+  let typeQueryCount = 0;
+  let cacheHits = 0;
+  let cacheMisses = 0;
 
   const resolver: TypeResolver = {
     resolveExpressionValues(
       node: ts.Expression,
       _sourceFile: ts.SourceFile
     ): ResolvedTypeValues {
+      const qStart = performance.now();
+      typeQueryCount++;
+
+      const cachedExpr = exprCache.get(node);
+      if (cachedExpr !== undefined) {
+        cacheHits++;
+        typeQueryMs += performance.now() - qStart;
+        return cloneResolvedTypeValues(cachedExpr);
+      }
+
       const expr = unwrapParensOnly(node);
       if (ts.isStringLiteral(expr) || ts.isNoSubstitutionTemplateLiteral(expr)) {
-        return { kind: "finite", values: [expr.text] };
+        const res: ResolvedTypeValues = { kind: "finite", values: [expr.text] };
+        exprCache.set(node, res);
+        cacheMisses++;
+        typeQueryMs += performance.now() - qStart;
+        return cloneResolvedTypeValues(res);
       }
       if (ts.isNumericLiteral(expr)) {
-        return { kind: "finite", values: [expr.text] };
+        const res: ResolvedTypeValues = { kind: "finite", values: [expr.text] };
+        exprCache.set(node, res);
+        cacheMisses++;
+        typeQueryMs += performance.now() - qStart;
+        return cloneResolvedTypeValues(res);
       }
 
       // Preserve `as` / `satisfies` assertions by calling getTypeAtLocation on `node` itself
       const type = checker.getTypeAtLocation(node);
-      return extractFiniteTypeValues(type, checker, maxUnionExpansion, new Set(), 0);
+      const cachedType = topTypeCache.get(type);
+      if (cachedType !== undefined) {
+        exprCache.set(node, cachedType);
+        cacheHits++;
+        typeQueryMs += performance.now() - qStart;
+        return cloneResolvedTypeValues(cachedType);
+      }
+
+      cacheMisses++;
+      const computed = extractFiniteTypeValues(
+        type,
+        checker,
+        maxUnionExpansion,
+        new Set(),
+        0
+      );
+      topTypeCache.set(type, computed);
+      exprCache.set(node, computed);
+      typeQueryMs += performance.now() - qStart;
+      return cloneResolvedTypeValues(computed);
     },
   };
 
@@ -114,7 +232,31 @@ export function createProgramTypeResolver(
     return program.getSourceFile(posixPath);
   };
 
-  return { resolver, getSourceFile };
+  const getProfile = (): TypeAwareProfile => {
+    const mem = process.memoryUsage();
+    return {
+      tsconfigDiscoveryMs: +tsconfigDiscoveryMs.toFixed(2),
+      tsconfigParseMs: +tsconfigParseMs.toFixed(2),
+      projectReferencesMs: +projectReferencesMs.toFixed(2),
+      rootFileCollectionMs: +rootFileCollectionMs.toFixed(2),
+      createProgramMs: +createProgramMs.toFixed(2),
+      getTypeCheckerMs: +getTypeCheckerMs.toFixed(2),
+      typeQueryMs: +typeQueryMs.toFixed(2),
+      astScanMs: 0,
+      localeAnalysisMs: 0,
+      reportGenMs: 0,
+      totalMs: 0,
+      rootFileCount: rootNames.length,
+      programSourceFileCount: program.getSourceFiles().length,
+      typeQueryCount,
+      cacheHits,
+      cacheMisses,
+      heapUsedBytes: mem.heapUsed,
+      rssBytes: mem.rss,
+    };
+  };
+
+  return { resolver, getSourceFile, getProfile };
 }
 
 function loadParsedTsConfig(tsconfigFilePath: string): ts.ParsedCommandLine {

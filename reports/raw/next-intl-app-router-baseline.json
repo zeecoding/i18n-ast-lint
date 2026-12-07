@@ -1,7 +1,7 @@
 {
   "target": "next-intl-app-router",
   "exitCode": 0,
-  "wallMs": 615.16,
+  "wallMs": 3383.37,
   "stderr": "",
   "report": {
     "summary": {
@@ -15,7 +15,7 @@
       "emptyValueCount": 0,
       "duplicateKeyCount": 0,
       "callsiteMismatchCount": 0,
-      "durationMs": 83
+      "durationMs": 498
     },
     "diagnosticCountsByType": {},
     "totalDiagnostics": 0,

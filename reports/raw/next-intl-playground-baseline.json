@@ -1,7 +1,7 @@
 {
   "target": "next-intl-playground",
   "exitCode": 1,
-  "wallMs": 629.73,
+  "wallMs": 3675.89,
   "stderr": "",
   "report": {
     "summary": {
@@ -15,7 +15,7 @@
       "emptyValueCount": 0,
       "duplicateKeyCount": 0,
       "callsiteMismatchCount": 4,
-      "durationMs": 152
+      "durationMs": 994
     },
     "diagnosticCountsByType": {
       "MISSING_KEY": 3,

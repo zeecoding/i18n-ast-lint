@@ -374,4 +374,37 @@ describe("CLI End-to-End Suite (Issues #35 & #43, Namespaced Pruning, Exit Codes
     expect(emptyFix.exitCode).toBe(1);
     expect(emptyFix.stderr).toContain("No source files");
   }, 20_000);
+
+  it("loads and validates globalInterpolationVars from config and rejects invalid values with exit code 2", async () => {
+    const repoDir = await createTempFixture("global-vars-cfg");
+    await mkdir(join(repoDir, "src"), { recursive: true });
+    await mkdir(join(repoDir, "locales"), { recursive: true });
+
+    await writeFile(
+      join(repoDir, "src", "Home.tsx"),
+      `export const Home = () => t("home.title");\n`
+    );
+    await writeFile(
+      join(repoDir, "locales", "en.json"),
+      JSON.stringify({ home: { title: "Welcome to {{appName}}" } }, null, 2)
+    );
+    await writeFile(
+      join(repoDir, "i18n-ast-lint.config.json"),
+      JSON.stringify({ globalInterpolationVars: ["appName"] }, null, 2)
+    );
+
+    const validRes = await execCli(["check", "--ci", "--json"], repoDir);
+    expect(validRes.exitCode).toBe(0);
+    const validReport = JSON.parse(validRes.stdout) as LintReport;
+    expect(validReport.diagnostics).toEqual([]);
+
+    // Invalid empty string entry must exit with code 2
+    await writeFile(
+      join(repoDir, "i18n-ast-lint.config.json"),
+      JSON.stringify({ globalInterpolationVars: [""] }, null, 2)
+    );
+    const invalidRes = await execCli(["check"], repoDir);
+    expect(invalidRes.exitCode).toBe(2);
+    expect(invalidRes.stderr).toContain("globalInterpolationVars");
+  }, 20_000);
 });

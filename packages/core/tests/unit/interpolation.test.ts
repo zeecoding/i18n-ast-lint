@@ -121,4 +121,56 @@ describe("extractInterpolationVars & analyzeInterpolation", () => {
     expect(analysis.vars).toEqual(["days"]);
     expect(analysis.syntaxErrors).toEqual([]);
   });
+
+  it("extracts single-quoted i18next double/triple-brace placeholders while preserving ICU '{...}' escapes", () => {
+    expect(analyzeInterpolation("'{{appName}}'")).toEqual({
+      vars: ["appName"],
+      richTextTags: [],
+      syntaxErrors: [],
+    });
+    expect(analyzeInterpolation("'{{- html}}'")).toEqual({
+      vars: ["html"],
+      richTextTags: [],
+      syntaxErrors: [],
+    });
+    expect(analyzeInterpolation("'{{{rawHtml}}}'")).toEqual({
+      vars: ["rawHtml"],
+      richTextTags: [],
+      syntaxErrors: [],
+    });
+    expect(analyzeInterpolation("'{name}'")).toEqual({
+      vars: [],
+      richTextTags: [],
+      syntaxErrors: [],
+    });
+    expect(analyzeInterpolation("'{{a}}' and '{b}'")).toEqual({
+      vars: ["a"],
+      richTextTags: [],
+      syntaxErrors: [],
+    });
+    expect(analyzeInterpolation("It's '{{appName}}'")).toEqual({
+      vars: ["appName"],
+      richTextTags: [],
+      syntaxErrors: [],
+    });
+    expect(analyzeInterpolation("''{name}''")).toEqual({
+      vars: ["name"],
+      richTextTags: [],
+      syntaxErrors: [],
+    });
+    expect(analyzeInterpolation("\\{escaped\\}")).toEqual({
+      vars: [],
+      richTextTags: [],
+      syntaxErrors: [],
+    });
+    expect(analyzeInterpolation("'{unclosed").syntaxErrors.length).toBeGreaterThan(0);
+
+    // Cross-locale comparison: "'{{appName}}'" in en vs "{{appName}}" in ar must match cleanly
+    const report = analyzeProject(scanSource(`t("allow_dynamic_booking_tooltip");`, "src/Tip.tsx"), {
+      en: JSON.stringify({ allow_dynamic_booking_tooltip: "Enable '{{appName}}' dynamic link" }),
+      ar: JSON.stringify({ allow_dynamic_booking_tooltip: "تمكين رابط {{appName}} الديناميكي" }),
+    });
+    expect(report.diagnostics.filter((d) => d.type === "INTERPOLATION_MISMATCH")).toEqual([]);
+    expect(report.diagnostics.filter((d) => d.type === "INVALID_ICU_SYNTAX")).toEqual([]);
+  });
 });

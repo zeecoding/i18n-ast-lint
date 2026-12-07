@@ -1,7 +1,7 @@
 {
   "target": "librechat",
   "exitCode": 1,
-  "wallMs": 8364.02,
+  "wallMs": 21978.76,
   "stderr": "",
   "report": {
     "summary": {
@@ -9,7 +9,7 @@
       "totalKeysFound": 4781,
       "unusedCount": 0,
       "missingCount": 157235,
-      "mismatchCount": 68,
+      "mismatchCount": 36,
       "dynamicCount": 0,
       "unresolvedCount": 344,
       "emptyValueCount": 1,
@@ -18,16 +18,16 @@
       "keyCollisionCount": 0,
       "parseErrorCount": 0,
       "invalidIcuSyntaxCount": 2,
-      "durationMs": 4599
+      "durationMs": 12359
     },
     "diagnosticCountsByType": {
       "UNRESOLVED_KEY": 344,
       "INVALID_ICU_SYNTAX": 2,
       "EMPTY_VALUE": 1,
       "MISSING_KEY": 157235,
-      "INTERPOLATION_MISMATCH": 68
+      "INTERPOLATION_MISMATCH": 36
     },
-    "totalDiagnostics": 157650,
+    "totalDiagnostics": 157618,
     "samplesByType": {
       "UNRESOLVED_KEY": [
         {
@@ -526,113 +526,125 @@
         {
           "type": "INTERPOLATION_MISMATCH",
           "severity": "error",
-          "key": "translation.com_ui_mcp_authenticated_success",
-          "locale": "de",
+          "key": "translation.com_ui_delete_confirm_prompt_version_var",
+          "locale": "es",
           "jsonPath": [
             "translation",
-            "com_ui_mcp_authenticated_success"
+            "com_ui_delete_confirm_prompt_version_var"
           ],
-          "message": "Interpolation mismatch for \"translation.com_ui_mcp_authenticated_success\" in locale \"de\": expected [] (from \"en\") but found [0].",
-          "suggestion": "Align placeholders in \"de\" for \"translation.com_ui_mcp_authenticated_success\" to [].",
-          "confidence": "high",
-          "expectedVars": [],
-          "actualVars": [
-            "0"
-          ],
-          "location": {
-            "filePath": "src/locales/de/translation.json",
-            "line": 1442,
-            "column": 3
-          }
-        },
-        {
-          "type": "INTERPOLATION_MISMATCH",
-          "severity": "error",
-          "key": "translation.com_ui_mcp_initialized_success",
-          "locale": "de",
-          "jsonPath": [
-            "translation",
-            "com_ui_mcp_initialized_success"
-          ],
-          "message": "Interpolation mismatch for \"translation.com_ui_mcp_initialized_success\" in locale \"de\": expected [] (from \"en\") but found [0].",
-          "suggestion": "Align placeholders in \"de\" for \"translation.com_ui_mcp_initialized_success\" to [].",
-          "confidence": "high",
-          "expectedVars": [],
-          "actualVars": [
-            "0"
-          ],
-          "location": {
-            "filePath": "src/locales/de/translation.json",
-            "line": 1457,
-            "column": 3
-          }
-        },
-        {
-          "type": "INTERPOLATION_MISMATCH",
-          "severity": "error",
-          "key": "translation.com_ui_mcp_missing_custom_user_vars",
-          "locale": "de",
-          "jsonPath": [
-            "translation",
-            "com_ui_mcp_missing_custom_user_vars"
-          ],
-          "message": "Interpolation mismatch for \"translation.com_ui_mcp_missing_custom_user_vars\" in locale \"de\": expected [1] (from \"en\") but found [0, 1].",
-          "suggestion": "Align placeholders in \"de\" for \"translation.com_ui_mcp_missing_custom_user_vars\" to [1].",
+          "message": "Interpolation mismatch for \"translation.com_ui_delete_confirm_prompt_version_var\" in locale \"es\": expected [0, 1] (from \"en\") but found [0].",
+          "suggestion": "Align placeholders in \"es\" for \"translation.com_ui_delete_confirm_prompt_version_var\" to [0, 1].",
           "confidence": "high",
           "expectedVars": [
-            "1"
-          ],
-          "actualVars": [
             "0",
             "1"
           ],
+          "actualVars": [
+            "0"
+          ],
           "location": {
-            "filePath": "src/locales/de/translation.json",
-            "line": 1462,
+            "filePath": "src/locales/es/translation.json",
+            "line": 716,
             "column": 3
           }
         },
         {
           "type": "INTERPOLATION_MISMATCH",
           "severity": "error",
-          "key": "translation.com_ui_mcp_reauthentication_required",
-          "locale": "de",
+          "key": "translation.com_ui_delete_confirm_prompt_version_var",
+          "locale": "et",
           "jsonPath": [
             "translation",
-            "com_ui_mcp_reauthentication_required"
+            "com_ui_delete_confirm_prompt_version_var"
           ],
-          "message": "Interpolation mismatch for \"translation.com_ui_mcp_reauthentication_required\" in locale \"de\": expected [] (from \"en\") but found [0].",
-          "suggestion": "Align placeholders in \"de\" for \"translation.com_ui_mcp_reauthentication_required\" to [].",
+          "message": "Interpolation mismatch for \"translation.com_ui_delete_confirm_prompt_version_var\" in locale \"et\": expected [0, 1] (from \"en\") but found [0].",
+          "suggestion": "Align placeholders in \"et\" for \"translation.com_ui_delete_confirm_prompt_version_var\" to [0, 1].",
           "confidence": "high",
-          "expectedVars": [],
+          "expectedVars": [
+            "0",
+            "1"
+          ],
           "actualVars": [
             "0"
           ],
           "location": {
-            "filePath": "src/locales/de/translation.json",
-            "line": 1472,
+            "filePath": "src/locales/et/translation.json",
+            "line": 601,
             "column": 3
           }
         },
         {
           "type": "INTERPOLATION_MISMATCH",
           "severity": "error",
-          "key": "translation.com_ui_prompt_delete_confirm",
-          "locale": "de",
+          "key": "translation.com_ui_delete_confirm_prompt_version_var",
+          "locale": "fa",
           "jsonPath": [
             "translation",
-            "com_ui_prompt_delete_confirm"
+            "com_ui_delete_confirm_prompt_version_var"
           ],
-          "message": "Interpolation mismatch for \"translation.com_ui_prompt_delete_confirm\" in locale \"de\": expected [] (from \"en\") but found [0].",
-          "suggestion": "Align placeholders in \"de\" for \"translation.com_ui_prompt_delete_confirm\" to [].",
+          "message": "Interpolation mismatch for \"translation.com_ui_delete_confirm_prompt_version_var\" in locale \"fa\": expected [0, 1] (from \"en\") but found [0].",
+          "suggestion": "Align placeholders in \"fa\" for \"translation.com_ui_delete_confirm_prompt_version_var\" to [0, 1].",
           "confidence": "high",
-          "expectedVars": [],
+          "expectedVars": [
+            "0",
+            "1"
+          ],
           "actualVars": [
             "0"
           ],
           "location": {
-            "filePath": "src/locales/de/translation.json",
-            "line": 1670,
+            "filePath": "src/locales/fa/translation.json",
+            "line": 870,
+            "column": 3
+          }
+        },
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "translation.com_ui_delete_confirm_prompt_version_var",
+          "locale": "fi",
+          "jsonPath": [
+            "translation",
+            "com_ui_delete_confirm_prompt_version_var"
+          ],
+          "message": "Interpolation mismatch for \"translation.com_ui_delete_confirm_prompt_version_var\" in locale \"fi\": expected [0, 1] (from \"en\") but found [0].",
+          "suggestion": "Align placeholders in \"fi\" for \"translation.com_ui_delete_confirm_prompt_version_var\" to [0, 1].",
+          "confidence": "high",
+          "expectedVars": [
+            "0",
+            "1"
+          ],
+          "actualVars": [
+            "0"
+          ],
+          "location": {
+            "filePath": "src/locales/fi/translation.json",
+            "line": 442,
+            "column": 3
+          }
+        },
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "translation.com_ui_delete_confirm_prompt_version_var",
+          "locale": "fr",
+          "jsonPath": [
+            "translation",
+            "com_ui_delete_confirm_prompt_version_var"
+          ],
+          "message": "Interpolation mismatch for \"translation.com_ui_delete_confirm_prompt_version_var\" in locale \"fr\": expected [0, 1] (from \"en\") but found [0].",
+          "suggestion": "Align placeholders in \"fr\" for \"translation.com_ui_delete_confirm_prompt_version_var\" to [0, 1].",
+          "confidence": "high",
+          "expectedVars": [
+            "0",
+            "1"
+          ],
+          "actualVars": [
+            "0"
+          ],
+          "location": {
+            "filePath": "src/locales/fr/translation.json",
+            "line": 893,
             "column": 3
           }
         }

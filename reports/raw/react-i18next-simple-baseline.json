@@ -1,7 +1,7 @@
 {
   "target": "react-i18next-simple",
   "exitCode": 0,
-  "wallMs": 536.25,
+  "wallMs": 3011.8,
   "stderr": "",
   "report": {
     "summary": {
@@ -15,7 +15,7 @@
       "emptyValueCount": 0,
       "duplicateKeyCount": 0,
       "callsiteMismatchCount": 0,
-      "durationMs": 37
+      "durationMs": 217
     },
     "diagnosticCountsByType": {},
     "totalDiagnostics": 0,

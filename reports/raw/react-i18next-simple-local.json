@@ -1,7 +1,7 @@
 {
   "target": "react-i18next-simple",
   "exitCode": 0,
-  "wallMs": 579.19,
+  "wallMs": 3303.97,
   "stderr": "",
   "report": {
     "summary": {
@@ -18,7 +18,7 @@
       "keyCollisionCount": 0,
       "parseErrorCount": 0,
       "invalidIcuSyntaxCount": 0,
-      "durationMs": 35
+      "durationMs": 221
     },
     "diagnosticCountsByType": {},
     "totalDiagnostics": 0,

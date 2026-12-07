@@ -1,7 +1,7 @@
 {
   "target": "next-intl-app-router",
   "exitCode": 0,
-  "wallMs": 566.51,
+  "wallMs": 3343.01,
   "stderr": "",
   "report": {
     "summary": {
@@ -18,7 +18,7 @@
       "keyCollisionCount": 0,
       "parseErrorCount": 0,
       "invalidIcuSyntaxCount": 0,
-      "durationMs": 54
+      "durationMs": 390
     },
     "diagnosticCountsByType": {},
     "totalDiagnostics": 0,

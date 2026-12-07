@@ -1,0 +1,232 @@
+{
+  "generatedAt": "2026-12-07T13:13:29.690Z",
+  "tally": {
+    "TP": 23,
+    "FP": 0,
+    "TN": 3,
+    "TN (Fixed)": 1,
+    "FP Without Config -> TN With globalInterpolationVars": 1,
+    "FP (Intentional Non-ICU UI Placeholder)": 1,
+    "Other": 0
+  },
+  "totalChecksInLedger": 29,
+  "totalLocalDiagnosticsAcross7Targets": 195313,
+  "unverifiedDiagnosticsCount": 195288,
+  "checks": [
+    {
+      "repo": "rallly",
+      "type": "UNUSED_KEY",
+      "key": "app.lockTimeZone",
+      "locale": "cs",
+      "verdict": "TP",
+      "evidence": "present in cs/app.json=true, present in en/app.json=false"
+    },
+    {
+      "repo": "rallly",
+      "type": "UNUSED_KEY",
+      "key": "app.lockTimeZoneAllDayHelp",
+      "locale": "cs",
+      "verdict": "TP",
+      "evidence": "present in cs/app.json=true, present in en/app.json=false"
+    },
+    {
+      "repo": "rallly",
+      "type": "UNUSED_KEY",
+      "key": "app.lockTimeZoneDisabledHelp",
+      "locale": "cs",
+      "verdict": "TP",
+      "evidence": "present in cs/app.json=true, present in en/app.json=false"
+    },
+    {
+      "repo": "rallly",
+      "type": "UNUSED_KEY",
+      "key": "app.lockTimeZoneHelp",
+      "locale": "cs",
+      "verdict": "TP",
+      "evidence": "present in cs/app.json=true, present in en/app.json=false"
+    },
+    {
+      "repo": "rallly",
+      "type": "MISSING_KEY",
+      "key": "app.actionErrorConferencingMissingPermission",
+      "locale": "cs",
+      "verdict": "TP",
+      "evidence": "present in en/app.json=true, in cs/app.json=false"
+    },
+    {
+      "repo": "librechat",
+      "type": "INVALID_ICU_SYNTAX",
+      "key": "translation.com_ui_capabilities_count",
+      "locale": "de",
+      "verdict": "TP",
+      "evidence": "de value=\"count}} Fähigkeit\\nother: {{count}} Fähigkeiten\""
+    },
+    {
+      "repo": "librechat",
+      "type": "EMPTY_VALUE",
+      "key": "translation.com_ui_feedback_tag_one",
+      "locale": "lv",
+      "verdict": "TP",
+      "evidence": "lv value=\" \""
+    },
+    {
+      "repo": "librechat",
+      "type": "MISSING_KEY",
+      "key": "translation.com_ui_playground_no_messages",
+      "locale": "en",
+      "verdict": "TP",
+      "evidence": "referenced in Orphan.tsx=true, in en=false"
+    },
+    {
+      "repo": "librechat",
+      "type": "INTERPOLATION_MISMATCH",
+      "key": "translation.com_ui_delete_confirm_prompt_version_var",
+      "locale": "ar",
+      "verdict": "TP",
+      "evidence": "en=\"Version {{0}} of \\\"{{1}}\\\" will be deleted.\", ar=\"سيؤدي هذا إلى حذف النسخة المحددة لـ \\\"{{0}}.\\\" إذا لم تكن هناك نسخ أخرى، سيتم حذف النص التلقائي.\""
+    },
+    {
+      "repo": "librechat",
+      "type": "UNRESOLVED_KEY",
+      "key": "emptyState.key",
+      "verdict": "TP",
+      "evidence": "AgentGrid.tsx calls localize(emptyState.key, ...) dynamically"
+    },
+    {
+      "repo": "librechat",
+      "type": "UNRESOLVED_KEY",
+      "key": "key as TranslationKeys",
+      "verdict": "TP",
+      "evidence": "MessagePartsHostContext.tsx calls localize(key as TranslationKeys) dynamically"
+    },
+    {
+      "repo": "calcom",
+      "type": "EMPTY_VALUE",
+      "key": "common.paypal_step_4_part_1",
+      "locale": "ja",
+      "verdict": "TP",
+      "evidence": "ja value=\"\""
+    },
+    {
+      "repo": "calcom",
+      "type": "MISSING_KEY",
+      "key": "common.connect_calendar",
+      "locale": "en",
+      "verdict": "TP",
+      "evidence": "in onboarding/personal/calendar/page.tsx=true, in en/common.json=false"
+    },
+    {
+      "repo": "calcom",
+      "type": "DYNAMIC_KEY_DETECTED",
+      "key": "common.404_the_",
+      "verdict": "TP",
+      "evidence": "notFoundClient.tsx has 404_the_${...}"
+    },
+    {
+      "repo": "calcom",
+      "type": "DYNAMIC_KEY_DETECTED",
+      "key": "common.booking_",
+      "verdict": "TP",
+      "evidence": "booking/[uid]/page.tsx has booking_${...}"
+    },
+    {
+      "repo": "calcom",
+      "type": "INTERPOLATION_MISMATCH (former FP check: allow_dynamic_booking_tooltip)",
+      "key": "common.allow_dynamic_booking_tooltip",
+      "verdict": "TN (Fixed)",
+      "evidence": "en=\"Group booking links that can be created dynamically by adding multiple usernames with a '+'. example: '{{appName}}/bailey+peer'\", ar=\"روابط الحجز الجماعية التي يمكن إنشاؤها ديناميكيًا عن طريق إضافة أسماء مستخدمين متعددة باستخدام \\\"+\\\". مثال: \\\"{{appName}}/bailey+peer\\\"\", local mismatchCount for key=0"
+    },
+    {
+      "repo": "calcom",
+      "type": "INVALID_ICU_SYNTAX (non-ICU literal template string)",
+      "key": "common.meeting_with_user",
+      "locale": "en",
+      "verdict": "FP (Intentional Non-ICU UI Placeholder)",
+      "evidence": "en value=\"{Event type title} between {Organiser} & {Scheduler}\" (uses spaces inside single braces)"
+    },
+    {
+      "repo": "calcom",
+      "type": "CALLSITE_INTERPOLATION_MISMATCH (appName without config)",
+      "key": "common.profile_description",
+      "verdict": "FP Without Config -> TN With globalInterpolationVars",
+      "evidence": "without config: profile_description flagged; with globalInterpolationVars:['appName']: suppressed (3 remaining)"
+    },
+    {
+      "repo": "next-intl-playground",
+      "type": "MISSING_KEY",
+      "key": "Index.missing",
+      "verdict": "TP",
+      "evidence": "page.tsx calls t('missing') (intentional @ts-expect-error), absent from messages/en.json"
+    },
+    {
+      "repo": "next-intl-playground",
+      "type": "MISSING_KEY",
+      "key": "AsyncComponent.unknown",
+      "verdict": "TP",
+      "evidence": "AsyncComponent.tsx calls t('unknown'), absent from messages/en.json AsyncComponent"
+    },
+    {
+      "repo": "next-intl-playground",
+      "type": "CALLSITE_INTERPOLATION_MISMATCH",
+      "key": "ClientCounter.count@src/components/UseTranslationsTypeTests.tsx:14",
+      "verdict": "TP",
+      "evidence": "Matches intentional @ts-expect-error test case in src/components/UseTranslationsTypeTests.tsx:14"
+    },
+    {
+      "repo": "next-intl-playground",
+      "type": "CALLSITE_INTERPOLATION_MISMATCH",
+      "key": "ClientCounter.count@src/components/UseTranslationsTypeTests.tsx:16",
+      "verdict": "TP",
+      "evidence": "Matches intentional @ts-expect-error test case in src/components/UseTranslationsTypeTests.tsx:16"
+    },
+    {
+      "repo": "next-intl-playground",
+      "type": "CALLSITE_INTERPOLATION_MISMATCH",
+      "key": "ClientCounter.count@src/components/UseTranslationsTypeTests.tsx:31",
+      "verdict": "TP",
+      "evidence": "Matches intentional @ts-expect-error test case in src/components/UseTranslationsTypeTests.tsx:31"
+    },
+    {
+      "repo": "next-intl-playground",
+      "type": "CALLSITE_INTERPOLATION_MISMATCH",
+      "key": "ClientCounter.count@src/components/UseTranslationsTypeTests.tsx:33",
+      "verdict": "TP",
+      "evidence": "Matches intentional @ts-expect-error test case in src/components/UseTranslationsTypeTests.tsx:33"
+    },
+    {
+      "repo": "next-intl-playground",
+      "type": "CALLSITE_INTERPOLATION_MISMATCH",
+      "key": "ClientCounter.count@src/components/UseTranslationsTypeTests.tsx:41",
+      "verdict": "TP",
+      "evidence": "Matches intentional @ts-expect-error test case in src/components/UseTranslationsTypeTests.tsx:41"
+    },
+    {
+      "repo": "next-intl-playground",
+      "type": "CALLSITE_INTERPOLATION_MISMATCH",
+      "key": "ClientCounter.count@src/components/UseTranslationsTypeTests.tsx:43",
+      "verdict": "TP",
+      "evidence": "Matches intentional @ts-expect-error test case in src/components/UseTranslationsTypeTests.tsx:43"
+    },
+    {
+      "repo": "react-i18next-simple",
+      "type": "FULL_CLEAN_RUN",
+      "key": "-",
+      "verdict": "TN",
+      "evidence": "exitCode=0, totalDiagnostics=0, keysFound=4"
+    },
+    {
+      "repo": "react-i18next-multi-ns",
+      "type": "FULL_CLEAN_RUN",
+      "key": "-",
+      "verdict": "TN",
+      "evidence": "exitCode=0, totalDiagnostics=0, keysFound=7"
+    },
+    {
+      "repo": "next-intl-app-router",
+      "type": "FULL_CLEAN_RUN",
+      "key": "-",
+      "verdict": "TN",
+      "evidence": "exitCode=0, totalDiagnostics=0, keysFound=20"
+    }
+  ]
+}

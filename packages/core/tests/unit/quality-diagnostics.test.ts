@@ -205,4 +205,56 @@ describe("Phase 3: High-Signal Locale Quality Diagnostics", () => {
     ]);
     expect(report.summary.callsiteMismatchCount).toBe(5);
   });
+
+  it("4. globalInterpolationVars: suppresses CALLSITE_INTERPOLATION_MISMATCH for globally injected vars while still enforcing cross-locale INTERPOLATION_MISMATCH", () => {
+    const code = `
+      export function Page() {
+        return (
+          <div>
+            <span>{t("brand.welcome")}</span>
+            <span>{t("brand.short", { user: "Alice" })}</span>
+            <span>{t("brand.missingOther")}</span>
+          </div>
+        );
+      }
+    `;
+    const locales = {
+      en: JSON.stringify({
+        brand: {
+          welcome: "Welcome to {{appName}}",
+          short: "Hi {{user}} from {{appName.short}}",
+          missingOther: "Welcome to {{appName}}, {{role}}",
+        },
+      }),
+      ar: JSON.stringify({
+        brand: {
+          welcome: "مرحبا بكم في", // Intentionally missing {{appName}} -> INTERPOLATION_MISMATCH must still fire!
+          short: "مرحبا {{user}} من {{appName.short}}",
+          missingOther: "مرحبا {{appName}}, {{role}}",
+        },
+      }),
+    };
+
+    const report = analyzeProject(scanSource(code, "src/Page.tsx"), locales, {
+      globalInterpolationVars: ["appName"],
+    });
+
+    const callsiteDiags = report.diagnostics.filter(
+      (d) => d.type === "CALLSITE_INTERPOLATION_MISMATCH"
+    );
+    expect(callsiteDiags).toHaveLength(1);
+    expect(callsiteDiags[0]?.key).toBe("brand.missingOther");
+
+    // Cross-locale INTERPOLATION_MISMATCH must still check {{appName}}
+    const interpDiags = report.diagnostics.filter(
+      (d) => d.type === "INTERPOLATION_MISMATCH"
+    );
+    expect(interpDiags).toHaveLength(1);
+    expect(interpDiags[0]).toMatchObject({
+      key: "brand.welcome",
+      locale: "ar",
+      expectedVars: ["appName"],
+      actualVars: [],
+    });
+  });
 });

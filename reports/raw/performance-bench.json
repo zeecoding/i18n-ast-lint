@@ -67,20 +67,20 @@
     {
       "fileCount": 100,
       "totalKeysFound": 200,
-      "typeAwareWallMs": 2585.44,
+      "typeAwareWallMs": 7649.43,
       "diagnosticsCount": 0,
-      "heapUsedMB": 122.27,
+      "heapUsedMB": 122.23,
       "heapDeltaMB": 88.75,
-      "rssMB": 202.16
+      "rssMB": 201.52
     },
     {
       "fileCount": 500,
       "totalKeysFound": 1000,
-      "typeAwareWallMs": 3191.12,
+      "typeAwareWallMs": 7811.43,
       "diagnosticsCount": 0,
-      "heapUsedMB": 139.58,
-      "heapDeltaMB": 15.16,
-      "rssMB": 240.39
+      "heapUsedMB": 139.22,
+      "heapDeltaMB": 14.85,
+      "rssMB": 236.19
     }
   ]
 }

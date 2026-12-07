@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { afterEach, describe, expect, it } from "vitest";
 import type { LintReport } from "@locale-lint/core";
+import { runCheck } from "../src/index.js";
 
 const execFileAsync = promisify(execFile);
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -272,5 +273,113 @@ describe("Phase 1 (Tier B): --type-aware Full ts.Program Cross-File Resolution",
     expect(report.diagnostics.map((d) => ({ type: d.type, key: d.key }))).toEqual([
       { type: "UNUSED_KEY", key: "kind.unused_gamma" },
     ]);
+  }, 20_000);
+
+  it("resolves enums, template literal types, ambient .d.ts, satisfies expressions, WeakMap cache hits, and matches narrowRoots vs full roots", async () => {
+    const repoDir = await createTempFixture("advanced-ta");
+    await mkdir(join(repoDir, "src", "types"), { recursive: true });
+    await mkdir(join(repoDir, "locales"), { recursive: true });
+
+    await writeFile(
+      join(repoDir, "tsconfig.json"),
+      JSON.stringify({
+        compilerOptions: {
+          target: "ES2022",
+          module: "ESNext",
+          moduleResolution: "Bundler",
+          jsx: "react-jsx",
+          strict: true,
+        },
+        include: ["src"],
+      })
+    );
+
+    await writeFile(
+      join(repoDir, "src", "global.d.ts"),
+      `declare type GlobalTier = "free" | "pro";\n`
+    );
+
+    await writeFile(
+      join(repoDir, "src", "types", "catalog.ts"),
+      `
+      export const enum Role {
+        Admin = "admin",
+        Member = "member",
+      }
+      export type Scope = "read" | "write";
+      export type PermKey = \`perm.\${Scope}\`;
+      export const BUTTON_KEYS = {
+        SAVE: "btn.save",
+        CANCEL: "btn.cancel",
+      } as const satisfies Record<string, string>;
+      `
+    );
+
+    await writeFile(
+      join(repoDir, "src", "Dashboard.tsx"),
+      `
+      import type { PermKey } from "./types/catalog";
+      import { BUTTON_KEYS, Role } from "./types/catalog";
+
+      declare function t(key: string): string;
+
+      export function Dashboard({
+        role,
+        tier,
+        perm,
+        raw,
+      }: {
+        role: Role;
+        tier: GlobalTier;
+        perm: PermKey;
+        raw: string;
+      }) {
+        const asserted = raw as "fast" | "slow";
+        const sat = ("extra" satisfies "extra" | "other");
+        return (
+          <div>
+            <span>{t(\`role.\${role}\`)}</span>
+            <span>{t(\`role.\${role}\`)}</span>
+            <span>{t(\`tier.\${tier}\`)}</span>
+            <span>{t(perm)}</span>
+            <span>{t(\`mode.\${asserted}\`)}</span>
+            <span>{t(\`sat.\${sat}\`)}</span>
+            <button>{t(BUTTON_KEYS.SAVE)}</button>
+            <button>{t(BUTTON_KEYS.CANCEL)}</button>
+          </div>
+        );
+      }
+      `
+    );
+
+    await writeFile(
+      join(repoDir, "locales", "en.json"),
+      JSON.stringify({
+        role: { admin: "Admin", member: "Member" },
+        tier: { free: "Free", pro: "Pro" },
+        perm: { read: "Read", write: "Write" },
+        mode: { fast: "Fast", slow: "Slow" },
+        sat: { extra: "Extra" },
+        btn: { save: "Save", cancel: "Cancel" },
+      })
+    );
+
+    const narrowRes = await runCheck(repoDir, {
+      typeAware: true,
+      profile: true,
+      narrowRoots: true,
+    });
+    const fullRes = await runCheck(repoDir, {
+      typeAware: true,
+      profile: true,
+      narrowRoots: false,
+    });
+
+    expect(narrowRes.report.diagnostics).toEqual([]);
+    expect(fullRes.report.diagnostics).toEqual([]);
+    expect(narrowRes.exitCode).toBe(0);
+    expect(narrowRes.profile).toBeDefined();
+    expect(narrowRes.profile!.typeQueryCount).toBeGreaterThan(0);
+    expect(narrowRes.profile!.cacheHits).toBeGreaterThan(0);
   }, 20_000);
 });

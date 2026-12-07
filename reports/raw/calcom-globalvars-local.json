@@ -1,0 +1,2233 @@
+{
+  "target": "calcom-globalvars",
+  "exitCode": 1,
+  "wallMs": 25370.56,
+  "stderr": "",
+  "report": {
+    "summary": {
+      "totalFilesScanned": 2129,
+      "totalKeysFound": 2991,
+      "unusedCount": 0,
+      "missingCount": 37006,
+      "mismatchCount": 162,
+      "dynamicCount": 15,
+      "unresolvedCount": 171,
+      "emptyValueCount": 1,
+      "duplicateKeyCount": 0,
+      "callsiteMismatchCount": 3,
+      "keyCollisionCount": 0,
+      "parseErrorCount": 0,
+      "invalidIcuSyntaxCount": 22,
+      "durationMs": 17144
+    },
+    "diagnosticCountsByType": {
+      "DYNAMIC_KEY_DETECTED": 15,
+      "UNRESOLVED_KEY": 171,
+      "INVALID_ICU_SYNTAX": 22,
+      "EMPTY_VALUE": 1,
+      "MISSING_KEY": 37006,
+      "INTERPOLATION_MISMATCH": 162,
+      "CALLSITE_INTERPOLATION_MISMATCH": 3
+    },
+    "totalDiagnostics": 37380,
+    "samplesByType": {
+      "DYNAMIC_KEY_DETECTED": [
+        {
+          "type": "DYNAMIC_KEY_DETECTED",
+          "severity": "info",
+          "key": "common.booking_",
+          "message": "Dynamic key prefix \"common.booking_*\" detected; matching keys in locale files are protected from pruning.",
+          "suggestion": "Keys matching this prefix are automatically preserved.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "apps/web/app/(booking-page-wrapper)/booking/[uid]/page.tsx",
+            "line": 25,
+            "column": 9
+          }
+        },
+        {
+          "type": "DYNAMIC_KEY_DETECTED",
+          "severity": "info",
+          "key": "common.booking_",
+          "message": "Dynamic key prefix \"common.booking_*\" detected; matching keys in locale files are protected from pruning.",
+          "suggestion": "Keys matching this prefix are automatically preserved.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "apps/web/app/(booking-page-wrapper)/booking/[uid]/page.tsx",
+            "line": 27,
+            "column": 9
+          }
+        },
+        {
+          "type": "DYNAMIC_KEY_DETECTED",
+          "severity": "info",
+          "key": "common.404_the_",
+          "message": "Dynamic key prefix \"common.404_the_*\" detected; matching keys in locale files are protected from pruning.",
+          "suggestion": "Keys matching this prefix are automatically preserved.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "apps/web/app/notFoundClient.tsx",
+            "line": 64,
+            "column": 18
+          }
+        },
+        {
+          "type": "DYNAMIC_KEY_DETECTED",
+          "severity": "info",
+          "key": "common.404_the_",
+          "message": "Dynamic key prefix \"common.404_the_*\" detected; matching keys in locale files are protected from pruning.",
+          "suggestion": "Keys matching this prefix are automatically preserved.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "apps/web/app/notFoundClient.tsx",
+            "line": 75,
+            "column": 18
+          }
+        },
+        {
+          "type": "DYNAMIC_KEY_DETECTED",
+          "severity": "info",
+          "key": "common.404_claim_entity_",
+          "message": "Dynamic key prefix \"common.404_claim_entity_*\" detected; matching keys in locale files are protected from pruning.",
+          "suggestion": "Keys matching this prefix are automatically preserved.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "apps/web/app/notFoundClient.tsx",
+            "line": 108,
+            "column": 61
+          }
+        },
+        {
+          "type": "DYNAMIC_KEY_DETECTED",
+          "severity": "info",
+          "key": "common.no_category_apps_description_",
+          "message": "Dynamic key prefix \"common.no_category_apps_description_*\" detected; matching keys in locale files are protected from pruning.",
+          "suggestion": "Keys matching this prefix are automatically preserved.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "apps/web/modules/apps/installed/[category]/installed-category-view.tsx",
+            "line": 125,
+            "column": 30
+          }
+        },
+        {
+          "type": "DYNAMIC_KEY_DETECTED",
+          "severity": "info",
+          "key": "common.connect_",
+          "message": "Dynamic key prefix \"common.connect_*\" detected; matching keys in locale files are protected from pruning.",
+          "suggestion": "Keys matching this prefix are automatically preserved.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "apps/web/modules/apps/installed/[category]/installed-category-view.tsx",
+            "line": 131,
+            "column": 22
+          }
+        },
+        {
+          "type": "DYNAMIC_KEY_DETECTED",
+          "severity": "info",
+          "key": "common.installed_app_",
+          "message": "Dynamic key prefix \"common.installed_app_*\" detected; matching keys in locale files are protected from pruning.",
+          "suggestion": "Keys matching this prefix are automatically preserved.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "apps/web/modules/apps/installed/[category]/installed-category-view.tsx",
+            "line": 141,
+            "column": 27
+          }
+        },
+        {
+          "type": "DYNAMIC_KEY_DETECTED",
+          "severity": "info",
+          "key": "common.user_needs_to_confirm_or_reject_booking",
+          "message": "Dynamic key prefix \"common.user_needs_to_confirm_or_reject_booking*\" detected; matching keys in locale files are protected from pruning.",
+          "suggestion": "Keys matching this prefix are automatically preserved.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "apps/web/modules/bookings/views/bookings-single-view.tsx",
+            "line": 323,
+            "column": 18
+          }
+        },
+        {
+          "type": "DYNAMIC_KEY_DETECTED",
+          "severity": "info",
+          "key": "common.needs_to_be_confirmed_or_rejected",
+          "message": "Dynamic key prefix \"common.needs_to_be_confirmed_or_rejected*\" detected; matching keys in locale files are protected from pruning.",
+          "suggestion": "Keys matching this prefix are automatically preserved.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "apps/web/modules/bookings/views/bookings-single-view.tsx",
+            "line": 328,
+            "column": 16
+          }
+        }
+      ],
+      "UNRESOLVED_KEY": [
+        {
+          "type": "UNRESOLVED_KEY",
+          "severity": "warning",
+          "key": "tab.name",
+          "message": "Unresolved dynamic translation argument \"tab.name\"; protected namespace prefix \"common.*\".",
+          "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "apps/web/app/(use-page-wrapper)/settings/(settings-layout)/SettingsLayoutAppDirClient.tsx",
+            "line": 456,
+            "column": 22
+          }
+        },
+        {
+          "type": "UNRESOLVED_KEY",
+          "severity": "warning",
+          "key": "child.name",
+          "message": "Unresolved dynamic translation argument \"child.name\"; protected namespace prefix \"common.*\".",
+          "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "apps/web/app/(use-page-wrapper)/settings/(settings-layout)/SettingsLayoutAppDirClient.tsx",
+            "line": 464,
+            "column": 29
+          }
+        },
+        {
+          "type": "UNRESOLVED_KEY",
+          "severity": "warning",
+          "key": "error",
+          "message": "Unresolved dynamic translation argument \"error\"; protected namespace prefix \"common.*\".",
+          "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "apps/web/components/apps/CalendarListContainer.tsx",
+            "line": 105,
+            "column": 19
+          }
+        },
+        {
+          "type": "UNRESOLVED_KEY",
+          "severity": "warning",
+          "key": "json?.message",
+          "message": "Unresolved dynamic translation argument \"json?.message\"; protected namespace prefix \"common.*\".",
+          "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "apps/web/components/apps/applecalendar/Setup.tsx",
+            "line": 69,
+            "column": 41
+          }
+        },
+        {
+          "type": "UNRESOLVED_KEY",
+          "severity": "warning",
+          "key": "reasonKey",
+          "message": "Unresolved dynamic translation argument \"reasonKey\"; protected namespace prefix \"common.*\".",
+          "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "apps/web/components/booking/BookingListItem.tsx",
+            "line": 603,
+            "column": 38
+          }
+        },
+        {
+          "type": "UNRESOLVED_KEY",
+          "severity": "warning",
+          "key": "data.message",
+          "message": "Unresolved dynamic translation argument \"data.message\"; protected namespace prefix \"common.*\".",
+          "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "apps/web/components/booking/BookingListItem.tsx",
+            "line": 871,
+            "column": 19
+          }
+        },
+        {
+          "type": "UNRESOLVED_KEY",
+          "severity": "warning",
+          "key": "badgeTitle",
+          "message": "Unresolved dynamic translation argument \"badgeTitle\"; protected namespace prefix \"common.*\".",
+          "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "apps/web/components/booking/BookingListItem.tsx",
+            "line": 1142,
+            "column": 12
+          }
+        },
+        {
+          "type": "UNRESOLVED_KEY",
+          "severity": "warning",
+          "key": "actionId",
+          "message": "Unresolved dynamic translation argument \"actionId\"; protected namespace prefix \"common.*\".",
+          "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "apps/web/components/booking/actions/bookingActions.ts",
+            "line": 297,
+            "column": 16
+          }
+        },
+        {
+          "type": "UNRESOLVED_KEY",
+          "severity": "warning",
+          "key": "err.message",
+          "message": "Unresolved dynamic translation argument \"err.message\"; protected namespace prefix \"common.*\".",
+          "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "apps/web/components/dialog/AddGuestsDialog.tsx",
+            "line": 39,
+            "column": 47
+          }
+        },
+        {
+          "type": "UNRESOLVED_KEY",
+          "severity": "warning",
+          "key": "eventLocationType.messageForOrganizer",
+          "message": "Unresolved dynamic translation argument \"eventLocationType.messageForOrganizer\"; protected namespace prefix \"common.*\".",
+          "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+          "confidence": "medium",
+          "location": {
+            "filePath": "apps/web/components/dialog/EditLocationDialog.tsx",
+            "line": 196,
+            "column": 16
+          }
+        }
+      ],
+      "INVALID_ICU_SYNTAX": [
+        {
+          "type": "INVALID_ICU_SYNTAX",
+          "severity": "warning",
+          "key": "common.meeting_with_user",
+          "locale": "en",
+          "jsonPath": [
+            "common",
+            "meeting_with_user"
+          ],
+          "message": "Invalid interpolation/ICU syntax in \"common.meeting_with_user\" (en): Malformed ICU placeholder \"{Event type title}\".",
+          "suggestion": "Fix unbalanced braces, escape literal braces with '{' or \\{, or add the missing 'other' branch.",
+          "confidence": "high",
+          "location": {
+            "filePath": "packages/i18n/locales/en/common.json",
+            "line": 1233,
+            "column": 3
+          }
+        },
+        {
+          "type": "INVALID_ICU_SYNTAX",
+          "severity": "warning",
+          "key": "common.meeting_with_user",
+          "locale": "az",
+          "jsonPath": [
+            "common",
+            "meeting_with_user"
+          ],
+          "message": "Invalid interpolation/ICU syntax in \"common.meeting_with_user\" (az): Malformed ICU placeholder \"{Event type title}\".",
+          "suggestion": "Fix unbalanced braces, escape literal braces with '{' or \\{, or add the missing 'other' branch.",
+          "confidence": "high",
+          "location": {
+            "filePath": "packages/i18n/locales/az/common.json",
+            "line": 1219,
+            "column": 3
+          }
+        },
+        {
+          "type": "INVALID_ICU_SYNTAX",
+          "severity": "warning",
+          "key": "common.meeting_with_user",
+          "locale": "bg",
+          "jsonPath": [
+            "common",
+            "meeting_with_user"
+          ],
+          "message": "Invalid interpolation/ICU syntax in \"common.meeting_with_user\" (bg): Malformed ICU placeholder \"{Event type title}\".",
+          "suggestion": "Fix unbalanced braces, escape literal braces with '{' or \\{, or add the missing 'other' branch.",
+          "confidence": "high",
+          "location": {
+            "filePath": "packages/i18n/locales/bg/common.json",
+            "line": 1219,
+            "column": 3
+          }
+        },
+        {
+          "type": "INVALID_ICU_SYNTAX",
+          "severity": "warning",
+          "key": "common.meeting_with_user",
+          "locale": "bn",
+          "jsonPath": [
+            "common",
+            "meeting_with_user"
+          ],
+          "message": "Invalid interpolation/ICU syntax in \"common.meeting_with_user\" (bn): Unclosed '{' placeholder starting at index 0.",
+          "suggestion": "Fix unbalanced braces, escape literal braces with '{' or \\{, or add the missing 'other' branch.",
+          "confidence": "high",
+          "location": {
+            "filePath": "packages/i18n/locales/bn/common.json",
+            "line": 1219,
+            "column": 3
+          }
+        },
+        {
+          "type": "INVALID_ICU_SYNTAX",
+          "severity": "warning",
+          "key": "common.scheduler",
+          "locale": "bn",
+          "jsonPath": [
+            "common",
+            "scheduler"
+          ],
+          "message": "Invalid interpolation/ICU syntax in \"common.scheduler\" (bn): Malformed ICU placeholder \"{সময়সূচী}\".",
+          "suggestion": "Fix unbalanced braces, escape literal braces with '{' or \\{, or add the missing 'other' branch.",
+          "confidence": "high",
+          "location": {
+            "filePath": "packages/i18n/locales/bn/common.json",
+            "line": 2465,
+            "column": 3
+          }
+        },
+        {
+          "type": "INVALID_ICU_SYNTAX",
+          "severity": "warning",
+          "key": "common.meeting_with_user",
+          "locale": "ca",
+          "jsonPath": [
+            "common",
+            "meeting_with_user"
+          ],
+          "message": "Invalid interpolation/ICU syntax in \"common.meeting_with_user\" (ca): Malformed ICU placeholder \"{Event type title}\".",
+          "suggestion": "Fix unbalanced braces, escape literal braces with '{' or \\{, or add the missing 'other' branch.",
+          "confidence": "high",
+          "location": {
+            "filePath": "packages/i18n/locales/ca/common.json",
+            "line": 1219,
+            "column": 3
+          }
+        },
+        {
+          "type": "INVALID_ICU_SYNTAX",
+          "severity": "warning",
+          "key": "common.meeting_with_user",
+          "locale": "da",
+          "jsonPath": [
+            "common",
+            "meeting_with_user"
+          ],
+          "message": "Invalid interpolation/ICU syntax in \"common.meeting_with_user\" (da): Malformed ICU placeholder \"{Event type title}\".",
+          "suggestion": "Fix unbalanced braces, escape literal braces with '{' or \\{, or add the missing 'other' branch.",
+          "confidence": "high",
+          "location": {
+            "filePath": "packages/i18n/locales/da/common.json",
+            "line": 1219,
+            "column": 3
+          }
+        },
+        {
+          "type": "INVALID_ICU_SYNTAX",
+          "severity": "warning",
+          "key": "common.meeting_with_user",
+          "locale": "el",
+          "jsonPath": [
+            "common",
+            "meeting_with_user"
+          ],
+          "message": "Invalid interpolation/ICU syntax in \"common.meeting_with_user\" (el): Malformed ICU placeholder \"{Event type title}\".",
+          "suggestion": "Fix unbalanced braces, escape literal braces with '{' or \\{, or add the missing 'other' branch.",
+          "confidence": "high",
+          "location": {
+            "filePath": "packages/i18n/locales/el/common.json",
+            "line": 1219,
+            "column": 3
+          }
+        },
+        {
+          "type": "INVALID_ICU_SYNTAX",
+          "severity": "warning",
+          "key": "common.meeting_with_user",
+          "locale": "es-419",
+          "jsonPath": [
+            "common",
+            "meeting_with_user"
+          ],
+          "message": "Invalid interpolation/ICU syntax in \"common.meeting_with_user\" (es-419): Malformed ICU placeholder \"{Event type title}\".",
+          "suggestion": "Fix unbalanced braces, escape literal braces with '{' or \\{, or add the missing 'other' branch.",
+          "confidence": "high",
+          "location": {
+            "filePath": "packages/i18n/locales/es-419/common.json",
+            "line": 1219,
+            "column": 3
+          }
+        },
+        {
+          "type": "INVALID_ICU_SYNTAX",
+          "severity": "warning",
+          "key": "common.meeting_with_user",
+          "locale": "et",
+          "jsonPath": [
+            "common",
+            "meeting_with_user"
+          ],
+          "message": "Invalid interpolation/ICU syntax in \"common.meeting_with_user\" (et): Malformed ICU placeholder \"{Event type title}\".",
+          "suggestion": "Fix unbalanced braces, escape literal braces with '{' or \\{, or add the missing 'other' branch.",
+          "confidence": "high",
+          "location": {
+            "filePath": "packages/i18n/locales/et/common.json",
+            "line": 1219,
+            "column": 3
+          }
+        }
+      ],
+      "EMPTY_VALUE": [
+        {
+          "type": "EMPTY_VALUE",
+          "severity": "warning",
+          "key": "common.paypal_step_4_part_1",
+          "locale": "ja",
+          "jsonPath": [
+            "common",
+            "paypal_step_4_part_1"
+          ],
+          "message": "Key \"common.paypal_step_4_part_1\" in locale \"ja\" has an empty translation value.",
+          "suggestion": "Provide a non-empty translation string for \"common.paypal_step_4_part_1\" in \"ja\".",
+          "confidence": "high",
+          "location": {
+            "filePath": "packages/i18n/locales/ja/common.json",
+            "line": 4648,
+            "column": 3
+          }
+        }
+      ],
+      "MISSING_KEY": [
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "common.connect_calendar",
+          "locale": "en",
+          "message": "Key \"common.connect_calendar\" is referenced in source code but missing from base locale \"en\".",
+          "suggestion": "Add \"common.connect_calendar\" to your \"en\" locale file(s).",
+          "confidence": "high",
+          "location": {
+            "filePath": "apps/web/app/(use-page-wrapper)/onboarding/personal/calendar/page.tsx",
+            "line": 14,
+            "column": 31
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "common.settings_navigation",
+          "locale": "en",
+          "message": "Key \"common.settings_navigation\" is referenced in source code but missing from base locale \"en\".",
+          "suggestion": "Add \"common.settings_navigation\" to your \"en\" locale file(s).",
+          "confidence": "high",
+          "location": {
+            "filePath": "apps/web/app/(use-page-wrapper)/settings/(settings-layout)/SettingsLayoutAppDirClient.tsx",
+            "line": 428,
+            "column": 21
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "common.month",
+          "locale": "en",
+          "message": "Key \"common.month\" is referenced in source code but missing from base locale \"en\".",
+          "suggestion": "Add \"common.month\" to your \"en\" locale file(s).",
+          "confidence": "high",
+          "location": {
+            "filePath": "apps/web/components/apps/AppPage.tsx",
+            "line": 369,
+            "column": 25
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "common.unnamed",
+          "locale": "en",
+          "message": "Key \"common.unnamed\" is referenced in source code but missing from base locale \"en\".",
+          "suggestion": "Add \"common.unnamed\" to your \"en\" locale file(s).",
+          "confidence": "high",
+          "location": {
+            "filePath": "apps/web/components/apps/MultiDisconnectIntegration.tsx",
+            "line": 86,
+            "column": 61
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "common.Reserve",
+          "locale": "en",
+          "message": "Key \"common.Reserve\" is referenced in source code but missing from base locale \"en\".",
+          "suggestion": "Add \"common.Reserve\" to your \"en\" locale file(s).",
+          "confidence": "high",
+          "location": {
+            "filePath": "apps/web/components/ui/UsernameAvailability/PremiumTextfield.tsx",
+            "line": 142,
+            "column": 16
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "common.confirmed",
+          "locale": "en",
+          "message": "Key \"common.confirmed\" is referenced in source code but missing from base locale \"en\".",
+          "suggestion": "Add \"common.confirmed\" to your \"en\" locale file(s).",
+          "confidence": "high",
+          "location": {
+            "filePath": "apps/web/modules/bookings/components/BookingDetailsSheet.tsx",
+            "line": 241,
+            "column": 54
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "common.Host",
+          "locale": "en",
+          "message": "Key \"common.Host\" is referenced in source code but missing from base locale \"en\".",
+          "suggestion": "Add \"common.Host\" to your \"en\" locale file(s).",
+          "confidence": "high",
+          "location": {
+            "filePath": "apps/web/modules/bookings/components/BookingSuccessCard.tsx",
+            "line": 86,
+            "column": 54
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "common.This meeting has been rerouted",
+          "locale": "en",
+          "message": "Key \"common.This meeting has been rerouted\" is referenced in source code but missing from base locale \"en\".",
+          "suggestion": "Add \"common.This meeting has been rerouted\" to your \"en\" locale file(s).",
+          "confidence": "high",
+          "location": {
+            "filePath": "apps/web/modules/bookings/views/bookings-single-view.tsx",
+            "line": 441,
+            "column": 16
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "common.Toggle Variant",
+          "locale": "en",
+          "message": "Key \"common.Toggle Variant\" is referenced in source code but missing from base locale \"en\".",
+          "suggestion": "Add \"common.Toggle Variant\" to your \"en\" locale file(s).",
+          "confidence": "high",
+          "location": {
+            "filePath": "apps/web/modules/event-types/components/tabs/advanced/FormBuilder.tsx",
+            "line": 1001,
+            "column": 22
+          }
+        },
+        {
+          "type": "MISSING_KEY",
+          "severity": "error",
+          "key": "common.URL",
+          "locale": "en",
+          "message": "Key \"common.URL\" is referenced in source code but missing from base locale \"en\".",
+          "suggestion": "Add \"common.URL\" to your \"en\" locale file(s).",
+          "confidence": "high",
+          "location": {
+            "filePath": "apps/web/modules/event-types/components/tabs/setup/EventSetupTab.tsx",
+            "line": 169,
+            "column": 44
+          }
+        }
+      ],
+      "INTERPOLATION_MISMATCH": [
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "common.meeting_with_user",
+          "locale": "ar",
+          "jsonPath": [
+            "common",
+            "meeting_with_user"
+          ],
+          "message": "Interpolation mismatch for \"common.meeting_with_user\" in locale \"ar\": expected [Organiser, Scheduler] (from \"en\") but found [attendeeName].",
+          "suggestion": "Align placeholders in \"ar\" for \"common.meeting_with_user\" to [Organiser, Scheduler].",
+          "confidence": "high",
+          "expectedVars": [
+            "Organiser",
+            "Scheduler"
+          ],
+          "actualVars": [
+            "attendeeName"
+          ],
+          "location": {
+            "filePath": "packages/i18n/locales/ar/common.json",
+            "line": 1219,
+            "column": 3
+          }
+        },
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "common.invalid_credential",
+          "locale": "ar",
+          "jsonPath": [
+            "common",
+            "invalid_credential"
+          ],
+          "message": "Interpolation mismatch for \"common.invalid_credential\" in locale \"ar\": expected [appName] (from \"en\") but found [].",
+          "suggestion": "Align placeholders in \"ar\" for \"common.invalid_credential\" to [appName].",
+          "confidence": "high",
+          "expectedVars": [
+            "appName"
+          ],
+          "actualVars": [],
+          "location": {
+            "filePath": "packages/i18n/locales/ar/common.json",
+            "line": 2249,
+            "column": 3
+          }
+        },
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "common.team_is_unpublished_description",
+          "locale": "ar",
+          "jsonPath": [
+            "common",
+            "team_is_unpublished_description"
+          ],
+          "message": "Interpolation mismatch for \"common.team_is_unpublished_description\" in locale \"ar\": expected [] (from \"en\") but found [entity].",
+          "suggestion": "Align placeholders in \"ar\" for \"common.team_is_unpublished_description\" to [].",
+          "confidence": "high",
+          "expectedVars": [],
+          "actualVars": [
+            "entity"
+          ],
+          "location": {
+            "filePath": "packages/i18n/locales/ar/common.json",
+            "line": 2515,
+            "column": 3
+          }
+        },
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "common.invalid_event_name_variables",
+          "locale": "ar",
+          "jsonPath": [
+            "common",
+            "invalid_event_name_variables"
+          ],
+          "message": "Interpolation mismatch for \"common.invalid_event_name_variables\" in locale \"ar\": expected [item] (from \"en\") but found [].",
+          "suggestion": "Align placeholders in \"ar\" for \"common.invalid_event_name_variables\" to [item].",
+          "confidence": "high",
+          "expectedVars": [
+            "item"
+          ],
+          "actualVars": [],
+          "location": {
+            "filePath": "packages/i18n/locales/ar/common.json",
+            "line": 2579,
+            "column": 3
+          }
+        },
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "common.migrating_teams_count",
+          "locale": "ar",
+          "jsonPath": [
+            "common",
+            "migrating_teams_count"
+          ],
+          "message": "Interpolation mismatch for \"common.migrating_teams_count\" in locale \"ar\": expected [count] (from \"en\") but found [].",
+          "suggestion": "Align placeholders in \"ar\" for \"common.migrating_teams_count\" to [count].",
+          "confidence": "high",
+          "expectedVars": [
+            "count"
+          ],
+          "actualVars": [],
+          "location": {
+            "filePath": "packages/i18n/locales/ar/common.json",
+            "line": 3597,
+            "column": 3
+          }
+        },
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "common.migrating_members_count",
+          "locale": "ar",
+          "jsonPath": [
+            "common",
+            "migrating_members_count"
+          ],
+          "message": "Interpolation mismatch for \"common.migrating_members_count\" in locale \"ar\": expected [count] (from \"en\") but found [].",
+          "suggestion": "Align placeholders in \"ar\" for \"common.migrating_members_count\" to [count].",
+          "confidence": "high",
+          "expectedVars": [
+            "count"
+          ],
+          "actualVars": [],
+          "location": {
+            "filePath": "packages/i18n/locales/ar/common.json",
+            "line": 3607,
+            "column": 3
+          }
+        },
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "common.and_more_holidays_with_conflicts_one",
+          "locale": "ar",
+          "jsonPath": [
+            "common",
+            "and_more_holidays_with_conflicts_one"
+          ],
+          "message": "Interpolation mismatch for \"common.and_more_holidays_with_conflicts_one\" in locale \"ar\": expected [count] (from \"en\") but found [].",
+          "suggestion": "Align placeholders in \"ar\" for \"common.and_more_holidays_with_conflicts_one\" to [count].",
+          "confidence": "high",
+          "expectedVars": [
+            "count"
+          ],
+          "actualVars": [],
+          "location": {
+            "filePath": "packages/i18n/locales/ar/common.json",
+            "line": 4469,
+            "column": 3
+          }
+        },
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "common.location_applied_to_hosts_one",
+          "locale": "ar",
+          "jsonPath": [
+            "common",
+            "location_applied_to_hosts_one"
+          ],
+          "message": "Interpolation mismatch for \"common.location_applied_to_hosts_one\" in locale \"ar\": expected [count] (from \"en\") but found [].",
+          "suggestion": "Align placeholders in \"ar\" for \"common.location_applied_to_hosts_one\" to [count].",
+          "confidence": "high",
+          "expectedVars": [
+            "count"
+          ],
+          "actualVars": [],
+          "location": {
+            "filePath": "packages/i18n/locales/ar/common.json",
+            "line": 4488,
+            "column": 3
+          }
+        },
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "common.meeting_with_user",
+          "locale": "bn",
+          "jsonPath": [
+            "common",
+            "meeting_with_user"
+          ],
+          "message": "Interpolation mismatch for \"common.meeting_with_user\" in locale \"bn\": expected [Organiser, Scheduler] (from \"en\") but found [].",
+          "suggestion": "Align placeholders in \"bn\" for \"common.meeting_with_user\" to [Organiser, Scheduler].",
+          "confidence": "high",
+          "expectedVars": [
+            "Organiser",
+            "Scheduler"
+          ],
+          "actualVars": [],
+          "location": {
+            "filePath": "packages/i18n/locales/bn/common.json",
+            "line": 1219,
+            "column": 3
+          }
+        },
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "common.when_booked_with_less_than_notice",
+          "locale": "bn",
+          "jsonPath": [
+            "common",
+            "when_booked_with_less_than_notice"
+          ],
+          "message": "Interpolation mismatch for \"common.when_booked_with_less_than_notice\" in locale \"bn\": expected [] (from \"en\") but found [<time>].",
+          "suggestion": "Align placeholders in \"bn\" for \"common.when_booked_with_less_than_notice\" to [].",
+          "confidence": "high",
+          "expectedVars": [],
+          "actualVars": [
+            "<time>"
+          ],
+          "location": {
+            "filePath": "packages/i18n/locales/bn/common.json",
+            "line": 1281,
+            "column": 3
+          }
+        }
+      ],
+      "CALLSITE_INTERPOLATION_MISMATCH": [
+        {
+          "type": "CALLSITE_INTERPOLATION_MISMATCH",
+          "severity": "warning",
+          "key": "common.scheduler",
+          "locale": "en",
+          "message": "Call site for \"common.scheduler\" is missing placeholder(s) [Scheduler] required by \"en\".",
+          "suggestion": "Pass { Scheduler } as interpolation variables at this call site.",
+          "confidence": "medium",
+          "expectedVars": [
+            "Scheduler"
+          ],
+          "actualVars": [],
+          "location": {
+            "filePath": "apps/web/modules/event-types/components/tabs/advanced/EventAdvancedTab.tsx",
+            "line": 450,
+            "column": 21
+          }
+        },
+        {
+          "type": "CALLSITE_INTERPOLATION_MISMATCH",
+          "severity": "warning",
+          "key": "common.webhook_version_docs",
+          "locale": "en",
+          "message": "Call site for \"common.webhook_version_docs\" is missing placeholder(s) [version] required by \"en\".",
+          "suggestion": "Pass { version } as interpolation variables at this call site.",
+          "confidence": "medium",
+          "expectedVars": [
+            "version"
+          ],
+          "actualVars": [],
+          "location": {
+            "filePath": "apps/web/modules/webhooks/components/WebhookListItem.tsx",
+            "line": 146,
+            "column": 52
+          }
+        },
+        {
+          "type": "CALLSITE_INTERPOLATION_MISMATCH",
+          "severity": "warning",
+          "key": "common.file_upload_instructions",
+          "locale": "en",
+          "message": "Call site for \"common.file_upload_instructions\" is missing placeholder(s) [acceptedTypes] required by \"en\".",
+          "suggestion": "Pass { acceptedTypes } as interpolation variables at this call site.",
+          "confidence": "medium",
+          "expectedVars": [
+            "acceptedTypes",
+            "maxSize"
+          ],
+          "actualVars": [
+            "maxSize",
+            "types"
+          ],
+          "location": {
+            "filePath": "packages/ui/components/file-uploader/FileUploader.tsx",
+            "line": 192,
+            "column": 9
+          }
+        }
+      ]
+    },
+    "sampleDiagnostics": [
+      {
+        "type": "DYNAMIC_KEY_DETECTED",
+        "severity": "info",
+        "key": "common.booking_",
+        "message": "Dynamic key prefix \"common.booking_*\" detected; matching keys in locale files are protected from pruning.",
+        "suggestion": "Keys matching this prefix are automatically preserved.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/app/(booking-page-wrapper)/booking/[uid]/page.tsx",
+          "line": 25,
+          "column": 9
+        }
+      },
+      {
+        "type": "DYNAMIC_KEY_DETECTED",
+        "severity": "info",
+        "key": "common.booking_",
+        "message": "Dynamic key prefix \"common.booking_*\" detected; matching keys in locale files are protected from pruning.",
+        "suggestion": "Keys matching this prefix are automatically preserved.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/app/(booking-page-wrapper)/booking/[uid]/page.tsx",
+          "line": 27,
+          "column": 9
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "tab.name",
+        "message": "Unresolved dynamic translation argument \"tab.name\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/app/(use-page-wrapper)/settings/(settings-layout)/SettingsLayoutAppDirClient.tsx",
+          "line": 456,
+          "column": 22
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "child.name",
+        "message": "Unresolved dynamic translation argument \"child.name\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/app/(use-page-wrapper)/settings/(settings-layout)/SettingsLayoutAppDirClient.tsx",
+          "line": 464,
+          "column": 29
+        }
+      },
+      {
+        "type": "DYNAMIC_KEY_DETECTED",
+        "severity": "info",
+        "key": "common.404_the_",
+        "message": "Dynamic key prefix \"common.404_the_*\" detected; matching keys in locale files are protected from pruning.",
+        "suggestion": "Keys matching this prefix are automatically preserved.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/app/notFoundClient.tsx",
+          "line": 64,
+          "column": 18
+        }
+      },
+      {
+        "type": "DYNAMIC_KEY_DETECTED",
+        "severity": "info",
+        "key": "common.404_the_",
+        "message": "Dynamic key prefix \"common.404_the_*\" detected; matching keys in locale files are protected from pruning.",
+        "suggestion": "Keys matching this prefix are automatically preserved.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/app/notFoundClient.tsx",
+          "line": 75,
+          "column": 18
+        }
+      },
+      {
+        "type": "DYNAMIC_KEY_DETECTED",
+        "severity": "info",
+        "key": "common.404_claim_entity_",
+        "message": "Dynamic key prefix \"common.404_claim_entity_*\" detected; matching keys in locale files are protected from pruning.",
+        "suggestion": "Keys matching this prefix are automatically preserved.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/app/notFoundClient.tsx",
+          "line": 108,
+          "column": 61
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "error",
+        "message": "Unresolved dynamic translation argument \"error\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/components/apps/CalendarListContainer.tsx",
+          "line": 105,
+          "column": 19
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "json?.message",
+        "message": "Unresolved dynamic translation argument \"json?.message\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/components/apps/applecalendar/Setup.tsx",
+          "line": 69,
+          "column": 41
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "reasonKey",
+        "message": "Unresolved dynamic translation argument \"reasonKey\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/components/booking/BookingListItem.tsx",
+          "line": 603,
+          "column": 38
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "data.message",
+        "message": "Unresolved dynamic translation argument \"data.message\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/components/booking/BookingListItem.tsx",
+          "line": 871,
+          "column": 19
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "badgeTitle",
+        "message": "Unresolved dynamic translation argument \"badgeTitle\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/components/booking/BookingListItem.tsx",
+          "line": 1142,
+          "column": 12
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "actionId",
+        "message": "Unresolved dynamic translation argument \"actionId\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/components/booking/actions/bookingActions.ts",
+          "line": 297,
+          "column": 16
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "err.message",
+        "message": "Unresolved dynamic translation argument \"err.message\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/components/dialog/AddGuestsDialog.tsx",
+          "line": 39,
+          "column": 47
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "eventLocationType.messageForOrganizer",
+        "message": "Unresolved dynamic translation argument \"eventLocationType.messageForOrganizer\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/components/dialog/EditLocationDialog.tsx",
+          "line": 196,
+          "column": 16
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "\"\"",
+        "message": "Unresolved dynamic translation argument \"\"\"\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/components/dialog/EditLocationDialog.tsx",
+          "line": 196,
+          "column": 57
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "eventLocationType.organizerInputPlaceholder",
+        "message": "Unresolved dynamic translation argument \"eventLocationType.organizerInputPlaceholder\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/components/dialog/EditLocationDialog.tsx",
+          "line": 203,
+          "column": 30
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "\"\"",
+        "message": "Unresolved dynamic translation argument \"\"\"\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/components/dialog/EditLocationDialog.tsx",
+          "line": 203,
+          "column": 77
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "assignmentReasonBadgeTitleMap(routingReasonEnum)",
+        "message": "Unresolved dynamic translation argument \"assignmentReasonBadgeTitleMap(routingReasonEnum)\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/components/dialog/WrongAssignmentDialog.tsx",
+          "line": 106,
+          "column": 18
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "error",
+        "message": "Unresolved dynamic translation argument \"error\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/apps/[slug]/slug-view.tsx",
+          "line": 19,
+          "column": 17
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "err.message",
+        "message": "Unresolved dynamic translation argument \"err.message\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/apps/installation/[[...step]]/step-view.tsx",
+          "line": 200,
+          "column": 42
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "message",
+        "message": "Unresolved dynamic translation argument \"message\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/apps/installation/[[...step]]/step-view.tsx",
+          "line": 207,
+          "column": 29
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "err.message",
+        "message": "Unresolved dynamic translation argument \"err.message\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/apps/installation/[[...step]]/step-view.tsx",
+          "line": 207,
+          "column": 42
+        }
+      },
+      {
+        "type": "DYNAMIC_KEY_DETECTED",
+        "severity": "info",
+        "key": "common.no_category_apps_description_",
+        "message": "Dynamic key prefix \"common.no_category_apps_description_*\" detected; matching keys in locale files are protected from pruning.",
+        "suggestion": "Keys matching this prefix are automatically preserved.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/apps/installed/[category]/installed-category-view.tsx",
+          "line": 125,
+          "column": 30
+        }
+      },
+      {
+        "type": "DYNAMIC_KEY_DETECTED",
+        "severity": "info",
+        "key": "common.connect_",
+        "message": "Dynamic key prefix \"common.connect_*\" detected; matching keys in locale files are protected from pruning.",
+        "suggestion": "Keys matching this prefix are automatically preserved.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/apps/installed/[category]/installed-category-view.tsx",
+          "line": 131,
+          "column": 22
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "variant",
+        "message": "Unresolved dynamic translation argument \"variant\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/apps/installed/[category]/installed-category-view.tsx",
+          "line": 140,
+          "column": 24
+        }
+      },
+      {
+        "type": "DYNAMIC_KEY_DETECTED",
+        "severity": "info",
+        "key": "common.installed_app_",
+        "message": "Dynamic key prefix \"common.installed_app_*\" detected; matching keys in locale files are protected from pruning.",
+        "suggestion": "Keys matching this prefix are automatically preserved.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/apps/installed/[category]/installed-category-view.tsx",
+          "line": 141,
+          "column": 27
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "message()",
+        "message": "Unresolved dynamic translation argument \"message()\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/auth/logout-view.tsx",
+          "line": 54,
+          "column": 51
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "row.original.reason.toLowerCase()",
+        "message": "Unresolved dynamic translation argument \"row.original.reason.toLowerCase()\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/blocklist/components/PendingReportsColumns.tsx",
+          "line": 117,
+          "column": 26
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "actionDisplayTitle.key",
+        "message": "Unresolved dynamic translation argument \"actionDisplayTitle.key\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/booking-audit/components/BookingHistory.tsx",
+          "line": 169,
+          "column": 15
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "v.key",
+        "message": "Unresolved dynamic translation argument \"v.key\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/booking-audit/components/BookingHistory.tsx",
+          "line": 215,
+          "column": 18
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "fieldValue.valueKey",
+        "message": "Unresolved dynamic translation argument \"fieldValue.valueKey\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/booking-audit/components/BookingHistory.tsx",
+          "line": 233,
+          "column": 19
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "actorRole",
+        "message": "Unresolved dynamic translation argument \"actorRole\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/booking-audit/components/BookingHistory.tsx",
+          "line": 307,
+          "column": 53
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "field.labelKey",
+        "message": "Unresolved dynamic translation argument \"field.labelKey\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/booking-audit/components/BookingHistory.tsx",
+          "line": 339,
+          "column": 86
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "field.labelKey",
+        "message": "Unresolved dynamic translation argument \"field.labelKey\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/booking-audit/components/BookingHistory.tsx",
+          "line": 407,
+          "column": 54
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "fieldValue.valueKey",
+        "message": "Unresolved dynamic translation argument \"fieldValue.valueKey\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/booking-audit/components/BookingHistory.tsx",
+          "line": 414,
+          "column": 24
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "v.key",
+        "message": "Unresolved dynamic translation argument \"v.key\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/booking-audit/components/BookingHistory.tsx",
+          "line": 422,
+          "column": 21
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "log.actionDisplayTitle.key",
+        "message": "Unresolved dynamic translation argument \"log.actionDisplayTitle.key\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/booking-audit/components/BookingHistory.tsx",
+          "line": 434,
+          "column": 13
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "messageKey",
+        "message": "Unresolved dynamic translation argument \"messageKey\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/bookings/components/BookEventForm/BookEventForm.tsx",
+          "line": 310,
+          "column": 41
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "field.defaultLabel",
+        "message": "Unresolved dynamic translation argument \"field.defaultLabel\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/bookings/components/BookingDetailsSheet.tsx",
+          "line": 842,
+          "column": 40
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "field.name",
+        "message": "Unresolved dynamic translation argument \"field.name\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/bookings/components/BookingDetailsSheet.tsx",
+          "line": 842,
+          "column": 62
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "status",
+        "message": "Unresolved dynamic translation argument \"status\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/bookings/components/BookingList.tsx",
+          "line": 57,
+          "column": 63
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "status",
+        "message": "Unresolved dynamic translation argument \"status\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/bookings/components/BookingList.tsx",
+          "line": 59,
+          "column": 25
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "descriptionByStatus[status]",
+        "message": "Unresolved dynamic translation argument \"descriptionByStatus[status]\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/bookings/components/BookingList.tsx",
+          "line": 60,
+          "column": 30
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "tabConfig.label",
+        "message": "Unresolved dynamic translation argument \"tabConfig.label\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/bookings/hooks/useBookingStatusTab.ts",
+          "line": 49,
+          "column": 16
+        }
+      },
+      {
+        "type": "DYNAMIC_KEY_DETECTED",
+        "severity": "info",
+        "key": "common.user_needs_to_confirm_or_reject_booking",
+        "message": "Dynamic key prefix \"common.user_needs_to_confirm_or_reject_booking*\" detected; matching keys in locale files are protected from pruning.",
+        "suggestion": "Keys matching this prefix are automatically preserved.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/bookings/views/bookings-single-view.tsx",
+          "line": 323,
+          "column": 18
+        }
+      },
+      {
+        "type": "DYNAMIC_KEY_DETECTED",
+        "severity": "info",
+        "key": "common.needs_to_be_confirmed_or_rejected",
+        "message": "Dynamic key prefix \"common.needs_to_be_confirmed_or_rejected*\" detected; matching keys in locale files are protected from pruning.",
+        "suggestion": "Keys matching this prefix are automatically preserved.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/bookings/views/bookings-single-view.tsx",
+          "line": 328,
+          "column": 16
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "`${titlePrefix}emailed_host_and_attendee${titleSuffix}`",
+        "message": "Unresolved dynamic translation argument \"`${titlePrefix}emailed_host_and_attendee${titleSuffix}`\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/bookings/views/bookings-single-view.tsx",
+          "line": 335,
+          "column": 18
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "`${titlePrefix}emailed_host_and_attendee${titleSuffix}`",
+        "message": "Unresolved dynamic translation argument \"`${titlePrefix}emailed_host_and_attendee${titleSuffix}`\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/bookings/views/bookings-single-view.tsx",
+          "line": 342,
+          "column": 18
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "`${titlePrefix}emailed_host_and_attendee${titleSuffix}`",
+        "message": "Unresolved dynamic translation argument \"`${titlePrefix}emailed_host_and_attendee${titleSuffix}`\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/bookings/views/bookings-single-view.tsx",
+          "line": 348,
+          "column": 16
+        }
+      },
+      {
+        "type": "DYNAMIC_KEY_DETECTED",
+        "severity": "info",
+        "key": "common.emailed_host_and_attendee",
+        "message": "Dynamic key prefix \"common.emailed_host_and_attendee*\" detected; matching keys in locale files are protected from pruning.",
+        "suggestion": "Keys matching this prefix are automatically preserved.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/bookings/views/bookings-single-view.tsx",
+          "line": 354,
+          "column": 14
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "assignmentReasonBadgeTitleMap(\r\n                                      bookingInfo.assignmentReason[0].reasonEnum as AssignmentReasonEnum\r\n                                    )",
+        "message": "Unresolved dynamic translation argument \"assignmentReasonBadgeTitleMap(\r\n                                      bookingInfo.assignmentReason[0].reasonEnum as AssignmentReasonEnum\r\n                                    )\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/bookings/views/bookings-single-view.tsx",
+          "line": 788,
+          "column": 37
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "field.defaultLabel",
+        "message": "Unresolved dynamic translation argument \"field.defaultLabel\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/bookings/views/bookings-single-view.tsx",
+          "line": 818,
+          "column": 58
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "err.message",
+        "message": "Unresolved dynamic translation argument \"err.message\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/connect-and-join/connect-and-join-view.tsx",
+          "line": 40,
+          "column": 27
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "selectedPreset.labelKey",
+        "message": "Unresolved dynamic translation argument \"selectedPreset.labelKey\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/data-table/components/filters/DateRangeFilter.tsx",
+          "line": 167,
+          "column": 9
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "option.labelKey",
+        "message": "Unresolved dynamic translation argument \"option.labelKey\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/data-table/components/filters/DateRangeFilter.tsx",
+          "line": 236,
+          "column": 51
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "item.labelKey",
+        "message": "Unresolved dynamic translation argument \"item.labelKey\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/data-table/components/segment/FilterSegmentSelect.tsx",
+          "line": 288,
+          "column": 24
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "palette.title",
+        "message": "Unresolved dynamic translation argument \"palette.title\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/embed/components/Embed.tsx",
+          "line": 1229,
+          "column": 54
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "err.message",
+        "message": "Unresolved dynamic translation argument \"err.message\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/EventTypeWebWrapper.tsx",
+          "line": 162,
+          "column": 42
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "message",
+        "message": "Unresolved dynamic translation argument \"message\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/EventTypeWebWrapper.tsx",
+          "line": 169,
+          "column": 29
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "err.message",
+        "message": "Unresolved dynamic translation argument \"err.message\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/EventTypeWebWrapper.tsx",
+          "line": 169,
+          "column": 42
+        }
+      },
+      {
+        "type": "DYNAMIC_KEY_DETECTED",
+        "severity": "info",
+        "key": "common.delete",
+        "message": "Dynamic key prefix \"common.delete*\" detected; matching keys in locale files are protected from pruning.",
+        "suggestion": "Keys matching this prefix are automatically preserved.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/dialogs/DeleteDialog.tsx",
+          "line": 26,
+          "column": 18
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "title",
+        "message": "Unresolved dynamic translation argument \"title\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/locations/HostLocations.tsx",
+          "line": 139,
+          "column": 32
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "eventLocationType.messageForOrganizer",
+        "message": "Unresolved dynamic translation argument \"eventLocationType.messageForOrganizer\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/locations/HostLocations.tsx",
+          "line": 143,
+          "column": 18
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "\"\"",
+        "message": "Unresolved dynamic translation argument \"\"\"\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/locations/HostLocations.tsx",
+          "line": 143,
+          "column": 59
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "eventLocationType.organizerInputPlaceholder",
+        "message": "Unresolved dynamic translation argument \"eventLocationType.organizerInputPlaceholder\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/locations/HostLocations.tsx",
+          "line": 149,
+          "column": 32
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "\"\"",
+        "message": "Unresolved dynamic translation argument \"\"\"\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/locations/HostLocations.tsx",
+          "line": 149,
+          "column": 79
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "eventLocationType.organizerInputPlaceholder",
+        "message": "Unresolved dynamic translation argument \"eventLocationType.organizerInputPlaceholder\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/locations/HostLocations.tsx",
+          "line": 155,
+          "column": 32
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "\"\"",
+        "message": "Unresolved dynamic translation argument \"\"\"\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/locations/HostLocations.tsx",
+          "line": 155,
+          "column": 79
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "saveButtonText",
+        "message": "Unresolved dynamic translation argument \"saveButtonText\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/locations/HostLocations.tsx",
+          "line": 166,
+          "column": 16
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "opt.label",
+        "message": "Unresolved dynamic translation argument \"opt.label\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/locations/HostLocations.tsx",
+          "line": 477,
+          "column": 26
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "eventLocationType.messageForOrganizer",
+        "message": "Unresolved dynamic translation argument \"eventLocationType.messageForOrganizer\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/locations/HostLocations.tsx",
+          "line": 565,
+          "column": 34
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "\"\"",
+        "message": "Unresolved dynamic translation argument \"\"\"\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/locations/HostLocations.tsx",
+          "line": 565,
+          "column": 75
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "eventLocationType.organizerInputPlaceholder",
+        "message": "Unresolved dynamic translation argument \"eventLocationType.organizerInputPlaceholder\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/locations/HostLocations.tsx",
+          "line": 570,
+          "column": 26
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "\"\"",
+        "message": "Unresolved dynamic translation argument \"\"\"\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/locations/HostLocations.tsx",
+          "line": 570,
+          "column": 73
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "eventLocationType.organizerInputPlaceholder",
+        "message": "Unresolved dynamic translation argument \"eventLocationType.organizerInputPlaceholder\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/locations/HostLocations.tsx",
+          "line": 576,
+          "column": 26
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "\"\"",
+        "message": "Unresolved dynamic translation argument \"\"\"\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/locations/HostLocations.tsx",
+          "line": 576,
+          "column": 73
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "locationData.label",
+        "message": "Unresolved dynamic translation argument \"locationData.label\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/locations/HostLocations.tsx",
+          "line": 627,
+          "column": 26
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "label",
+        "message": "Unresolved dynamic translation argument \"label\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/locations/LocationInput.tsx",
+          "line": 34,
+          "column": 32
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "eventLocationType.organizerInputPlaceholder",
+        "message": "Unresolved dynamic translation argument \"eventLocationType.organizerInputPlaceholder\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/locations/LocationInput.tsx",
+          "line": 36,
+          "column": 30
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "\"\"",
+        "message": "Unresolved dynamic translation argument \"\"\"\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/locations/LocationInput.tsx",
+          "line": 36,
+          "column": 77
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "eventLocationType.organizerInputPlaceholder",
+        "message": "Unresolved dynamic translation argument \"eventLocationType.organizerInputPlaceholder\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/locations/LocationInput.tsx",
+          "line": 61,
+          "column": 30
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "\"\"",
+        "message": "Unresolved dynamic translation argument \"\"\"\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/locations/LocationInput.tsx",
+          "line": 61,
+          "column": 77
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "fieldForm.getValues(\"defaultLabel\")",
+        "message": "Unresolved dynamic translation argument \"fieldForm.getValues(\"defaultLabel\")\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/tabs/advanced/FormBuilder.tsx",
+          "line": 590,
+          "column": 24
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "\"\"",
+        "message": "Unresolved dynamic translation argument \"\"\"\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/tabs/advanced/FormBuilder.tsx",
+          "line": 590,
+          "column": 63
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "fieldForm.getValues(\"defaultLabel\")",
+        "message": "Unresolved dynamic translation argument \"fieldForm.getValues(\"defaultLabel\")\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/tabs/advanced/FormBuilder.tsx",
+          "line": 707,
+          "column": 42
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "\"\"",
+        "message": "Unresolved dynamic translation argument \"\"\"\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/tabs/advanced/FormBuilder.tsx",
+          "line": 707,
+          "column": 81
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "fieldForm.getValues(\"defaultPlaceholder\")",
+        "message": "Unresolved dynamic translation argument \"fieldForm.getValues(\"defaultPlaceholder\")\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/tabs/advanced/FormBuilder.tsx",
+          "line": 719,
+          "column": 40
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "\"\"",
+        "message": "Unresolved dynamic translation argument \"\"\"\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/tabs/advanced/FormBuilder.tsx",
+          "line": 719,
+          "column": 85
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "field.defaultLabel",
+        "message": "Unresolved dynamic translation argument \"field.defaultLabel\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/tabs/advanced/FormBuilder.tsx",
+          "line": 925,
+          "column": 71
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "\"\"",
+        "message": "Unresolved dynamic translation argument \"\"\"\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/tabs/advanced/FormBuilder.tsx",
+          "line": 925,
+          "column": 93
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "field.defaultLabel",
+        "message": "Unresolved dynamic translation argument \"field.defaultLabel\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/tabs/advanced/FormBuilder.tsx",
+          "line": 930,
+          "column": 46
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "\"\"",
+        "message": "Unresolved dynamic translation argument \"\"\"\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/tabs/advanced/FormBuilder.tsx",
+          "line": 930,
+          "column": 68
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "label",
+        "message": "Unresolved dynamic translation argument \"label\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/tabs/advanced/FormBuilder.tsx",
+          "line": 947,
+          "column": 19
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "defaultLabelFromTypeConfig",
+        "message": "Unresolved dynamic translation argument \"defaultLabelFromTypeConfig\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/tabs/advanced/FormBuilder.tsx",
+          "line": 947,
+          "column": 28
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "fieldTypeConfigVariantsConfig.toggleLabel",
+        "message": "Unresolved dynamic translation argument \"fieldTypeConfigVariantsConfig.toggleLabel\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/tabs/advanced/FormBuilder.tsx",
+          "line": 972,
+          "column": 32
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "\"\"",
+        "message": "Unresolved dynamic translation argument \"\"\"\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/tabs/advanced/FormBuilder.tsx",
+          "line": 972,
+          "column": 77
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "appUiFieldConfig?.defaultLabel",
+        "message": "Unresolved dynamic translation argument \"appUiFieldConfig?.defaultLabel\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/tabs/advanced/FormBuilder.tsx",
+          "line": 1043,
+          "column": 51
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "\"\"",
+        "message": "Unresolved dynamic translation argument \"\"\"\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/tabs/advanced/FormBuilder.tsx",
+          "line": 1043,
+          "column": 85
+        }
+      },
+      {
+        "type": "UNRESOLVED_KEY",
+        "severity": "warning",
+        "key": "appUiFieldConfig?.defaultLabel",
+        "message": "Unresolved dynamic translation argument \"appUiFieldConfig?.defaultLabel\"; protected namespace prefix \"common.*\".",
+        "suggestion": "Narrow the dynamic argument to a union type or template prefix if stricter checking is desired.",
+        "confidence": "medium",
+        "location": {
+          "filePath": "apps/web/modules/event-types/components/tabs/advanced/FormBuilder.tsx",
+          "line": 1049,
+          "column": 32
+        }
+      }
+    ],
+    "truncatedDiagnostics": true
+  }
+}

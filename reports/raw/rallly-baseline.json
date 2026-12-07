@@ -1,7 +1,7 @@
 {
   "target": "rallly",
   "exitCode": 1,
-  "wallMs": 4662.74,
+  "wallMs": 14633.95,
   "stderr": "",
   "report": {
     "summary": {
@@ -15,7 +15,7 @@
       "emptyValueCount": 0,
       "duplicateKeyCount": 0,
       "callsiteMismatchCount": 0,
-      "durationMs": 3020
+      "durationMs": 10832
     },
     "diagnosticCountsByType": {
       "UNUSED_KEY": 108,

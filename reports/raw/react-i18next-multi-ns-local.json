@@ -1,7 +1,7 @@
 {
   "target": "react-i18next-multi-ns",
   "exitCode": 0,
-  "wallMs": 594.76,
+  "wallMs": 3540.25,
   "stderr": "",
   "report": {
     "summary": {
@@ -18,7 +18,7 @@
       "keyCollisionCount": 0,
       "parseErrorCount": 0,
       "invalidIcuSyntaxCount": 0,
-      "durationMs": 42
+      "durationMs": 295
     },
     "diagnosticCountsByType": {},
     "totalDiagnostics": 0,

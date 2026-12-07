@@ -37,6 +37,7 @@ bun add -D i18n-ast-lint
 | **Custom wrapper hooks & functions** | **Partially supported** | JSON | Supported via `customHooks` / `customFunctions` config; wrappers with non-standard signature shapes require manual review |
 | **Cross-file TypeScript union expansion (`--type-aware`)** | **Partially supported** | JSON | Uses `ts.createProgram`; supports `paths` aliases, generics, solution-style `references`; bounded by `maxUnionExpansion` |
 | **LinguiJS (`.po` catalogs & macros)** | **Not supported** | `.po` / compiled TS | Uses Gettext `.po` catalogs and Babel/SWC macros rather than JSON + hook/call key lookups |
+| **TypeScript / JS locale resource modules** | **Not supported** | `.ts` / `.js` objects | Locale catalogs must be JSON; arbitrary JS/TS objects are intentionally not executed or evaluated |
 | **Vue I18n (`.vue` SFC) / Svelte / YAML / `.arb`** | **Not supported** | `.vue`, `.yaml`, `.arb` | Only JS/TS/JSX/TSX source files and JSON locale files are supported |
 
 ---
@@ -139,6 +140,7 @@ Create `i18n-ast-lint.config.json` or `i18n-ast-lint.config.mjs`:
   "maxDeletionRatio": 0.8,
   "customHooks": ["useAppTranslation"],
   "customFunctions": ["translate"],
+  "globalInterpolationVars": ["appName"],
   "ignoreKeys": ["legacy.keep_*", "meta.version"],
   "failOn": {
     "unused": true,
@@ -185,39 +187,43 @@ Automatic pruning (`i18n-ast-lint fix`) refuses to delete any keys unless `--for
 
 ### Known Limitations
 - **Unannotated wrapper hooks**: Custom wrapper hooks not configured in `customHooks` or `customFunctions` are not recognized unless they return a bound `t` from `useTranslation`/`useTranslations`.
-- **Global default interpolation variables**: Apps that inject global variables (e.g. `appName`) inside a custom wrapper will report `CALLSITE_INTERPOLATION_MISMATCH` when `failOn.callsiteInterpolation` is enabled.
-- **Single quotes around i18next `{{var}}`**: In mixed ICU/i18next mode, single quotes immediately adjacent to `{` (e.g. `'{{appName}}'`) can be treated as ICU single-quote escapes, causing false `INTERPOLATION_MISMATCH` if another locale omits the quotes.
-- **JSON-only locales**: `.po`, `.yaml`, `.ts` translation objects, and `.vue` / `.svelte` SFC templates are not supported.
-- **Scale of `pruneUnusedKeys`**: `jsonc-parser`'s `modify()` re-parses per deletion, so pruning 500+ keys in a single ~700 KB JSON file takes ~10.7s while `check` on 5,000 files takes ~733ms.
+- **Global default interpolation variables**: Use `"globalInterpolationVars": ["appName"]` in config to exempt globally injected variables from `CALLSITE_INTERPOLATION_MISMATCH` without weakening cross-locale `INTERPOLATION_MISMATCH` checks.
+- **Non-JSON locale ecosystems**: Lingui `.po` catalogs, TypeScript/JavaScript key-value locale resource exports (`.ts`/`.js`), `.yaml`, `.arb`, and `.vue` / `.svelte` SFC templates are intentionally unsupported.
+- **Intentional non-ICU `{tokens}`**: Messages containing spaces inside single braces (e.g., `"{Event type title}"`) emit `"warning"`-level `INVALID_ICU_SYNTAX` diagnostics; keep `failOn.invalidIcuSyntax: false` (the default) if your project uses that convention.
+- **Parallel Vitest contention**: The 500-file `< 500ms` latency assertion in `performance.test.ts` passes at ~407ms standalone (~100ms median in compiled Node benchmarks), though running all 15 Vitest test files concurrently under heavy CPU contention can inflate timing measurements.
 
 ---
 
 ## Measured Performance & Real-World Benchmarks
 
-### Synthetic Scale Benchmarks (Node v22.23.2, built `@locale-lint/core`)
+**Test Machine & Methodology:** Node `v22.23.2` on Windows x64 (12th Gen Intel Core i5-1245U, 12 logical cores, 15.83 GB RAM). All synthetic metrics report 5-run medians (after warmup) against built `@locale-lint/core` and `i18n-ast-lint`. Real-world repositories were shallow-cloned (`--depth 1`) and analyzed read-only (`check --json`) comparing published `i18n-ast-lint@0.1.2` vs the local build with identical flags.
 
-| Source Files | Keys | Scan (ms) | Diff (ms) | Combined `check` (ms) | Heap Used (MB) |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 300 | 48.2 | 7.5 | 55.7 | 36.0 |
-| 500 | 1,500 | 108.5 | 28.7 | 137.2 | 50.4 |
-| 1,000 | 3,000 | 130.3 | 47.9 | 178.2 | 75.4 |
-| 5,000 | 15,000 | 441.4 | 292.0 | 733.4 | 229.9 |
+### Synthetic Scale Benchmarks (5-Run Medians)
 
-With `--type-aware` (`ts.createProgram`): **2,585 ms** (100 files) and **3,191 ms** (500 files).
+| Workload | Scope | Median (ms) | p95 (ms) | Heap / Notes |
+| :--- | :--- | ---: | ---: | :--- |
+| **Core `scan + diff` (100 files)** | 300 keys | 34.7 | 46.2 | 37.2 MB heap |
+| **Core `scan + diff` (500 files)** | 1,500 keys | 100.1 | 120.6 | 49.4 MB heap |
+| **Core `scan + diff` (1,000 files)** | 3,000 keys | 695.2 | 746.0 | 76.1 MB heap |
+| **Core `scan + diff` (5,000 files)** | 15,000 keys | 3,856.5 | 4,367.5 | 172.3 MB heap |
+| **`pruneUnusedKeys` (500 keys)** | 720 KB JSON (9,900 keys) | **255.0** | 379.8 | **102.7x faster** than `0.1.2` baseline (26,183.7 ms) |
+| **`syncMissingKeys` (500 keys)** | 10 namespaces | 200.4 | 211.2 | Format-preserving scaffold |
+| **`--type-aware` (100 files)** | `ts.createProgram` | 1,314.5 | 1,357.2 | Narrowed roots + `WeakMap` cache (99 hits / 100 queries) |
+| **`--type-aware` (500 files)** | `ts.createProgram` | 1,821.1 | 1,966.7 | Narrowed roots + `WeakMap` cache (499 hits / 500 queries) |
 
-### Real-World Open-Source Fixtures (`check --json`, local build vs published `0.1.2`)
+### Real-World Open-Source Fixtures (`check --json`, Published `0.1.2` vs Local Build)
 
-| Repository | Library | Files | Keys | Baseline `0.1.2` | Improved Local |
+| Repository | Library | Files | Keys | Baseline `0.1.2` | Local Build |
 | :--- | :--- | ---: | ---: | ---: | ---: |
-| `lukevella/rallly` (`apps/web`) | `react-i18next` + `i18next-icu` | 844 | 2,088 | 5,531 ms | 3,365 ms |
-| `danny-avila/LibreChat` (`client`) | `react-i18next` + `useLocalize` | 1,563 | 4,781 | 11,347 ms | 7,906 ms |
-| `calcom/cal.com` (monorepo) | `next-i18next` + `useLocale` | 2,129 | 2,991 | 11,801 ms | 8,843 ms |
-| `i18next/react-i18next` (TS examples) | `react-i18next` | 4–7 | 4–7 | 970–1,242 ms | 952–1,099 ms |
-| `amannn/next-intl` (`example-app-router`) | `next-intl` | 20 | 20 | 1,120 ms | 1,164 ms |
-| `amannn/next-intl` (`playground`) | `next-intl` | 54 | 56 | 1,397 ms | 1,391 ms |
+| `lukevella/rallly` (`apps/web`) | `react-i18next` + `i18next-icu` | 844 | 2,088 | 14,634 ms | **11,100 ms** |
+| `danny-avila/LibreChat` (`client`) | `react-i18next` + `useLocalize` | 1,563 | 4,781 | 28,922 ms | **21,979 ms** |
+| `calcom/cal.com` (monorepo) | `next-i18next` + `useLocale` | 2,129 | 2,991 | 31,802 ms | **24,713 ms** |
+| `i18next/react-i18next` (TS examples) | `react-i18next` | 4–7 | 4–7 | 3,012–3,236 ms | 3,304–3,540 ms |
+| `amannn/next-intl` (`example-app-router`) | `next-intl` | 20 | 20 | 3,383 ms | **3,343 ms** |
+| `amannn/next-intl` (`playground`) | `next-intl` | 54 | 56 | 3,676 ms | 3,890 ms |
 | `twentyhq/twenty` | `@lingui/react` (`.po`) | — | — | Incompatible (`.po` catalogs) | Incompatible (`.po` catalogs) |
 
-See [reports/real-world-benchmarks.md](./reports/real-world-benchmarks.md) for commit SHAs, manual verification samples, and accuracy notes.
+See [reports/performance-before-after.md](./reports/performance-before-after.md) and [reports/accuracy-validation.md](./reports/accuracy-validation.md) for commit SHAs, programmatic accuracy tallies, and phase-level profiling.
 
 ---
 

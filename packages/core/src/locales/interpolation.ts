@@ -151,7 +151,9 @@ function stripIcuQuotedLiterals(input: string): {
         i += 2;
         continue;
       }
-      if (next === "{" || next === "}") {
+      // Treat single-quote before '{' as an ICU escape ONLY when not followed by another '{'
+      // (so i18next double/triple-brace placeholders like '{{appName}}' remain intact).
+      if ((next === "{" && input[i + 2] !== "{") || next === "}") {
         i++;
         let closed = false;
         while (i < input.length) {

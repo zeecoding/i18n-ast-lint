@@ -1,7 +1,7 @@
 {
   "target": "calcom",
   "exitCode": 1,
-  "wallMs": 7350.37,
+  "wallMs": 24712.52,
   "stderr": "",
   "report": {
     "summary": {
@@ -9,7 +9,7 @@
       "totalKeysFound": 2991,
       "unusedCount": 0,
       "missingCount": 37006,
-      "mismatchCount": 193,
+      "mismatchCount": 162,
       "dynamicCount": 15,
       "unresolvedCount": 171,
       "emptyValueCount": 1,
@@ -17,19 +17,19 @@
       "callsiteMismatchCount": 4,
       "keyCollisionCount": 0,
       "parseErrorCount": 0,
-      "invalidIcuSyntaxCount": 23,
-      "durationMs": 5183
+      "invalidIcuSyntaxCount": 22,
+      "durationMs": 16887
     },
     "diagnosticCountsByType": {
       "DYNAMIC_KEY_DETECTED": 15,
       "UNRESOLVED_KEY": 171,
-      "INVALID_ICU_SYNTAX": 23,
+      "INVALID_ICU_SYNTAX": 22,
       "EMPTY_VALUE": 1,
       "MISSING_KEY": 37006,
-      "INTERPOLATION_MISMATCH": 193,
+      "INTERPOLATION_MISMATCH": 162,
       "CALLSITE_INTERPOLATION_MISMATCH": 4
     },
-    "totalDiagnostics": 37413,
+    "totalDiagnostics": 37381,
     "samplesByType": {
       "DYNAMIC_KEY_DETECTED": [
         {
@@ -643,28 +643,6 @@
         {
           "type": "INTERPOLATION_MISMATCH",
           "severity": "error",
-          "key": "common.allow_dynamic_booking_tooltip",
-          "locale": "ar",
-          "jsonPath": [
-            "common",
-            "allow_dynamic_booking_tooltip"
-          ],
-          "message": "Interpolation mismatch for \"common.allow_dynamic_booking_tooltip\" in locale \"ar\": expected [] (from \"en\") but found [appName].",
-          "suggestion": "Align placeholders in \"ar\" for \"common.allow_dynamic_booking_tooltip\" to [].",
-          "confidence": "high",
-          "expectedVars": [],
-          "actualVars": [
-            "appName"
-          ],
-          "location": {
-            "filePath": "packages/i18n/locales/ar/common.json",
-            "line": 584,
-            "column": 3
-          }
-        },
-        {
-          "type": "INTERPOLATION_MISMATCH",
-          "severity": "error",
           "key": "common.meeting_with_user",
           "locale": "ar",
           "jsonPath": [
@@ -844,22 +822,45 @@
         {
           "type": "INTERPOLATION_MISMATCH",
           "severity": "error",
-          "key": "common.allow_dynamic_booking_tooltip",
+          "key": "common.meeting_with_user",
           "locale": "bn",
           "jsonPath": [
             "common",
-            "allow_dynamic_booking_tooltip"
+            "meeting_with_user"
           ],
-          "message": "Interpolation mismatch for \"common.allow_dynamic_booking_tooltip\" in locale \"bn\": expected [] (from \"en\") but found [appName].",
-          "suggestion": "Align placeholders in \"bn\" for \"common.allow_dynamic_booking_tooltip\" to [].",
+          "message": "Interpolation mismatch for \"common.meeting_with_user\" in locale \"bn\": expected [Organiser, Scheduler] (from \"en\") but found [].",
+          "suggestion": "Align placeholders in \"bn\" for \"common.meeting_with_user\" to [Organiser, Scheduler].",
+          "confidence": "high",
+          "expectedVars": [
+            "Organiser",
+            "Scheduler"
+          ],
+          "actualVars": [],
+          "location": {
+            "filePath": "packages/i18n/locales/bn/common.json",
+            "line": 1219,
+            "column": 3
+          }
+        },
+        {
+          "type": "INTERPOLATION_MISMATCH",
+          "severity": "error",
+          "key": "common.when_booked_with_less_than_notice",
+          "locale": "bn",
+          "jsonPath": [
+            "common",
+            "when_booked_with_less_than_notice"
+          ],
+          "message": "Interpolation mismatch for \"common.when_booked_with_less_than_notice\" in locale \"bn\": expected [] (from \"en\") but found [<time>].",
+          "suggestion": "Align placeholders in \"bn\" for \"common.when_booked_with_less_than_notice\" to [].",
           "confidence": "high",
           "expectedVars": [],
           "actualVars": [
-            "appName"
+            "<time>"
           ],
           "location": {
             "filePath": "packages/i18n/locales/bn/common.json",
-            "line": 584,
+            "line": 1281,
             "column": 3
           }
         }
